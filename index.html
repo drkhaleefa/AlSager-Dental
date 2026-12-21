@@ -114,9 +114,12 @@ input,select{font-family:inherit;font-size:16px}
 .scr-count{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}
 .scr-count div{background:#f6f8fc;border:1px solid var(--line);border-radius:12px;padding:7px 4px;text-align:center}
 .scr-count b{display:block;font-size:20px;color:var(--navy)}.scr-count span{font-size:12px;color:var(--muted);font-weight:700}
-.pt{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:8px;background:#fff;cursor:pointer;border-inline-start:5px solid #cbd3e1}
+.ptw{position:relative;margin-top:8px;border-radius:14px;overflow:hidden}
+.ptdel{position:absolute;top:0;bottom:0;right:0;width:120px;padding-left:28px;border:0;border-radius:14px;background:#dc2626;color:#fff;font-weight:800;font-size:14px;line-height:1.5;cursor:pointer;font-family:inherit}
+.pt{position:relative;z-index:1;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:#fff;cursor:pointer;border-inline-start:5px solid #cbd3e1;touch-action:pan-y;transition:transform .2s ease;user-select:none;-webkit-user-select:none}
+.scr-hint{font-size:11.5px;color:var(--muted);text-align:center;margin-top:6px}
 .pt .l1{display:flex;justify-content:space-between;align-items:center;gap:6px}
-.pt .nm{font-weight:800;color:var(--ink);font-size:15.5px}.pt .no{color:var(--muted);font-weight:700;margin-inline-end:6px}
+.pt .nm{font-weight:800;color:var(--ink);font-size:15.5px}.pt .no{display:inline-block;color:var(--muted);font-weight:700;margin-inline-end:6px}
 .pt .sub{font-size:12.5px;color:var(--muted);margin-top:4px;direction:ltr;text-align:right}
 .pt .flag{font-size:11.5px;font-weight:800;border-radius:8px;padding:1px 7px;margin-inline-start:4px}
 .flag.pr{background:#fdecec;color:#b42318}.flag.mh{background:#fff4e0;color:#9a5b00}
@@ -433,10 +436,11 @@ function screenView() {
   if (!rows.length) h += '<div class="empty" style="margin-top:12px">ما في مرضى مسجلين بهالشفت للحين</div>';
   h += rows.map(function (r) {
     var sub = [r.cc, r.tooth, r.clinic ? 'Clinic ' + r.clinic : '', r.doctor, r.p1].filter(String).join(' · ');
-    return '<div class="pt ' + scrCls(r.status) + '" onclick="openScreenForm(' + r.row + ')"><div class="l1"><div><span class="no">' + esc(r.n || '') + '</span><span class="nm">' + esc(r.name) + '</span>' +
+    return '<div class="ptw"><button class="ptdel" onclick="swDel(' + r.row + ')">🗑️<br>حذف</button><div class="pt ' + scrCls(r.status) + '" data-row="' + r.row + '" onclick="ptTap(' + r.row + ', this)"><div class="l1"><div><span class="no">' + esc(r.n || '') + '</span><span class="nm"><bdi>' + esc(r.name) + '</bdi></span>' +
       (r.priority ? '<span class="flag pr">Priority</span>' : '') + (r.mhx ? '<span class="flag mh"><bdi>M Hx</bdi></span>' : '') + '</div>' +
-      (r.status ? '<span class="sbadge ' + scrCls(r.status) + '">' + esc(r.status) + '</span>' : '') + '</div>' + (sub ? '<div class="sub">' + esc(sub) + '</div>' : '') + '</div>';
+      (r.status ? '<span class="sbadge ' + scrCls(r.status) + '">' + esc(r.status) + '</span>' : '') + '</div>' + (sub ? '<div class="sub">' + esc(sub) + '</div>' : '') + '</div></div>';
   }).join('');
+  if (rows.length) h += '<div class="scr-hint">اسحب المريض لليسار ← علشان تحذفه، أو اضغط عليه للتعديل</div>';
   h += '<div style="text-align:center;margin-top:10px"><button class="btn ghost" style="font-size:13px;padding:6px 14px" onclick="loadScreen()">↻ تحديث</button></div></div>';
   return h;
 }
@@ -460,7 +464,7 @@ function openScreenForm(row) {
     '<label>Status <small>— الحالة</small></label>' + scrSel('sf_status', o.status, r.status) +
     '<label>Comment <small>— ملاحظة</small></label><textarea id="sf_comment" rows="2" maxlength="300">' + esc(r.comment) + '</textarea>' +
     '<div class="err" id="sf_err"></div><div class="actions" style="margin-top:12px"><button class="btn ghost" onclick="closeLayer()">رجوع</button><button class="btn pri" id="sf_go" onclick="saveScreen()">حفظ</button></div>' +
-    (row ? '<div style="text-align:center;margin-top:10px"><button class="btn red" id="sf_del" style="padding:7px 16px;font-size:13.5px" onclick="askDelPatient()">🗑️ إلغاء المريض</button></div>' : '') + '</div></div>';
+    (row ? '<div style="text-align:center;margin-top:10px"><button class="btn red" id="sf_del" style="padding:7px 16px;font-size:13.5px" onclick="askDelPatient()">🗑️ حذف المريض</button></div>' : '') + '</div></div>';
   $('layer').innerHTML = h;
   if (!row) setTimeout(function () { var n = $('sf_name'); if (n) n.focus(); }, 50);
 }
@@ -475,16 +479,54 @@ function saveScreen() {
     S.scr = d; closeLayer(); if ($('scrv')) $('scrv').innerHTML = screenView(); toast(e.row ? 'انحفظ التعديل ✅' : 'انضاف المريض ✅');
   }).catch(function (err) { $('sf_go').disabled = false; $('sf_go').textContent = 'حفظ'; $('sf_err').textContent = err.message; });
 }
+/* سحب كرت المريض لليسار يطلع زر الحذف */
+var SW = { el: null, open: null, last: 0 }, SWW = 92;
+function swClose(keep) { if (SW.open && SW.open !== keep) { SW.open.style.transform = ''; SW.open = null; } }
+document.addEventListener('pointerdown', function (e) {
+  var el = e.target.closest && e.target.closest('.pt[data-row]');
+  if (!el) { if (!(e.target.closest && e.target.closest('.ptdel'))) swClose(); return; }
+  SW.el = el; SW.x0 = e.clientX; SW.y0 = e.clientY; SW.on = false; SW.x = 0; SW.base = el === SW.open ? -SWW : 0;
+});
+document.addEventListener('pointermove', function (e) {
+  if (!SW.el) return;
+  var dx = e.clientX - SW.x0, dy = e.clientY - SW.y0;
+  if (!SW.on) {
+    if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy) * 1.3) { SW.on = true; swClose(SW.el); SW.el.style.transition = 'none'; }
+    else { if (Math.abs(dy) > 10) SW.el = null; return; }
+  }
+  SW.x = Math.min(0, Math.max(-SWW - 40, SW.base + dx));
+  SW.el.style.transform = 'translateX(' + SW.x + 'px)';
+});
+function swEnd() {
+  var el = SW.el; SW.el = null;
+  if (!el || !SW.on) return;
+  SW.last = Date.now(); el.style.transition = '';
+  if (SW.x < -SWW / 2) { el.style.transform = 'translateX(' + (-SWW) + 'px)'; SW.open = el; }
+  else { el.style.transform = ''; if (SW.open === el) SW.open = null; }
+}
+document.addEventListener('pointerup', swEnd);
+document.addEventListener('pointercancel', swEnd);
+function ptTap(row, el) {
+  if (Date.now() - SW.last < 400) return;                      // كانت سحبة مو ضغطة
+  if (SW.open === el) { swClose(); return; }
+  swClose(); openScreenForm(row);
+}
+function swDel(row) {
+  var r = (S.scr.rows || []).filter(function (x) { return x.row === row; })[0];
+  if (!r) return;
+  S.scrEdit = { row: row, origName: r.name, fromSwipe: true };
+  askDelPatient();
+}
 function askDelPatient() {
   var e = S.scrEdit;
-  $('layer').innerHTML = '<div class="mask" onclick="if(event.target===this)closeLayer()"><div class="sheet"><h2>🗑️ إلغاء المريض؟</h2>' +
+  $('layer').innerHTML = '<div class="mask" onclick="if(event.target===this)closeLayer()"><div class="sheet"><h2>🗑️ حذف المريض؟</h2>' +
     '<div class="sub">' + esc(e.origName) + ' — ينمسح سطره من سجل الفحص (' + esc(S.scr.sheet || '') + ')</div><div class="err" id="sd_err"></div>' +
-    '<div class="actions"><button class="btn ghost" onclick="openScreenForm(' + e.row + ')">لا، رجوع</button><button class="btn red" id="sd_go" onclick="delPatient()">إي، ألغه</button></div></div></div>';
+    '<div class="actions"><button class="btn ghost" onclick="' + (e.fromSwipe ? 'closeLayer();swClose()' : 'openScreenForm(' + e.row + ')') + '">لا، رجوع</button><button class="btn red" id="sd_go" onclick="delPatient()">إي، احذفه</button></div></div></div>';
 }
 function delPatient() {
   var e = S.scrEdit; $('sd_go').disabled = true;
   call('screenDelete', { shift: S.scr.shift, row: e.row, origName: e.origName }).then(function (d) {
-    S.scr = d; closeLayer(); if ($('scrv')) $('scrv').innerHTML = screenView(); toast('انلغى المريض 🗑️');
+    S.scr = d; closeLayer(); if ($('scrv')) $('scrv').innerHTML = screenView(); SW.open = null; toast('انحذف المريض 🗑️');
   }).catch(function (err) { $('sd_go').disabled = false; $('sd_err').textContent = err.message; });
 }
 function screenHeader() {
