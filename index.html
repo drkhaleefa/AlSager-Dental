@@ -52,6 +52,53 @@ input,select{font-family:inherit;font-size:16px}
 .pushbar{position:relative;margin:0 0 12px;padding:12px 14px 12px 40px;border-radius:14px;background:#1f3a6e;color:#fff;font-size:14px;line-height:1.6;font-weight:600}
 .pushbar .x{position:absolute;left:8px;top:8px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(255,255,255,.15);color:#fff;cursor:pointer}
 .pushbar .btn{margin-top:8px;background:#fff;color:#1f3a6e;font-weight:800;border:0}
+.st-periodic{background:#e0f2fe!important;border-color:#7dd3fc!important;color:#075985!important}
+.lv-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px;margin:10px 0}
+.lv-stats div{background:#f4f8ff;border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center}
+.lv-stats b{display:block;font-size:22px;color:var(--navy)}.lv-stats span{font-size:12px;color:var(--muted);font-weight:700}
+.lv-item{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:8px;background:#fff}
+.lv-item .t{font-weight:800;color:var(--navy);font-size:14.5px}.lv-item .s{font-size:12.5px;color:var(--muted);margin-top:2px}
+.lv-item .b{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.lv-item .btn{padding:5px 10px;font-size:12.5px}
+.lb{display:inline-block;border-radius:10px;padding:2px 9px;font-size:12px;font-weight:800;border:1px solid}
+.lb.approved{background:#dcfce7;border-color:#86efac;color:#14532d}.lb.pending{background:#fff7e6;border-color:#f3d38a;color:#7a5200}
+.lb.rejected{background:#fee2e2;border-color:#fca5a5;color:#991b1b}
+.yhead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.yhead h3{margin:0}
+.ysw{display:flex;gap:4px;background:#eef2f8;border-radius:12px;padding:3px}
+.ysw button{border:0;background:transparent;padding:6px 12px;border-radius:9px;font-weight:800;color:var(--navy);font-size:14px}
+.ysw button.on{background:var(--navy);color:#fff}
+.lgd{display:flex;flex-wrap:wrap;gap:10px;font-size:11.5px;color:var(--muted);margin:8px 0;font-weight:700}
+.lgd i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-3px;margin-left:4px;border:1px solid var(--line)}
+.ycal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.mcal h4{font-size:13.5px;color:var(--navy);margin:0 0 4px;text-align:center}
+.mcal .g{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.mcal .h{font-size:10px;color:var(--muted);text-align:center;font-weight:800}
+.mcal .d{position:relative;aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:11.5px;border-radius:7px;color:var(--ink);cursor:pointer;user-select:none;font-weight:600}
+.mcal .d.e{cursor:default}
+.mcal .d.we{color:#b8c0cf;cursor:default}
+.mcal .d.c1{background:#dbeafe}.mcal .d.c2{background:#93c5fd}.mcal .d.c3{background:#3b82f6;color:#fff}
+.mcal .d.me{background:#22c55e;color:#fff;font-weight:800}
+.mcal .d.full::after{content:'';position:absolute;top:2px;left:2px;width:6px;height:6px;border-radius:50%;background:#ef4444}
+.mcal .d.td{outline:2px solid var(--navy);outline-offset:-2px}
+.mcal .d.past{opacity:.45}
+.mcal .d.rin{background:#fde68a!important;color:#78350f!important}
+.mcal .d.rs,.mcal .d.re{background:#f59e0b!important;color:#fff!important;font-weight:800}
+.lf .mcal .d{font-size:14px}
+.lf .mnav{display:flex;justify-content:space-between;align-items:center;margin:10px 0 6px}
+.lf .mnav button{border:1px solid var(--line);background:#fff;border-radius:10px;width:38px;height:34px;font-size:18px;color:var(--navy)}
+.lf .dates{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lf .dates input{width:100%;border:1px solid var(--line);border-radius:12px;padding:9px;font-size:15px;font-family:inherit}
+.lf .dur{margin-top:10px;background:#f4f8ff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-weight:800;color:var(--navy);font-size:15px}
+.lf .dur small{display:block;font-weight:600;color:var(--muted);font-size:12.5px}
+.who{border-top:1px solid var(--line);padding:8px 0;font-size:14px}
+.who:first-child{border-top:0}
+.happy{text-align:center;padding:10px 4px 4px}
+.happy .big{font-size:56px;line-height:1}
+.happy h2{margin:8px 0 6px;color:var(--navy);font-size:20px}
+.happy p{font-size:15px;line-height:1.8;color:var(--ink);margin:4px 0}
+.mlist h5{margin:12px 0 4px;color:var(--navy);font-size:13.5px}
+.mlist div{font-size:13.5px;padding:3px 0;color:var(--ink)}
 .scr-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .scr-head h3{margin:0;color:var(--navy);font-size:18px}.scr-head small{color:var(--muted);font-weight:600}
 .seg{display:inline-flex;background:#eef2f8;border-radius:12px;padding:3px}
@@ -225,7 +272,7 @@ var WINLBL = {
   AM: { start: '7:00 – 10:00', end: '11:00 – 2:00', rend: '11:00 – 12:00', name: 'الفترة الصباحية', hours: '7 – 2' },
   PM: { start: '2:00 – 5:00', end: '6:00 – 9:00', rend: '6:00 – 7:00', name: 'الفترة المسائية', hours: '2 – 9' }
 };
-var TYPE_AR = { start: 'استئذان بداية الدوام', end: 'استئذان نهاية الدوام', sick: 'مرضي', casual: 'عرضي', swap: 'تبديل دوام', move: 'نقل دوام' };
+var TYPE_AR = { start: 'استئذان بداية الدوام', end: 'استئذان نهاية الدوام', sick: 'مرضي', casual: 'عرضي', swap: 'تبديل دوام', move: 'نقل دوام', periodic: 'إجازة دورية' };
 var STATUS_AR = { active: 'فعّال', pending: 'بانتظار الموافقة', approved: 'موافق عليه' };
 var S = { auth: null, st: null, tab: 'week', week: null, busy: false, notesOpen: false, report: null, log: null, links: null, logQ: '' };
 
@@ -256,7 +303,7 @@ function closeLayer() { $('layer').innerHTML = ''; }
 function boot() {
   if (MODE === 'public') return bootPublic();
   if (MODE === 'act') return bootAct();
-  try { if (new URLSearchParams(location.search).get('tab') === 'screen') S.tab = 'screen'; } catch (e) {}
+  try { var qt = new URLSearchParams(location.search).get('tab'); if (['screen', 'leaves', 'pending'].indexOf(qt) >= 0) S.tab = qt; } catch (e) {}
   pushInit();
   S.auth = store('hs_auth');
   if (S.auth) {
@@ -317,8 +364,8 @@ function render() {
     '<button class="iconbtn" onclick="logout()" title="خروج">⎋</button></div></div></div><div class="wrap">' + pushBar();
   var b = st.balances;
   h += '<div class="stats">' + stat('استئذانات هالشهر', b.perm) + stat('المرضي بالسنة', b.sick) + stat('العرضي بالسنة', b.casual) + '</div>';
-  var tabs = me.admin ? [['week', 'الجدول'], ['screen', '🦷 عيادة الفحص'], ['pending', 'الطلبات'], ['report', 'التقرير الشهري'], ['log', 'سجل الحركات'], ['links', 'الروابط والباركود']]
-    : [['week', 'الجدول'], ['screen', '🦷 عيادة الفحص']];
+  var tabs = me.admin ? [['week', 'الجدول'], ['screen', '🦷 عيادة الفحص'], ['leaves', '✈️ الإجازات الدورية'], ['pending', 'الطلبات'], ['report', 'التقرير الشهري'], ['log', 'سجل الحركات'], ['links', 'الروابط والباركود']]
+    : [['week', 'الجدول'], ['screen', '🦷 عيادة الفحص'], ['leaves', '✈️ الإجازات الدورية']];
   {
     h += '<div class="tabs">' + tabs.map(function (t) {
       var bd = t[0] === 'pending' && st.pending && st.pending.length ? '<span class="badge">' + st.pending.length + '</span>' : '';
@@ -326,6 +373,7 @@ function render() {
     }).join('') + '</div>';
   }
   if (S.tab === 'screen') h += '<div id="scrv">' + screenView() + '</div>';
+  else if (S.tab === 'leaves') h += '<div id="lvv">' + leavesView() + '</div>';
   else if (!me.admin || S.tab === 'week') h += weekView();
   else if (S.tab === 'pending') h += pendingView();
   else if (S.tab === 'report') h += '<div id="rep">' + reportView() + '</div>';
@@ -337,6 +385,7 @@ function render() {
   if (S.tab === 'log' && !S.log) loadLog();
   if (S.tab === 'links' && !S.links) loadLinks();
   if (S.tab === 'screen' && !S.scr && !S.scrBusy) loadScreen();
+  if (S.tab === 'leaves' && !S.lv && !S.lvBusy) loadLeaves();
   screenTimer();
 }
 
@@ -437,7 +486,7 @@ function weekView() {
   h += '<div class="weeks">' + st.weeks.map(function (w) {
     return '<button class="wk' + (w.start === st.week ? ' on' : '') + '" onclick="pickWeek(\'' + w.start + '\')">' + esc(w.label) + '</button>';
   }).join('') + '</div>';
-  h += '<div class="legend"><span class="st-start">بداية الدوام</span><span class="st-end">نهاية الدوام</span><span class="st-sick">مرضي</span><span class="st-casual">عرضي</span><span class="st-pending">بانتظار موافقة المسؤول</span><span style="background:#e9ebef;border-color:#d5d9e0">* دكتور الفحص</span></div>';
+  h += '<div class="legend"><span class="st-start">بداية الدوام</span><span class="st-end">نهاية الدوام</span><span class="st-sick">مرضي</span><span class="st-casual">عرضي</span><span class="st-periodic">إجازة دورية</span><span class="st-pending">بانتظار موافقة المسؤول</span><span style="background:#e9ebef;border-color:#d5d9e0">* دكتور الفحص</span></div>';
   if (!st.days.some(function (d) { return d.shifts.AM || d.shifts.PM; })) h += '<div class="panel empty">ما فيه جدول لهالأسبوع بعد</div>';
   h += '<div class="grid">' + st.days.map(function (d) { return dayCard(d, me, st); }).join('') + '</div>';
   if (st.notes.length || st.trainees.length) {
@@ -489,7 +538,7 @@ function pill(p, d, sh, me, st) {
   return '<span class="' + cls + (sub ? ' hs' : '') + '" title="' + esc(title) + '"' + on + '><span class="pn">' + esc(p.name) + (p.scr ? '*' : '') + (p.sw ? '<span class="sw">⇄</span>' : '') + '</span>' +
     (sub ? '<small class="sub">' + esc(sub) + '</small>' : '') + '</span>';
 }
-var SUB_AR = { start: 'استئذان بداية', end: 'استئذان نهاية', sick: 'مرضي', casual: 'عرضي' };
+var SUB_AR = { start: 'استئذان بداية', end: 'استئذان نهاية', sick: 'مرضي', casual: 'عرضي', periodic: 'إجازة دورية' };
 
 function pickWeek(w) { S.week = w; load(w); }
 
@@ -613,6 +662,7 @@ function pendingView() {
   var p = S.st.pending;
   if (!p.length) return '<div class="panel empty">ما فيه طلبات بانتظار الموافقة 👍</div>';
   return '<div class="panel"><h3>الطلبات المعلّقة</h3>' + p.map(function (r) {
+    if (r.type === 'leave') return leavePendHtml(r);
     if (r.type === 'swap' || r.type === 'move') {
       return '<div class="pend"><b>⇄ ' + (r.type === 'swap' ? 'تبديل' : 'نقل') + ' — د. ' + esc(r.name) + '</b> — ' + esc(r.label) + '<div style="font-size:13px;color:var(--muted);margin:4px 0">' +
         (r.type === 'swap' ? esc(r.shift) + ' ⇄ د. ' + esc(r.partner) + ' (' + esc(r.other) + ') · بانتظار موافقة د. ' + esc(r.partner) : 'من ' + esc(r.shift) + ' إلى ' + esc(r.other)) + ' · انطلب: ' + esc(r.created) + '</div>' +
@@ -768,6 +818,210 @@ function renderPublic(p) {
   })();
 }
 
+/* ---------- الإجازات الدورية ✈️ ---------- */
+var MONTHS_AR = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+var DAYS_S = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+function dP(s) { var a = s.split('-'); return Date.UTC(+a[0], +a[1] - 1, +a[2]); }
+function dF(t) { var d = new Date(t); return d.getUTCFullYear() + '-' + ('0' + (d.getUTCMonth() + 1)).slice(-2) + '-' + ('0' + d.getUTCDate()).slice(-2); }
+function dA(s, n) { return dF(dP(s) + n * 86400000); }
+function dW(s) { return new Date(dP(s)).getUTCDay(); }
+function dS(s) { var a = s.split('-'); return (+a[2]) + '/' + (+a[1]); }
+function dL(s) { return DAYS_S[dW(s)] + ' ' + dS(s); }
+function nDays(a, b) { return Math.round((dP(b) - dP(a)) / 86400000) + 1; }
+function daysTxt(n) { return n === 1 ? 'يوم واحد' : n === 2 ? 'يومين' : (n <= 10 ? n + ' أيام' : n + ' يوم'); }
+function loadLeaves(year, silent) {
+  S.lvBusy = true;
+  if (!silent && $('lvv')) $('lvv').innerHTML = '<div class="panel empty">جاري تحميل الإجازات…</div>';
+  return call('leaves', { year: year || (S.lv && S.lv.year) }).then(function (d) {
+    S.lv = d; S.lvBusy = false; S.lvMap = null;
+    if (S.tab === 'leaves' && $('lvv')) $('lvv').innerHTML = leavesView();
+    return d;
+  }).catch(function (e) { S.lvBusy = false; if (!silent && $('lvv')) $('lvv').innerHTML = '<div class="panel empty">' + esc(e.message) + '<br><br><button class="btn ghost" onclick="loadLeaves()">إعادة المحاولة</button></div>'; });
+}
+/** تاريخ → [إجازات] */
+function lvMap() {
+  if (S.lvMap) return S.lvMap;
+  var m = {};
+  (S.lv.all || []).forEach(function (l) { for (var t = l.from; t <= l.to; t = dA(t, 1)) (m[t] = m[t] || []).push(l); });
+  return (S.lvMap = m);
+}
+function monthGrid(y, mo, cellFn) {
+  var first = y + '-' + ('0' + (mo + 1)).slice(-2) + '-01', h = '<div class="mcal"><h4>' + MONTHS_AR[mo] + ' ' + y + '</h4><div class="g">';
+  h += ['ح', 'ن', 'ث', 'ر', 'خ', 'ج', 'س'].map(function (x) { return '<div class="h">' + x + '</div>'; }).join('');
+  for (var i = 0; i < dW(first); i++) h += '<div class="d e"></div>';
+  for (var t = first; t.slice(5, 7) === first.slice(5, 7); t = dA(t, 1)) h += cellFn(t);
+  return h + '</div></div>';
+}
+function dayCls(t) {
+  var lv = S.lv, list = lvMap()[t] || [], c = 'd', w = dW(t);
+  if (w > 4) return c + ' we';
+  if (list.some(function (l) { return l.mine; })) c += ' me';
+  else if (list.length) c += list.length >= 3 ? ' c3' : list.length === 2 ? ' c2' : ' c1';
+  if (lv.cap[t] !== undefined && lv.cap[t] <= 0) c += ' full';
+  if (t === lv.today) c += ' td';
+  if (t < lv.today) c += ' past';
+  return c;
+}
+function leavesView() {
+  var lv = S.lv;
+  if (!lv) return '<div class="panel empty">جاري تحميل الإجازات…</div>';
+  var me = lv.me, st = lv.stats, h = '';
+  if (me.admin && lv.pending && lv.pending.length) h += '<div class="panel"><h3>⏳ إجازات بانتظار موافقتك (' + lv.pending.length + ')</h3>' + lv.pending.map(leavePendHtml).join('') + '</div>';
+  h += '<div class="panel"><div class="yhead"><h3>✈️ إجازاتي الدورية ' + lv.year + '</h3></div>';
+  h += '<div class="lv-stats"><div><b>' + st.count + '</b><span>عدد الإجازات</span></div><div><b>' + st.days + '</b><span>أيام معتمدة</span></div>' +
+    '<div><b>' + st.pending + '</b><span>بانتظار الموافقة</span></div>' +
+    (st.balance !== null ? '<div><b>' + Math.max(0, st.balance - st.days - st.pendingDays) + '</b><span>باقي من رصيد ' + st.balance + '</span></div>' : '') + '</div>';
+  h += '<button class="btn pri" style="width:100%" onclick="openLeaveForm()">+ إجازة دورية جديدة ✈️</button>';
+  if (lv.mine.length) h += lv.mine.map(function (l) { return leaveItemHtml(l, false); }).join('');
+  else h += '<div class="empty" style="margin-top:10px">ما عندك إجازات دورية مسجلة بـ ' + lv.year + '</div>';
+  h += '</div>';
+  // التقويم السنوي
+  h += '<div class="panel"><div class="yhead"><h3>📅 تقويم الإجازات</h3><div class="ysw">' + lv.years.map(function (y) { return '<button class="' + (y === lv.year ? 'on' : '') + '" onclick="loadLeaves(' + y + ')">' + y + '</button>'; }).join('') + '</div></div>' +
+    '<div class="lgd"><span><i style="background:#22c55e"></i>إجازتك</span><span><i style="background:#dbeafe"></i>دكتور</span><span><i style="background:#93c5fd"></i>اثنين</span><span><i style="background:#3b82f6"></i>3 أو أكثر</span><span><i style="background:#fff;position:relative"><b style="position:absolute;top:2px;left:2px;width:6px;height:6px;border-radius:50%;background:#ef4444"></b></i>ما في مكان (تحتاج موافقة)</span></div>' +
+    '<div class="ycal">';
+  for (var mo = 0; mo < 12; mo++) h += monthGrid(lv.year, mo, function (t) { var w = dW(t); return '<div class="' + dayCls(t) + '"' + (w > 4 ? '' : ' onclick="openLeaveDay(\'' + t + '\')"') + '>' + (+t.slice(8)) + '</div>'; });
+  h += '</div><div style="font-size:12px;color:var(--muted);margin-top:8px">اضغط على أي يوم تشوف منو ماخذ إجازة فيه. الحد الأدنى ' + lv.need + ' أطباء باليوم (بدون المسؤول والمتدربين).</div></div>';
+  // منو ماخذ إجازات
+  var byM = {};
+  lv.all.forEach(function (l) { var k = l.from.slice(0, 4) < String(lv.year) ? 0 : +l.from.slice(5, 7) - 1; (byM[k] = byM[k] || []).push(l); });
+  h += '<div class="panel mlist"><h3>👥 منو ماخذ إجازة دورية بـ ' + lv.year + '</h3>' + (lv.all.length ? Object.keys(byM).sort(function (a, b) { return a - b; }).map(function (k) {
+    return '<h5>' + MONTHS_AR[k] + '</h5>' + byM[k].map(function (l) {
+      return '<div>' + (l.mine ? '🟢 ' : '• ') + 'د. ' + esc(l.name) + ' — ' + dS(l.from) + ' إلى ' + dS(l.to) + ' (' + daysTxt(l.days) + ')' + (l.status === 'pending' ? ' <span class="lb pending">بانتظار</span>' : '') +
+        (me.admin && !l.mine ? ' <button class="edit" onclick="openLeaveForm(\'' + l.id + '\')">تعديل</button>' : '') + '</div>';
+    }).join('');
+  }).join('') : '<div class="empty">ما في إجازات مسجلة للحين</div>') + '</div>';
+  return h;
+}
+function leaveItemHtml(l, showName) {
+  return '<div class="lv-item"><div><div class="t">✈️ ' + (showName ? 'د. ' + esc(l.name) + ' — ' : '') + esc(l.fromLabel) + ' ← ' + esc(l.toLabel) + '</div><div class="s">' + daysTxt(l.days) +
+    (l.status === 'pending' && /long/.test(l.reason || '') ? ' · أكثر من 3 أسابيع — مراجعة مع المسؤول المباشر' : '') + (l.status === 'pending' && /shortage/.test(l.reason || '') ? ' · بسبب نقص بالأطباء' : '') +
+    (l.status === 'rejected' ? ' · عدّل التواريخ وأرسلها مرة ثانية' : '') + (l.note ? ' · ' + esc(l.note) : '') + '</div></div>' +
+    '<div class="b"><span class="lb ' + esc(l.status) + '">' + esc(l.statusAr) + '</span>' +
+    (l.canEdit || l.status === 'rejected' ? '<button class="btn ghost" onclick="openLeaveForm(\'' + l.id + '\')">' + (l.status === 'rejected' ? 'عدّل وأرسل' : 'تعديل') + '</button>' : '') +
+    (l.canEdit ? '<button class="btn red" onclick="cancelLeave(\'' + l.id + '\')">إلغاء</button>' : '') + '</div></div>';
+}
+function leavePendHtml(r) {
+  return '<div class="pend"><b>✈️ إجازة دورية — د. ' + esc(r.name) + '</b><div style="font-size:13.5px;margin:4px 0">' + esc(r.label) + '</div>' +
+    '<div style="font-size:12.5px;color:var(--muted)">انطلب: ' + esc(r.created) + (r.note ? ' · ' + esc(r.note) : '') + '</div>' +
+    (r.lines && r.lines.length ? '<div class="res warn" style="margin:6px 0">' + r.lines.map(esc).join('<br>') + '</div>' : '') +
+    '<div class="actions" style="margin-top:6px"><button class="btn green" onclick="decideLeave(\'' + r.id + '\',true)">موافقة</button><button class="btn red" onclick="decideLeave(\'' + r.id + '\',false)">رفض</button></div></div>';
+}
+function decideLeave(id, ok) {
+  call('leaveDecide', { id: id, approve: ok }).then(function () { toast(ok ? '✅ تمت الموافقة — ويوصل الدكتور إشعار' : 'تم الرفض — ويوصل الدكتور إشعار'); S.lv = null; load(); if (S.tab === 'leaves') loadLeaves(); })
+    .catch(function (e) { toast(e.message); });
+}
+function cancelLeave(id) {
+  var l = (S.lv.mine.concat(S.lv.all)).filter(function (x) { return x.id === id; })[0];
+  $('layer').innerHTML = '<div class="mask" onclick="if(event.target===this)closeLayer()"><div class="sheet"><h2>إلغاء الإجازة الدورية؟</h2>' +
+    (l ? '<div class="sub">' + (l.mine ? '' : 'د. ' + esc(l.name) + ' — ') + esc(l.fromLabel) + ' ← ' + esc(l.toLabel) + ' (' + daysTxt(l.days) + ')</div>' : '') +
+    '<div class="actions"><button class="btn ghost" onclick="closeLayer()">لا، رجوع</button><button class="btn red" id="lc_go" onclick="doCancelLeave(\'' + id + '\')">إي، ألغها</button></div></div></div>';
+}
+function doCancelLeave(id) {
+  var b = $('lc_go'); if (b) b.disabled = true;
+  call('leaveCancel', { id: id }).then(function () { toast('انلغت الإجازة'); closeLayer(); S.lv = null; loadLeaves(); load(); }).catch(function (e) { toast(e.message); if (b) b.disabled = false; });
+}
+function openLeaveDay(t) {
+  var lv = S.lv, list = lvMap()[t] || [], cap = lv.cap[t];
+  var h = '<div class="mask" onclick="if(event.target===this)closeLayer()"><div class="sheet"><h2>' + esc(dL(t)) + '/' + t.slice(0, 4) + '</h2>' +
+    '<div class="sub">' + (list.length ? 'ماخذين إجازة دورية: ' + list.length : 'ما في أحد ماخذ إجازة دورية بهاليوم') + '</div>' +
+    list.map(function (l) { return '<div class="who">' + (l.mine ? '🟢 ' : '✈️ ') + 'د. ' + esc(l.name) + ' <small style="color:var(--muted)">(' + dS(l.from) + ' – ' + dS(l.to) + ')</small>' + (l.status === 'pending' ? ' <span class="lb pending">بانتظار</span>' : '') + '</div>'; }).join('') +
+    (cap !== undefined ? '<div class="res ' + (cap > 0 ? 'ok' : 'bad') + '" style="margin-top:10px">' + (cap > 0 ? '✅ باقي مكان لـ ' + cap + (cap === 1 ? ' دكتور' : ' دكاترة') + ' ياخذون إجازة بهاليوم' : '⚠️ ما في مكان — أي إجازة جديدة بهاليوم تحتاج موافقة المسؤول') + '</div>' : '') +
+    '<div class="actions"><button class="btn ghost" onclick="closeLayer()">رجوع</button>' + (t >= lv.today ? '<button class="btn pri" onclick="openLeaveForm(null,\'' + t + '\')">+ إجازة تبدأ بهاليوم</button>' : '') + '</div></div></div>';
+  $('layer').innerHTML = h;
+}
+function openLeaveForm(id, start) {
+  var lv = S.lv, l = id ? (lv.mine.concat(lv.all)).filter(function (x) { return x.id === id; })[0] : null;
+  if (l && l.status === 'rejected') id = null;   // المرفوضة تنرسل كطلب جديد بنفس التواريخ
+  var from = l ? l.from : (start || ''), to = l ? l.to : (start || '');
+  var m = (from || (lv.today > lv.year + '-01-01' ? lv.today : lv.year + '-01-01')).slice(0, 7);
+  S.lf = { id: id || null, doctor_id: l ? l.doctor_id : (lv.me.id), from: from, to: to, month: m, note: l ? l.note || '' : '', checked: null };
+  drawLeaveForm();
+}
+function lfCell(t) {
+  var f = S.lf, lv = S.lv, w = dW(t), c = dayCls(t).replace(' me', '').replace(' td', '');
+  var other = (lvMap()[t] || []).filter(function (l) { return l.id !== f.id; });
+  var mineOther = other.some(function (l) { return l.doctor_id === f.doctor_id; });
+  if (mineOther) c += ' me';
+  if (f.from && t >= f.from && t <= (f.to || f.from)) c += t === f.from ? ' rs' : t === (f.to || f.from) ? ' re' : ' rin';
+  if (t === lv.today) c += ' td';
+  var off = !lv.me.admin && t < lv.today;
+  return '<div class="' + c + (off ? ' e' : '') + '"' + (off ? '' : ' onclick="lfPick(\'' + t + '\')"') + '>' + (+t.slice(8)) + '</div>';
+}
+function drawLeaveForm() {
+  var f = S.lf, lv = S.lv, y = +f.month.slice(0, 4), mo = +f.month.slice(5, 7) - 1;
+  var n = f.from && f.to ? nDays(f.from, f.to) : 0;
+  var h = '<h2>' + (f.id ? 'تعديل الإجازة الدورية ✈️' : 'إجازة دورية جديدة ✈️') + '</h2>' +
+    '<div class="sub">اضغط على يوم البداية وبعدين يوم النهاية</div>';
+  if (lv.me.admin) h += '<div class="field" style="margin-top:8px"><label>الطبيب</label><select onchange="S.lf.doctor_id=this.value;S.lf.checked=null;drawLeaveForm()"' + (f.id ? ' disabled' : '') + '>' +
+    [{ id: lv.me.id, name: 'أنا' }].concat(lv.doctors || []).map(function (d) { return '<option value="' + esc(d.id) + '"' + (d.id === f.doctor_id ? ' selected' : '') + '>' + (d.name === 'أنا' ? 'أنا' : 'د. ' + esc(d.name)) + '</option>'; }).join('') + '</select></div>';
+  h += '<div class="mnav"><button onclick="lfMonth(-1)">›</button><b style="color:var(--navy)">' + MONTHS_AR[mo] + ' ' + y + '</b><button onclick="lfMonth(1)">‹</button></div>';
+  h += monthGrid(y, mo, lfCell).replace('<h4>' + MONTHS_AR[mo] + ' ' + y + '</h4>', '');
+  h += '<div class="lgd"><span><i style="background:#f59e0b"></i>إجازتك الجديدة</span><span><i style="background:#93c5fd"></i>دكاترة ماخذين إجازة</span><span><i style="background:#fff;position:relative"><b style="position:absolute;top:2px;left:2px;width:6px;height:6px;border-radius:50%;background:#ef4444"></b></i>ما في مكان</span></div>';
+  h += '<div class="dates"><div class="field"><label>من</label><input type="date" id="lf_from" value="' + esc(f.from) + '" onchange="lfSet(\'from\',this.value)"></div><div class="field"><label>إلى</label><input type="date" id="lf_to" value="' + esc(f.to) + '" onchange="lfSet(\'to\',this.value)"></div></div>';
+  if (n > 0) h += '<div class="dur">⏱️ مدة إجازتك: ' + daysTxt(n) + '<small>من ' + esc(dL(f.from)) + ' إلى ' + esc(dL(f.to)) + '</small>' + (n > lv.maxRun ? '<small style="color:#7a5200">أكثر من 3 أسابيع متصلة — سيتم مراجعة الإجازة مع المسؤول المباشر</small>' : '') + '</div>';
+  h += '<div class="field" style="margin-top:8px"><label>ملاحظة (اختياري)</label><input id="lf_note" maxlength="200" value="' + esc(f.note) + '" oninput="S.lf.note=this.value" style="width:100%;border:1px solid var(--line);border-radius:12px;padding:9px;font-size:15px;font-family:inherit"></div>';
+  h += '<div id="lres">' + lfResHtml() + '</div><div class="actions"><button class="btn ghost" onclick="closeLayer()">رجوع</button>' + lfButtons() + '</div>' +
+    (f.id ? '<div style="text-align:center;margin-top:10px"><button class="btn red" style="padding:6px 14px;font-size:13px" onclick="cancelLeave(\'' + f.id + '\')">إلغاء هالإجازة</button></div>' : '');
+  var sc = document.querySelector('.sheet.lf');
+  if (sc) { var top = sc.scrollTop; sc.innerHTML = h; sc.scrollTop = top; }   // بدون ما تعيد الحركة كل ضغطة
+  else $('layer').innerHTML = '<div class="mask" onclick="if(event.target===this)closeLayer()"><div class="sheet lf">' + h + '</div></div>';
+}
+function lfMonth(k) { var f = S.lf, y = +f.month.slice(0, 4), mo = +f.month.slice(5, 7) - 1 + k; y += Math.floor(mo / 12); mo = ((mo % 12) + 12) % 12; f.month = y + '-' + ('0' + (mo + 1)).slice(-2); drawLeaveForm(); }
+function lfPick(t) {
+  var f = S.lf;
+  if (!f.from || (f.from && f.to && f.from !== f.to) || t < f.from) { f.from = t; f.to = t; }
+  else f.to = t;
+  f.checked = null; drawLeaveForm();
+}
+function lfSet(k, v) {
+  var f = S.lf; f[k] = v; if (k === 'from' && (!f.to || f.to < v)) f.to = v; if (k === 'to' && f.from && v < f.from) f.from = v;
+  if (v) f.month = v.slice(0, 7); f.checked = null; drawLeaveForm();
+}
+function lfResHtml() {
+  var c = S.lf.checked;
+  if (!c) return '';
+  if (c.hard) return '<div class="res bad">⛔ ' + esc(c.hard) + '</div>';
+  var h = '';
+  if (c.shortage.length) h += '<div class="res cx"><b>⚠️ ما يصير — في أطباء ماخذين إجازة بنفس هالتاريخ وراح يكون نقص بالشفت</b> (الحد ' + c.need + ' أطباء باليوم):<br>' +
+    c.shortage.slice(0, 8).map(function (s) { return '• ' + esc(s.label) + ': يبقى ' + s.have + (s.shift ? ' بالشفت' : '') + (s.off.length ? ' — ماخذين إجازة: ' + s.off.map(function (n) { return 'د. ' + esc(n); }).join('، ') : ''); }).join('<br>') +
+    (c.shortage.length > 8 ? '<br>• و' + (c.shortage.length - 8) + ' أيام ثانية' : '') + '<br><small>عدّل التواريخ، أو أرسلها للمسؤول — ما تنحسب إلا بعد موافقته.</small></div>';
+  if (c.long) h += '<div class="res warn">📋 إجازتك متصلة ' + c.run + ' يوم (أكثر من 3 أسابيع) — <b>سيتم مراجعة الإجازة مع المسؤول المباشر</b>، وتنحسب بعد موافقته.</div>';
+  if (!c.shortage.length && !c.long) h += '<div class="res ok">✅ ما في تعارض — الأطباء مكتملين بالشفتات طول إجازتك.' + (c.balance ? '<br>رصيدك بعد الإجازة: ' + c.balance.after + ' من ' + c.balance.max : '') + '</div>';
+  else if (S.lv.me.admin) h += '<div class="res warn">بصفتك المسؤول تنحفظ معتمدة مباشرة.</div>';
+  return h;
+}
+function lfButtons() {
+  var f = S.lf, c = f.checked, admin = S.lv.me.admin;
+  if (!f.from || !f.to) return '<button class="btn pri" disabled>تحقق</button>';
+  if (!c) return '<button class="btn pri" id="lf_go" onclick="lfCheck()">تحقق</button>';
+  if (c.hard) return '<button class="btn pri" disabled>تحقق</button>';
+  if (c.needsApproval) return '<button class="btn pri" id="lf_go" onclick="lfSave(true)">📨 إرسال إلى المسؤول</button>';
+  return '<button class="btn pri" id="lf_go" onclick="lfSave(false)">' + (admin && (c.shortage.length || c.long) ? 'حفظ (معتمدة)' : 'تأكيد الإجازة ✈️') + '</button>';
+}
+function lfPayload() { var f = S.lf; return { id: f.id, doctor_id: f.doctor_id, from: f.from, to: f.to, note: f.note }; }
+function lfCheck() {
+  var b = $('lf_go'); if (b) { b.disabled = true; b.textContent = 'جاري التحقق…'; }
+  call('leaveCheck', lfPayload()).then(function (c) { S.lf.checked = c; drawLeaveForm(); }).catch(function (e) { toast(e.message); drawLeaveForm(); });
+}
+function lfSave(send) {
+  var b = $('lf_go'); if (b) { b.disabled = true; b.textContent = 'جاري الحفظ…'; }
+  var p = lfPayload(); p.send = !!send;
+  call('leaveSave', p).then(function (r) {
+    S.lv = null; loadLeaves(S.lf && S.lf.from ? +S.lf.from.slice(0, 4) : null, true); load();
+    var mine = !S.st.me.admin || S.lf.doctor_id === S.st.me.id;
+    if (r.status === 'approved') {
+      $('layer').innerHTML = '<div class="mask" onclick="if(event.target===this)closeLayer()"><div class="sheet"><div class="happy"><div class="big">✈️</div><h2>' + (mine ? 'انحفظت إجازتك 🎉' : 'انحفظت الإجازة 🎉') + '</h2>' +
+        '<p><b>' + esc(r.range) + '</b></p>' + (mine ? '<p>لا تنسى ترفع طلب الإجازة بالموقع 📝</p><p>ونتمنى لك إجازة سعيدة يا أقوى طبيب 💪</p>' : '<p>ويوصل الدكتور إشعار.</p>') +
+        '</div><div class="actions"><button class="btn pri" style="width:100%" onclick="closeLayer()">تمام</button></div></div></div>';
+    } else {
+      $('layer').innerHTML = '<div class="mask" onclick="if(event.target===this)closeLayer()"><div class="sheet"><div class="happy"><div class="big">📨</div><h2>انرسل طلبك للمسؤول</h2>' +
+        '<p><b>' + esc(r.range) + '</b></p>' + (r.long ? '<p>سيتم مراجعة الإجازة مع المسؤول المباشر لأنها أكثر من 3 أسابيع متصلة.</p>' : '') +
+        (r.shortage ? '<p>لأن بيصير نقص بالأطباء في ' + r.shortage + (r.shortage === 1 ? ' يوم' : ' أيام') + '.</p>' : '') +
+        '<p>الإجازة ما تنحسب إلا بعد موافقته، وبيوصلك إشعار لما يرد.</p></div><div class="actions"><button class="btn pri" style="width:100%" onclick="closeLayer()">تمام</button></div></div></div>';
+    }
+  }).catch(function (e) { toast(e.message); if (b) { b.disabled = false; } S.lf.checked = null; drawLeaveForm(); });
+}
+
 /* ---------- تنبيهات الجوال ---------- */
 // الحالات: na (ما يدعم) | install (آيفون لازم يثبّت التطبيق) | denied | off | on
 function pushSupported() { return IS_PWA && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
@@ -779,8 +1033,12 @@ function pushInit() {
   if (!pushSupported()) return;
   navigator.serviceWorker.addEventListener('message', function (e) {
     var m = e.data || {};
-    if (m.type === 'open') { if (S.st) { S.tab = 'screen'; closeLayer(); render(); loadScreen(null, true); } }
-    if (m.type === 'push' && S.st) { if (S.tab === 'screen') loadScreen(S.scr && S.scr.shift, true); if (!$('layer').innerHTML) load(); }
+    if (m.type === 'open' && S.st) {
+      var tb = 'screen'; try { tb = new URL(m.url).searchParams.get('tab') || 'screen'; } catch (x) {}
+      if (tb === 'pending' && !S.st.me.admin) tb = 'leaves';
+      S.tab = tb; S.lv = null; closeLayer(); load();
+    }
+    if (m.type === 'push' && S.st) { if (S.tab === 'screen') loadScreen(S.scr && S.scr.shift, true); if (S.tab === 'leaves' && !$('layer').innerHTML) loadLeaves(S.lv && S.lv.year, true); if (!$('layer').innerHTML) load(); }
   });
   pushRefresh();
 }
