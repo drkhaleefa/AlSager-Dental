@@ -45,6 +45,38 @@ input,select{font-family:inherit;font-size:16px}
 .stat .bar{height:5px;background:#e8eef8;border-radius:4px;margin-top:6px;overflow:hidden}
 .stat .bar i{display:block;height:100%;background:var(--blue);border-radius:4px}
 .stat.full b{color:#b91c1c}.stat.full .bar i{background:#ef4444}
+.scr-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.scr-head h3{margin:0;color:var(--navy);font-size:18px}.scr-head small{color:var(--muted);font-weight:600}
+.seg{display:inline-flex;background:#eef2f8;border-radius:12px;padding:3px}
+.seg button{border:0;background:transparent;padding:7px 14px;border-radius:10px;font-weight:700;color:var(--navy);font-size:14px}
+.seg button.on{background:var(--navy);color:#fff}
+.scr-docs{margin:10px 0 4px;font-size:13px;color:var(--muted);line-height:2}
+.scr-docs i{font-style:normal;display:inline-block;background:#eef4ff;color:#1f3a6e;border:1px solid #d5e3fb;border-radius:10px;padding:0 8px;margin:0 2px;font-weight:700;direction:ltr}
+.scr-docs i.t{background:#f5efff;color:#5b3a9e;border-color:#e2d6f7}
+.scr-count{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}
+.scr-count div{background:#f6f8fc;border:1px solid var(--line);border-radius:12px;padding:7px 4px;text-align:center}
+.scr-count b{display:block;font-size:20px;color:var(--navy)}.scr-count span{font-size:12px;color:var(--muted);font-weight:700}
+.pt{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:8px;background:#fff;cursor:pointer;border-inline-start:5px solid #cbd3e1}
+.pt .l1{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.pt .nm{font-weight:800;color:var(--ink);font-size:15.5px}.pt .no{color:var(--muted);font-weight:700;margin-inline-end:6px}
+.pt .sub{font-size:12.5px;color:var(--muted);margin-top:4px;direction:ltr;text-align:right}
+.pt .flag{font-size:11.5px;font-weight:800;border-radius:8px;padding:1px 7px;margin-inline-start:4px}
+.flag.pr{background:#fdecec;color:#b42318}.flag.mh{background:#fff4e0;color:#9a5b00}
+.sbadge{font-size:12px;font-weight:800;border-radius:10px;padding:2px 9px;white-space:nowrap;direction:ltr}
+.pt.s-Waiting{border-inline-start-color:#f5b84b}.sbadge.s-Waiting{background:#fff6e0;color:#8a5a00}
+.pt.s-Working{border-inline-start-color:#4a84e8}.sbadge.s-Working{background:#e8f0ff;color:#1f4fa8}
+.pt.s-Done{border-inline-start-color:#3bb273}.sbadge.s-Done{background:#e6f6ee;color:#17784a}
+.pt.s-Noshow,.pt.s-Ptleft{opacity:.7}.sbadge.s-Noshow,.sbadge.s-Ptleft{background:#f1f2f5;color:#6b7280}
+.sf label{display:block;font-size:12.5px;font-weight:800;color:var(--navy);margin:10px 0 4px}
+.sf label small{color:var(--muted);font-weight:600}
+.sf input[type=text],.sf select,.sf textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit;font-size:15px;background:#fff;direction:ltr;text-align:left}
+.sf input.ar{direction:rtl;text-align:right}
+.sf .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sf .tg{display:flex;gap:8px;margin-top:10px}
+.sf .tg button{flex:1;border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px;font-weight:800;color:var(--muted)}
+.sf .tg button.on.pr{background:#fdecec;color:#b42318;border-color:#f2b8b8}.sf .tg button.on.mh{background:#fff4e0;color:#9a5b00;border-color:#f3d38a}
+.sf .clin{display:flex;gap:6px}.sf .clin button{flex:1;border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px;font-weight:800;color:var(--navy)}
+.sf .clin button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
 .tabs{display:flex;gap:6px;overflow-x:auto;margin:12px 0 4px;padding-bottom:4px}
 .tab{border:1px solid var(--line);background:#fff;color:var(--navy);border-radius:20px;padding:7px 14px;font-size:14px;font-weight:700;white-space:nowrap;position:relative}
 .tab.on{background:var(--navy);color:#fff;border-color:var(--navy)}
@@ -275,14 +307,16 @@ function render() {
     '<button class="iconbtn" onclick="logout()" title="خروج">⎋</button></div></div></div><div class="wrap">';
   var b = st.balances;
   h += '<div class="stats">' + stat('استئذانات هالشهر', b.perm) + stat('المرضي بالسنة', b.sick) + stat('العرضي بالسنة', b.casual) + '</div>';
-  if (me.admin) {
-    var tabs = [['week', 'الجدول'], ['pending', 'الطلبات'], ['report', 'التقرير الشهري'], ['log', 'سجل الحركات'], ['links', 'الروابط والباركود']];
+  var tabs = me.admin ? [['week', 'الجدول'], ['screen', '🦷 عيادة الفحص'], ['pending', 'الطلبات'], ['report', 'التقرير الشهري'], ['log', 'سجل الحركات'], ['links', 'الروابط والباركود']]
+    : [['week', 'الجدول'], ['screen', '🦷 عيادة الفحص']];
+  {
     h += '<div class="tabs">' + tabs.map(function (t) {
-      var bd = t[0] === 'pending' && st.pending.length ? '<span class="badge">' + st.pending.length + '</span>' : '';
+      var bd = t[0] === 'pending' && st.pending && st.pending.length ? '<span class="badge">' + st.pending.length + '</span>' : '';
       return '<button class="tab' + (S.tab === t[0] ? ' on' : '') + '" onclick="setTab(\'' + t[0] + '\')">' + t[1] + bd + '</button>';
     }).join('') + '</div>';
   }
-  if (!me.admin || S.tab === 'week') h += weekView();
+  if (S.tab === 'screen') h += '<div id="scrv">' + screenView() + '</div>';
+  else if (!me.admin || S.tab === 'week') h += weekView();
   else if (S.tab === 'pending') h += pendingView();
   else if (S.tab === 'report') h += '<div id="rep">' + reportView() + '</div>';
   else if (S.tab === 'log') h += '<div id="logv">' + logView() + '</div>';
@@ -292,6 +326,8 @@ function render() {
   if (S.tab === 'report' && !S.report) loadReport();
   if (S.tab === 'log' && !S.log) loadLog();
   if (S.tab === 'links' && !S.links) loadLinks();
+  if (S.tab === 'screen' && !S.scr && !S.scrBusy) loadScreen();
+  screenTimer();
 }
 
 function stat(label, x) {
@@ -300,6 +336,86 @@ function stat(label, x) {
 }
 
 function setTab(t) { S.tab = t; render(); }
+
+/* ---------- عيادة الفحص ---------- */
+function screenTimer() {
+  if (S.scrIv) { clearInterval(S.scrIv); S.scrIv = null; }
+  if (S.tab === 'screen') S.scrIv = setInterval(function () { if (!$('layer').innerHTML && !document.hidden) loadScreen(S.scr && S.scr.shift, true); }, 45000);
+}
+function loadScreen(shift, silent) {
+  S.scrBusy = true;
+  if (!silent && $('scrv')) $('scrv').innerHTML = '<div class="panel empty">جاري تحميل سجل الفحص…</div>';
+  call('screen', { shift: shift || (S.scr && S.scr.shift) }).then(function (d) {
+    S.scr = d; S.scrBusy = false; if (S.tab === 'screen' && $('scrv')) $('scrv').innerHTML = screenView();
+  }).catch(function (e) {
+    S.scrBusy = false; if (!silent && $('scrv')) $('scrv').innerHTML = '<div class="panel empty">' + esc(e.message) + '<br><br><button class="btn ghost" onclick="loadScreen()">إعادة المحاولة</button></div>';
+  });
+}
+var SCR_ST = { Waiting: 'ينتظر', Working: 'داخل العيادة', Done: 'خلص', 'No show': 'ما حضر', 'Pt left': 'طلع' };
+function scrCls(s) { return 's-' + String(s || '').replace(/\s+/g, ''); }
+function screenView() {
+  var d = S.scr;
+  if (!d) return '<div class="panel empty">جاري تحميل سجل الفحص…</div>';
+  var h = '<div class="panel"><div class="scr-head"><div><h3>سجل مرضى الفحص</h3><small>' + esc(d.label) + (d.sheet ? ' · ' + esc(d.sheet) : '') + '</small></div>' +
+    '<div class="seg">' + ['AM', 'PM'].map(function (sh) { return '<button class="' + (d.shift === sh ? 'on' : '') + '" onclick="loadScreen(\'' + sh + '\')">' + (sh === 'AM' ? 'الصباحية' : 'المسائية') + '</button>'; }).join('') + '</div></div>';
+  if (d.missing) return h + '<div class="empty" style="margin-top:14px">ما لقيت ورقة «' + esc(d.missing) + '» في سجل الفحص لهاليوم.<br><small>إذا السجل ما تجهز لهالأسبوع، كلم المسؤول.</small></div></div>';
+  var rows = d.rows || [];
+  h += '<div class="scr-docs"><span>الدكاترة:</span> ' + (d.head.docs.length ? d.head.docs.map(function (n) { return '<i>' + esc(n) + '</i>'; }).join('') : '—') +
+    (d.head.trainees.length ? '<br><span>المتدربون:</span> ' + d.head.trainees.map(function (n) { return '<i class="t">' + esc(n) + '</i>'; }).join('') : '') +
+    (S.st.me.admin ? ' <button class="btn ghost" style="padding:3px 10px;font-size:12px" onclick="screenHeader()">↻ تحديث الأسماء من الجدول</button>' : '') + '</div>';
+  var cnt = function (s) { return rows.filter(function (r) { return r.status === s; }).length; };
+  h += '<div class="scr-count"><div><b>' + rows.length + '</b><span>المجموع</span></div><div><b>' + cnt('Waiting') + '</b><span>ينتظر</span></div><div><b>' + cnt('Working') + '</b><span>داخل</span></div><div><b>' + cnt('Done') + '</b><span>خلص</span></div></div>';
+  h += '<button class="btn pri" style="width:100%" onclick="openScreenForm()">+ إضافة مريض</button>';
+  if (!rows.length) h += '<div class="empty" style="margin-top:12px">ما في مرضى مسجلين بهالشفت للحين</div>';
+  h += rows.map(function (r) {
+    var sub = [r.cc, r.tooth, r.clinic ? 'Clinic ' + r.clinic : '', r.doctor, r.p1].filter(String).join(' · ');
+    return '<div class="pt ' + scrCls(r.status) + '" onclick="openScreenForm(' + r.row + ')"><div class="l1"><div><span class="no">' + esc(r.n || '') + '</span><span class="nm">' + esc(r.name) + '</span>' +
+      (r.priority ? '<span class="flag pr">Priority</span>' : '') + (r.mhx ? '<span class="flag mh"><bdi>M Hx</bdi></span>' : '') + '</div>' +
+      (r.status ? '<span class="sbadge ' + scrCls(r.status) + '">' + esc(r.status) + '</span>' : '') + '</div>' + (sub ? '<div class="sub">' + esc(sub) + '</div>' : '') + '</div>';
+  }).join('');
+  h += '<div style="text-align:center;margin-top:10px"><button class="btn ghost" style="font-size:13px;padding:6px 14px" onclick="loadScreen()">↻ تحديث</button></div></div>';
+  return h;
+}
+function scrSel(id, list, val) {
+  return '<select id="' + id + '"><option value="">—</option>' + (list || []).map(function (o) { return '<option' + (o === val ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') +
+    (val && (list || []).indexOf(val) < 0 ? '<option selected>' + esc(val) + '</option>' : '') + '</select>';
+}
+function openScreenForm(row) {
+  var d = S.scr, o = d.options, r = row ? d.rows.filter(function (x) { return x.row === row; })[0] : null;
+  r = r || { name: '', priority: false, mhx: false, status: o.status.indexOf('Waiting') >= 0 ? 'Waiting' : '', cc: '', tooth: '', xray: '', initial: '', clinic: '', doctor: '', p1: '', p2: '', comment: '' };
+  S.scrEdit = { row: row || null, origName: row ? r.name : '', priority: !!r.priority, mhx: !!r.mhx, clinic: String(r.clinic || '') };
+  var clin = (o.clinic.length ? o.clinic : ['1', '2', '3']).map(function (c) { return '<button type="button" class="' + (String(r.clinic) === c ? 'on' : '') + '" data-c="' + esc(c) + '" onclick="scrClin(this)">Clinic ' + esc(c) + '</button>'; }).join('');
+  var h = '<div class="mask" onclick="if(event.target===this)closeLayer()"><div class="sheet sf"><h3 style="margin:0 0 4px;color:var(--navy)">' + (row ? 'تعديل مريض #' + esc(r.n || '') : 'إضافة مريض') + '</h3><small style="color:var(--muted)">' + esc(d.label) + ' · ' + esc(d.shiftLabel) + '</small>' +
+    '<label><bdi>Pt. Name</bdi> <small>— اسم المريض</small></label><input type="text" class="ar" id="sf_name" value="' + esc(r.name) + '" maxlength="60" autocomplete="off">' +
+    '<div class="tg"><button type="button" id="sf_pr" class="pr' + (r.priority ? ' on' : '') + '" onclick="scrTog(\'priority\',this)">⚡ <bdi>Priority</bdi></button><button type="button" id="sf_mh" class="mh' + (r.mhx ? ' on' : '') + '" onclick="scrTog(\'mhx\',this)">⚠️ <bdi>M Hx.</bdi></button></div>' +
+    '<div class="row2"><div><label><bdi>C/C</bdi> <small>— الشكوى</small></label>' + scrSel('sf_cc', o.cc, r.cc) + '</div><div><label>Tooth</label>' + scrSel('sf_tooth', o.tooth, r.tooth) + '</div></div>' +
+    '<div class="row2"><div><label>Xray</label>' + scrSel('sf_xray', o.xray, r.xray) + '</div><div><label><bdi>Initial Tx.</bdi></label>' + scrSel('sf_initial', o.initial, r.initial) + '</div></div>' +
+    '<label>Clinic <small>— العيادة</small></label><div class="clin">' + clin + '</div>' +
+    '<label>Doctor <small>— الطبيب المعالج</small></label>' + scrSel('sf_doctor', o.doctor, r.doctor) +
+    '<div class="row2"><div><label><bdi>Procedure 1</bdi></label>' + scrSel('sf_p1', o.p1, r.p1) + '</div><div><label><bdi>Procedure 2</bdi></label>' + scrSel('sf_p2', o.p2, r.p2) + '</div></div>' +
+    '<label>Status <small>— الحالة</small></label>' + scrSel('sf_status', o.status, r.status) +
+    '<label>Comment <small>— ملاحظة</small></label><textarea id="sf_comment" rows="2" maxlength="300">' + esc(r.comment) + '</textarea>' +
+    '<div class="err" id="sf_err"></div><div class="actions" style="margin-top:12px"><button class="btn ghost" onclick="closeLayer()">رجوع</button><button class="btn pri" id="sf_go" onclick="saveScreen()">حفظ</button></div></div></div>';
+  $('layer').innerHTML = h;
+  if (!row) setTimeout(function () { var n = $('sf_name'); if (n) n.focus(); }, 50);
+}
+function scrTog(k, el) { S.scrEdit[k] = !S.scrEdit[k]; el.classList.toggle('on', S.scrEdit[k]); }
+function scrClin(el) { var c = el.getAttribute('data-c'); S.scrEdit.clinic = S.scrEdit.clinic === c ? '' : c; [].forEach.call(document.querySelectorAll('.sf .clin button'), function (b) { b.classList.toggle('on', b.getAttribute('data-c') === S.scrEdit.clinic); }); }
+function saveScreen() {
+  var e = S.scrEdit, v = function (id) { var x = $(id); return x ? x.value : ''; };
+  var rec = { name: v('sf_name'), priority: e.priority, mhx: e.mhx, cc: v('sf_cc'), tooth: v('sf_tooth'), xray: v('sf_xray'), initial: v('sf_initial'), clinic: e.clinic, doctor: v('sf_doctor'), p1: v('sf_p1'), p2: v('sf_p2'), status: v('sf_status'), comment: v('sf_comment') };
+  if (!rec.name.trim()) { $('sf_err').textContent = 'اكتب اسم المريض'; return; }
+  $('sf_go').disabled = true; $('sf_go').textContent = 'جاري الحفظ…';
+  call('screenSave', { shift: S.scr.shift, row: e.row, origName: e.origName, rec: rec }).then(function (d) {
+    S.scr = d; closeLayer(); if ($('scrv')) $('scrv').innerHTML = screenView(); toast(e.row ? 'انحفظ التعديل ✅' : 'انضاف المريض ✅');
+  }).catch(function (err) { $('sf_go').disabled = false; $('sf_go').textContent = 'حفظ'; $('sf_err').textContent = err.message; });
+}
+function screenHeader() {
+  call('screenHeader', { shift: S.scr.shift }).then(function (d) {
+    S.scr = d; if ($('scrv')) $('scrv').innerHTML = screenView();
+    toast(d.fill && d.fill.missing && d.fill.missing.length ? 'انحدثت الأسماء — ما لقيت بالقائمة: ' + d.fill.missing.join('، ') : 'انحدثت أسماء الدكاترة ✅');
+  }).catch(function (e) { toast(e.message); });
+}
 
 function weekView() {
   var st = S.st, me = st.me, h = '';
