@@ -315,6 +315,9 @@ function boot() {
   S.auth = store('hs_auth');
   if (S.auth) {
     var cached = store('hs_state');
+    var cs = store('hs_scr'), cl = store('hs_lv');
+    if (cs && cs.who === S.auth.id && cs.date === localDate()) S.scr = cs;      // آخر نسخة تطلع على طول، وتتحدث من ورا
+    if (cl && cl.me && cl.me.id === S.auth.id) S.lv = cl;
     if (cached && cached.me && cached.me.id === S.auth.id) { S.st = cached; render(); }
     return load();
   }
@@ -350,11 +353,18 @@ function showLogin(err) {
   $('lpin').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('lgo').click(); });
 }
 
-function logout() { pushForget(); store('hs_auth', null); store('hs_state', null); S.auth = null; S.st = null; closeLayer(); showLogin(); }
+function localDate() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+/** بعد ما يفتح الجدول: نجهز عيادة الفحص والإجازات من ورا علشان التبويب يفتح على طول */
+function prefetch() {
+  if (S.tab !== 'screen' && !S.scrBusy) loadScreen(S.scr && S.scr.shift, true);
+  if (S.tab !== 'leaves' && !S.lvBusy) loadLeaves(S.lv && S.lv.year, true);
+}
+function logout() { pushForget(); store('hs_scr', null); store('hs_lv', null); S.scr = null; S.lv = null; S.prefetched = false; store('hs_auth', null); store('hs_state', null); S.auth = null; S.st = null; closeLayer(); showLogin(); }
 
 function load(week) {
   return call('state', { week: week || S.week }).then(function (st) {
     S.st = st; S.week = st.week; store('hs_state', st); render();
+    if (!S.prefetched) { S.prefetched = true; setTimeout(prefetch, 150); }
   }).catch(function (e) {
     if (/الرقم السري|الحساب|سجّل/.test(e.message)) { store('hs_auth', null); S.auth = null; showLogin(e.message); }
     else { $('app').innerHTML = '<div class="wrap"><div class="panel empty">' + esc(e.message) + '<br><br><button class="btn ghost" onclick="load()">إعادة المحاولة</button></div></div>'; }
@@ -391,8 +401,8 @@ function render() {
   if (S.tab === 'report' && !S.report) loadReport();
   if (S.tab === 'log' && !S.log) loadLog();
   if (S.tab === 'links' && !S.links) loadLinks();
-  if (S.tab === 'screen' && !S.scr && !S.scrBusy) loadScreen();
-  if (S.tab === 'leaves' && !S.lv && !S.lvBusy) loadLeaves();
+  if (S.tab === 'screen' && !S.scrBusy) { if (!S.scr) loadScreen(); else if (Date.now() - (S.scrAt || 0) > 20000) { S.scrAt = Date.now(); loadScreen(S.scr.shift, true); } }
+  if (S.tab === 'leaves' && !S.lvBusy) { if (!S.lv) loadLeaves(); else if (Date.now() - (S.lvAt || 0) > 20000) { S.lvAt = Date.now(); loadLeaves(S.lv.year, true); } }
   screenTimer();
 }
 
@@ -412,7 +422,8 @@ function loadScreen(shift, silent) {
   S.scrBusy = true;
   if (!silent && $('scrv')) $('scrv').innerHTML = '<div class="panel empty">جاري تحميل سجل الفحص…</div>';
   call('screen', { shift: shift || (S.scr && S.scr.shift) }).then(function (d) {
-    S.scr = d; S.scrBusy = false; if (S.tab === 'screen' && $('scrv')) $('scrv').innerHTML = screenView();
+    S.scr = d; S.scrBusy = false; if (S.tab === 'screen' && $('scrv') && !$('layer').innerHTML) $('scrv').innerHTML = screenView();
+    S.scrAt = Date.now(); try { d.who = S.auth && S.auth.id; store('hs_scr', d); } catch (e) {}
   }).catch(function (e) {
     S.scrBusy = false; if (!silent && $('scrv')) $('scrv').innerHTML = '<div class="panel empty">' + esc(e.message) + '<br><br><button class="btn ghost" onclick="loadScreen()">إعادة المحاولة</button></div>';
   });
@@ -893,7 +904,8 @@ function loadLeaves(year, silent) {
   if (!silent && $('lvv')) $('lvv').innerHTML = '<div class="panel empty">جاري تحميل الإجازات…</div>';
   return call('leaves', { year: year || (S.lv && S.lv.year) }).then(function (d) {
     S.lv = d; S.lvBusy = false; S.lvMap = null;
-    if (S.tab === 'leaves' && $('lvv')) $('lvv').innerHTML = leavesView();
+    if (S.tab === 'leaves' && $('lvv') && !$('layer').innerHTML) $('lvv').innerHTML = leavesView();
+    S.lvAt = Date.now(); store('hs_lv', d);
     return d;
   }).catch(function (e) { S.lvBusy = false; if (!silent && $('lvv')) $('lvv').innerHTML = '<div class="panel empty">' + esc(e.message) + '<br><br><button class="btn ghost" onclick="loadLeaves()">إعادة المحاولة</button></div>'; });
 }
