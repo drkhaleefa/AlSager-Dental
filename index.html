@@ -384,8 +384,8 @@ function render() {
     '<button class="iconbtn" onclick="logout()" title="خروج">⎋</button></div></div></div><div class="wrap">' + pushBar();
   var b = st.balances;
   h += '<div class="stats">' + stat('استئذانات هالشهر', b.perm) + stat('المرضي بالسنة', b.sick) + stat('العرضي بالسنة', b.casual) + '</div>';
-  if (me.admin && st.myLinks && st.myLinks.length) h += '<div class="mylinks">' + st.myLinks.map(function (l, i) {
-    return '<a href="' + esc(l.url) + '" target="_blank" rel="noopener">' + (['👔', '🦷', '🔗', '📋'][i] || '🔗') + ' ' + esc(l.name) + '</a>';
+  if (st.myLinks && st.myLinks.length) h += '<div class="mylinks">' + st.myLinks.map(function (l, i) {
+    return '<a href="' + esc(l.url) + '" target="_blank" rel="noopener" onclick="return linkTip(' + i + ')">' + linkIcon(l.name) + ' ' + esc(l.name) + '</a>';
   }).join('') + '</div>';
   var tabs = me.admin ? [['week', 'الجدول'], ['screen', '🦷 عيادة الفحص'], ['leaves', '✈️ الإجازات الدورية'], ['pending', 'الطلبات'], ['report', 'التقرير الشهري'], ['log', 'سجل الحركات'], ['links', 'الروابط والباركود']]
     : [['week', 'الجدول'], ['screen', '🦷 عيادة الفحص'], ['leaves', '✈️ الإجازات الدورية']];
@@ -417,6 +417,17 @@ function stat(label, x) {
   return '<div class="stat' + (x.used >= x.max ? ' full' : '') + '"><b>' + x.used + ' <small style="font-size:13px;color:var(--muted)">من</small> ' + x.max + '</b><span>' + label + '</span><div class="bar"><i style="width:' + pct + '%"></i></div></div>';
 }
 
+function linkIcon(n) { n = String(n).toLowerCase(); return /team/.test(n) ? '👔' : /agd/.test(n) ? '🦷' : /gp/.test(n) ? '🩺' : '🔗'; }
+/** أول مرة يفتح الرابط: نذكّره يحفظ كلمة السر في الجوال، علشان المرات الجاية تنعبى بروحها */
+function linkTip(i) {
+  var l = S.st.myLinks[i], key = 'hs_linktip_' + l.name;
+  if (store(key)) return true;
+  $('layer').innerHTML = '<div class="mask" onclick="if(event.target===this)closeLayer()"><div class="sheet"><h2>' + linkIcon(l.name) + ' ' + esc(l.name) + '</h2>' +
+    '<div class="res ok" style="line-height:1.9">🔐 <b>أول مرة بس:</b> سجّل دخولك بالـ username والـ password.<br>' +
+    'لما يسألك الجوال <b>«حفظ كلمة السر؟»</b> اضغط <b>حفظ</b> ✅<br>المرات الجاية اضغط على خانة الدخول ويعبيها لك الجوال بالـ Face ID.</div>' +
+    '<div class="actions"><button class="btn ghost" onclick="closeLayer()">رجوع</button><a class="btn pri" style="text-align:center;text-decoration:none" href="' + esc(l.url) + '" target="_blank" rel="noopener" onclick="store(\'' + key + '\',1);closeLayer()">فتح ' + esc(l.name) + '</a></div></div></div>';
+  return false;
+}
 function setTab(t) { S.tab = t; render(); }
 
 /* ---------- عيادة الفحص ---------- */
