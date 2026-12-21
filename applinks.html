@@ -32,6 +32,8 @@ button{font:inherit;border:0;background:#eef4ff;color:var(--navy);border-radius:
   إذا طلع «العنوان غير صالح» عادي، اضغط OK وكمّل على اللي بعده.</p>
 </header>
 <main>
+  <h2>⚡ الاختصارات (Shortcuts)</h2>
+  <div id="sc"></div>
   <h2>🏥 MOHKW</h2>
   <div id="moh"></div>
   <h2>👆 Smart Attendance</h2>
@@ -41,6 +43,7 @@ button{font:inherit;border:0;background:#eef4ff;color:var(--navy);border-radius:
 </main>
 <script>
 var C = {
+  sc: ['shortcuts://run-shortcut?name=MOHKW', 'shortcuts://x-callback-url/run-shortcut?name=MOHKW', 'shortcuts://run-shortcut?name=SmartAttendance'],
   moh: ['com.moh.staff://', 'mohkw://', 'msauth.com.moh.staff://auth', 'mohstaff://', 'moh-staff://', 'mohkwstaff://', 'moh://'],
   sa: ['com.mohapp.smartattendance://', 'smartattendance://', 'msauth.com.mohapp.smartattendance://auth', 'mohapp://', 'smart-attendance://', 'smartattendancemoh://', 'scharfesicht://']
 };
@@ -56,7 +59,7 @@ function draw() {
   });
   var good = Object.keys(R).filter(function (k) { return R[k]; }).map(function (id) {
     var k = id.replace(/\d+$/, ''), i = +id.replace(/^\D+/, '');
-    return (k === 'moh' ? 'MOHKW' : 'Smart Attendance') + ' ← رقم ' + (i + 1) + ' (' + C[k][i] + ')';
+    return (k === 'moh' ? 'MOHKW' : k === 'sc' ? 'Shortcut' : 'Smart Attendance') + ' ← رقم ' + (i + 1) + ' (' + C[k][i] + ')';
   });
   document.getElementById('sum').innerHTML = good.length ? '✅ <b>اللي اشتغل:</b><br>' + good.join('<br>') + '<br><br>📸 صوّر هالشاشة وارسلها لي، وقول لي أي تطبيق انفتح بالضبط.' : 'لين الحين ما اشتغل شي.';
 }
