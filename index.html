@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<title>استئذانات الصقر</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f3a6e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="استئذانات الصقر">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="icon" type="image/png" sizes="32x32" href="./icon-32.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<style>
+:root{
+  --ink:#1f2a44; --muted:#6b7690; --navy:#1f3a6e; --blue:#2f5fb3; --sky:#d3e0f5; --bg:#f4f7fc; --line:#dbe3ef; --card:#fff;
+  --start-bg:#dbeafe; --start-bd:#93c5fd; --start-tx:#1e3a8a;
+  --end-bg:#dcfce7;   --end-bd:#86efac;   --end-tx:#14532d;
+  --sick-bg:#fee2e2;  --sick-bd:#fca5a5;  --sick-tx:#7f1d1d;
+  --cas-bg:#ffedd5;   --cas-bd:#fdba74;   --cas-tx:#7c2d12;
+  --trainee:#7c4dbe;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--ink);font-family:'Noto Sans Arabic',Tahoma,Arial,sans-serif;font-size:15px}
+button{font-family:inherit;cursor:pointer}
+input,select{font-family:inherit;font-size:16px}
+.wrap{max-width:1200px;margin:0 auto;padding:12px 12px 90px}
+.top{background:linear-gradient(135deg,#1f3a6e,#2f5fb3);color:#fff;padding:14px 16px 16px;border-radius:0 0 18px 18px;box-shadow:0 4px 14px rgba(31,58,110,.18)}
+.top .row{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:1200px;margin:0 auto}
+.top h1{font-size:17px;font-weight:800}
+.top small{display:block;font-size:12px;opacity:.85;font-weight:500}
+.iconbtn{background:rgba(255,255,255,.16);border:0;color:#fff;border-radius:12px;height:38px;min-width:38px;padding:0 10px;font-size:15px;position:relative;font-weight:600}
+.badge{position:absolute;top:-4px;left:-4px;background:#ef4444;color:#fff;border-radius:10px;font-size:11px;padding:0 6px;line-height:18px;font-weight:700}
+.chip-me{background:rgba(255,255,255,.18);border-radius:20px;padding:4px 12px;font-size:13px;font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}
+.stat b{display:block;font-size:20px;color:var(--navy)}
+.stat span{font-size:12px;color:var(--muted);font-weight:600}
+.stat .bar{height:5px;background:#e8eef8;border-radius:4px;margin-top:6px;overflow:hidden}
+.stat .bar i{display:block;height:100%;background:var(--blue);border-radius:4px}
+.stat.full b{color:#b91c1c}.stat.full .bar i{background:#ef4444}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:12px 0 4px;padding-bottom:4px}
+.tab{border:1px solid var(--line);background:#fff;color:var(--navy);border-radius:20px;padding:7px 14px;font-size:14px;font-weight:700;white-space:nowrap;position:relative}
+.tab.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.tab .badge{top:-6px;left:-6px}
+.weeks{display:flex;gap:6px;overflow-x:auto;margin:8px 0;padding-bottom:4px}
+.wk{border:1px solid var(--line);background:#fff;border-radius:12px;padding:6px 12px;font-size:13px;font-weight:700;color:var(--ink);white-space:nowrap;direction:ltr}
+.wk.on{background:var(--sky);border-color:#9db6e3;color:var(--navy)}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px;font-size:12px}
+.legend span{border-radius:10px;padding:2px 10px;font-weight:600;border:1px solid}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}
+.day{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.day.today{border:2px solid var(--blue);box-shadow:0 4px 16px rgba(47,95,179,.14)}
+.dayhead{background:var(--sky);padding:8px 12px;display:flex;justify-content:space-between;align-items:center;font-weight:800;color:var(--navy)}
+.dayhead .tag{background:var(--blue);color:#fff;border-radius:10px;font-size:11px;padding:1px 8px}
+.shift{padding:8px 10px 10px;border-top:1px solid var(--line)}
+.shift:first-of-type{border-top:0}
+.shead{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:6px}
+.shead b{font-size:13px;color:var(--navy)}
+.shead .am{background:#e2efd9;border-radius:8px;padding:1px 8px}
+.shead .pm{background:#dfe4ea;border-radius:8px;padding:1px 8px}
+.cover{font-size:11.5px;color:var(--muted);font-weight:600;display:flex;gap:6px;align-items:center}
+.cover .low{color:#b91c1c;background:#fee2e2;border-radius:8px;padding:0 6px}
+.edit{border:1px solid var(--line);background:#fff;border-radius:8px;font-size:12px;padding:1px 7px;color:var(--navy)}
+.clin{display:flex;gap:8px;align-items:flex-start;margin:3px 0}
+.clin>em{font-style:normal;font-size:11.5px;color:#8a5a22;background:#fbe5d0;border-radius:6px;padding:2px 6px;white-space:nowrap;font-weight:700;margin-top:3px}
+.names{display:flex;flex-wrap:wrap;gap:5px}
+.pill{border:1px solid #e5e9f1;background:#fff;border-radius:10px;padding:3px 10px;font-size:14px;font-weight:500;color:var(--ink)}
+.pill.scr{background:#e9ebef;font-weight:800}
+.pill.khl,.pill.hl{font-weight:800;color:#c62828}
+.pill.mine{box-shadow:0 0 0 2px #9db6e3 inset}
+.pill.click{cursor:pointer}
+.pill.dim{opacity:.55}
+.pill.swp{border:1.5px dashed #a5b4fc!important;background:#eef2ff!important;color:#3730a3!important}
+.pill.hs{display:inline-flex;flex-direction:column;align-items:center;line-height:1.25;padding:3px 10px 2px}
+.pill .sub{font-size:10.5px;font-weight:700;opacity:.85;margin-top:1px;white-space:nowrap}
+.pill .sw{font-size:11px;margin-inline-start:4px;color:#4f46e5;font-weight:800}
+.opt.wide{grid-column:1 / -1}
+.st-swap{background:#eef2ff!important;border-color:#a5b4fc!important;color:#3730a3!important}
+.plist{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.plist button{border:1px solid #c7d2fe;background:#fff;border-radius:12px;padding:8px 12px;font-size:14px;font-weight:700;color:#3730a3}
+.plist button.sel{background:#3730a3;color:#fff;border-color:#3730a3}
+.inc{background:#eef2ff;border:1px solid #c7d2fe;border-radius:14px;padding:10px 12px;margin-top:10px}
+.inc b{color:#3730a3}
+.pill.trn{background:#f6f1fd;border-color:#d9c8f3;color:var(--trainee);font-size:12.5px;padding:2px 8px}
+.st-start{background:var(--start-bg)!important;border-color:var(--start-bd)!important;color:var(--start-tx)!important}
+.st-end{background:var(--end-bg)!important;border-color:var(--end-bd)!important;color:var(--end-tx)!important}
+.st-sick{background:var(--sick-bg)!important;border-color:var(--sick-bd)!important;color:var(--sick-tx)!important}
+.st-casual{background:var(--cas-bg)!important;border-color:var(--cas-bd)!important;color:var(--cas-tx)!important}
+.st-wait{border:1.5px dashed currentColor!important;opacity:.85}
+.res.warn{background:#fff8e6;border:1px solid #f3d38a;color:#7a5200}
+.res.cx{background:#fff1f1;border:1px solid #f2b8b8;color:#8a1f1f}
+.ptag{display:inline-block;font-size:12px;font-weight:700;border-radius:10px;padding:1px 9px;margin-inline-start:6px;vertical-align:middle}
+.ptag.perm{background:#efe7fb;color:#5b3a9e;border:1px solid #d6c5f1}
+.ptag.leave{background:#f1f2f5;color:#6b7280;border:1px solid #dcdfe5}
+.pname.off{color:#9aa3b2!important;text-decoration:line-through;text-decoration-color:#c5cad3}
+.st-pending{background:#fff7ed!important;border:1.5px dashed var(--cas-bd)!important;color:var(--cas-tx)!important}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin-top:12px}
+.panel h3{font-size:15px;color:var(--navy);margin-bottom:8px}
+.nrow{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid #eef1f6;font-size:14px;align-items:center;flex-wrap:wrap}
+.nrow:last-child{border-bottom:0}
+.tg{border-radius:10px;padding:1px 10px;font-size:12px;font-weight:600}
+.tg.g{background:#dcebd5;color:#3d6b2c}.tg.o{background:#fbe5d0;color:#8a5a22}
+.notesbtn{width:100%;margin-top:12px;display:flex;justify-content:space-between;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:15px;font-weight:800;color:var(--navy)}
+.tp{border:1px solid #c9b6ea;color:var(--trainee);background:#f6f1fd;border-radius:10px;padding:1px 9px;font-size:12px;margin-inline-start:4px}
+/* sheet */
+.mask{position:fixed;inset:0;background:rgba(15,23,42,.45);display:flex;align-items:flex-end;justify-content:center;z-index:50}
+.sheet{background:#fff;width:100%;max-width:520px;border-radius:20px 20px 0 0;padding:16px 16px 22px;max-height:88vh;overflow:auto;animation:up .18s ease-out}
+@media(min-width:700px){.mask{align-items:center}.sheet{border-radius:20px}}
+@keyframes up{from{transform:translateY(30px);opacity:.5}to{transform:none;opacity:1}}
+.sheet h2{font-size:17px;color:var(--navy)}
+.sheet .sub{font-size:13px;color:var(--muted);margin:2px 0 12px;font-weight:600}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opt{border:1.5px solid;border-radius:14px;padding:12px 8px;font-size:15px;font-weight:800;text-align:center}
+.opt small{display:block;font-size:12px;font-weight:600;opacity:.8;margin-top:2px;direction:ltr}
+.opt.sel{outline:3px solid var(--navy);outline-offset:1px}
+.res{border-radius:12px;padding:10px 12px;margin-top:12px;font-size:14px;line-height:1.7}
+.res.ok{background:#ecfdf3;border:1px solid #a6e3bd}
+.res.bad{background:#fef2f2;border:1px solid #f5b5b5}
+.btn{border:0;border-radius:12px;padding:12px 16px;font-size:15px;font-weight:800}
+.btn.pri{background:var(--navy);color:#fff}
+.btn.pri:disabled{background:#9aa7bd}
+.btn.ghost{background:#eef2f8;color:var(--navy)}
+.btn.red{background:#fee2e2;color:#991b1b}
+.btn.green{background:#dcfce7;color:#14532d}
+.actions{display:flex;gap:8px;margin-top:14px}
+.actions .btn{flex:1}
+.cur{background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px}
+.field{margin:10px 0}
+.field label{display:block;font-size:13px;font-weight:700;color:var(--navy);margin-bottom:4px}
+.field select,.field input{width:100%;border:1px solid #c8d3e6;border-radius:12px;padding:12px;background:#fff}
+.pin{letter-spacing:12px;text-align:center;font-size:24px!important;font-weight:800;direction:ltr}
+.login{max-width:420px;margin:40px auto;background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px}
+.login h2{color:var(--navy);text-align:center;font-size:19px}
+.login p{color:var(--muted);text-align:center;font-size:13px;margin-top:4px}
+.err{color:#b91c1c;font-size:13px;font-weight:700;margin-top:8px;text-align:center}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 18px;border-radius:14px;font-weight:700;z-index:80;box-shadow:0 8px 22px rgba(0,0,0,.2);max-width:92vw;text-align:center}
+.notif{padding:9px 4px;border-bottom:1px solid #eef1f6;font-size:14px}
+.notif.un{background:#f1f6ff;border-radius:8px;padding:9px 8px}
+.notif small{display:block;color:var(--muted);font-size:11.5px;direction:ltr;text-align:right}
+table.t{width:100%;border-collapse:collapse;font-size:13px;background:#fff}
+table.t th{background:var(--sky);color:var(--navy);padding:7px 6px;font-weight:800;border:1px solid #c8d3e6;white-space:nowrap}
+table.t td{border:1px solid #e1e7f0;padding:6px;text-align:center}
+table.t td:first-child{text-align:right;font-weight:700}
+.over{color:#b91c1c;font-weight:800}
+.scroll{overflow-x:auto}
+.qr{display:flex;flex-wrap:wrap;gap:14px}
+.qrbox{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center;flex:1;min-width:240px}
+.qrbox svg{width:190px;height:190px}
+.qrbox a{font-size:11px;word-break:break-all;color:var(--blue);direction:ltr;display:block;margin-top:6px}
+.tip{background:#fffbea;border:1px solid #f4dd8b;border-radius:12px;padding:10px 12px;font-size:13px;margin-top:10px;display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.pend{border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px;background:#fff}
+.empty{color:var(--muted);text-align:center;padding:20px;font-size:14px}
+.loading{text-align:center;color:var(--muted);padding:40px}
+.edrow{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #eef1f6;padding:6px 0;font-size:14px}
+/* public */
+.pub .pname{font-size:15px;font-weight:700;padding:4px 0}
+.pub .prow{display:flex;align-items:center;flex-wrap:wrap;padding:2px 0}
+.pub .pname.khl,.pub .pname.hl{font-weight:800;display:inline-block;background:#dcecf9;color:#1f3a6e;border-radius:10px;padding:3px 12px;margin:2px 0}
+.pub .ptr{color:var(--trainee);font-size:13.5px;padding-right:14px;font-weight:600}
+.pub .grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr))}
+.pcols{display:grid;grid-template-columns:1fr 1fr}
+.pcol{padding:10px 10px 12px;border-inline-start:1px solid var(--line)}
+.pcol:first-child{border-inline-start:0}
+.pcol.live{background:#eaf6f0;box-shadow:inset 0 0 0 2px #b9e2cc}
+.phours{font-size:12px;color:var(--muted);font-weight:600;margin:-2px 0 6px;direction:ltr;text-align:right}
+.pub .now{background:#e8f6ee;color:#166534;border-radius:8px;padding:0 8px;font-size:11.5px;font-weight:700}
+@media print{.top,.tabs,.weeks,.noprint,.tip{display:none!important}body{background:#fff}.panel{border:0}}
+</style>
+</head>
+<body>
+<div id="app"><div class="loading">جاري التحميل…</div></div>
+<div id="layer"></div>
+<script>
+var MODE = 'app';
+var BOOT_RAW = '';
+function readBoot() { try { return JSON.parse(decodeURIComponent(escape(atob(BOOT_RAW)))); } catch (e) { return null; } }
+var WINLBL = {
+  AM: { start: '7:00 – 10:00', end: '11:00 – 2:00', rend: '11:00 – 12:00', name: 'الفترة الصباحية', hours: '7 – 2' },
+  PM: { start: '2:00 – 5:00', end: '6:00 – 9:00', rend: '6:00 – 7:00', name: 'الفترة المسائية', hours: '2 – 9' }
+};
+var TYPE_AR = { start: 'استئذان بداية الدوام', end: 'استئذان نهاية الدوام', sick: 'مرضي', casual: 'عرضي', swap: 'تبديل دوام', move: 'نقل دوام' };
+var STATUS_AR = { active: 'فعّال', pending: 'بانتظار الموافقة', approved: 'موافق عليه' };
+var S = { auth: null, st: null, tab: 'week', week: null, busy: false, notesOpen: false, report: null, log: null, links: null, logQ: '' };
+
+/* ---------- utils ---------- */
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function $(id) { return document.getElementById(id); }
+function store(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || 'null'); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
+var API_URL = 'https://script.google.com/macros/s/AKfycbxakJSviCsqao7VRUwWxFN7VG_DdnKef1bLmRe_nDJ2ZwDn-sxYZc0_Rm8iKm8Ogumzmw/exec';
+function call(action, payload) {
+  var p = Object.assign({ auth: S.auth }, payload || {});
+  return fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: action, payload: p }), redirect: 'follow' })
+    .then(function (r) { if (!r.ok) throw new Error('تعذر الاتصال بالخادم (' + r.status + ')'); return r.json(); },
+          function () { throw new Error(navigator.onLine === false ? 'ما في إنترنت — حاول مرة ثانية' : 'تعذر الاتصال — حاول مرة ثانية'); })
+    .then(function (r) { if (r && r.ok) return r.data; throw new Error(r && r.error ? r.error : 'خطأ غير متوقع'); });
+}
+function toast(msg) {
+  var t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t);
+  setTimeout(function () { t.remove(); }, 3200);
+}
+function stCls(req) {
+  if (!req) return '';
+  if (req.type === 'casual') return req.status === 'pending' ? 'st-pending' : 'st-casual';
+  return 'st-' + req.type + (req.status === 'pending' ? ' st-wait' : '');
+}
+function closeLayer() { $('layer').innerHTML = ''; }
+
+/* ---------- boot ---------- */
+function boot() {
+  if (MODE === 'public') return bootPublic();
+  if (MODE === 'act') return bootAct();
+  S.auth = store('hs_auth');
+  if (S.auth) {
+    var cached = store('hs_state');
+    if (cached && cached.me && cached.me.id === S.auth.id) { S.st = cached; render(); }
+    return load();
+  }
+  showLogin();
+}
+
+function showLogin(err) {
+  $('app').innerHTML = '<div class="top"><div class="row"><div><h1>استئذانات قسم الأسنان</h1><small>مركز حمد الصقر الصحي (العديلية)</small></div></div></div>' +
+    '<div class="wrap"><div class="login"><h2>تسجيل الدخول</h2><p>مرة وحدة بس — بعدها الموقع يتذكرك</p>' +
+    '<div class="field"><label>اسمك</label><select id="lname"><option value="">… جاري التحميل</option></select></div>' +
+    '<div class="field"><label>الرقم السري (تاريخ ميلادك — 4 أرقام)</label><input id="lpin" class="pin" type="password" inputmode="numeric" maxlength="8" autocomplete="off"></div>' +
+    '<button class="btn pri" style="width:100%;margin-top:6px" id="lgo">دخول</button><div class="err" id="lerr">' + esc(err || '') + '</div></div></div>';
+  var fill = function (list) {
+    var cur = $('lname') && $('lname').value;
+    if (!list.length) { $('lname').innerHTML = '<option value="">لا يوجد أطباء</option>'; $('lerr').textContent = 'الملف لسه ما تجهز — شغّل الدالة setup من Apps Script'; return; }
+    $('lname').innerHTML = '<option value="">اختر اسمك</option>' + list.map(function (d) { return '<option value="' + esc(d.id) + '"' + (d.ready ? '' : ' disabled') + '>د. ' + esc(d.name) + (d.ready ? '' : ' (لم يفعّل)') + '</option>'; }).join('');
+    if (cur) $('lname').value = cur;
+  };
+  var bd = readBoot(), cd = store('hs_docs');
+  if (bd && bd.doctors && bd.doctors.length) { fill(bd.doctors); store('hs_docs', bd.doctors); }
+  else {
+    if (cd && cd.length) fill(cd);
+    call('doctorsList').then(function (l) { store('hs_docs', l); fill(l); }).catch(function (e) { if (!(cd && cd.length)) { $('lname').innerHTML = '<option value="">تعذر التحميل</option>'; $('lerr').textContent = e.message; } });
+  }
+  $('lgo').onclick = function () {
+    var id = $('lname').value, pin = $('lpin').value.trim();
+    if (!id || !pin) { $('lerr').textContent = 'اختر اسمك واكتب الرقم السري'; return; }
+    $('lgo').disabled = true;
+    S.auth = { id: id, pin: pin };
+    call('state').then(function (st) { store('hs_auth', S.auth); store('hs_state', st); S.st = st; S.week = st.week; render(); })
+      .catch(function (e) { S.auth = null; $('lgo').disabled = false; $('lerr').textContent = e.message; });
+  };
+  $('lpin').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('lgo').click(); });
+}
+
+function logout() { store('hs_auth', null); store('hs_state', null); S.auth = null; S.st = null; closeLayer(); showLogin(); }
+
+function load(week) {
+  return call('state', { week: week || S.week }).then(function (st) {
+    S.st = st; S.week = st.week; store('hs_state', st); render();
+  }).catch(function (e) {
+    if (/الرقم السري|الحساب|سجّل/.test(e.message)) { store('hs_auth', null); S.auth = null; showLogin(e.message); }
+    else { $('app').innerHTML = '<div class="wrap"><div class="panel empty">' + esc(e.message) + '<br><br><button class="btn ghost" onclick="load()">إعادة المحاولة</button></div></div>'; }
+  });
+}
+
+/* ---------- main render ---------- */
+function render() {
+  var st = S.st, me = st.me;
+  var unread = st.notifs.filter(function (n) { return n.unread; }).length;
+  var h = '<div class="top"><div class="row"><div><h1>استئذانات قسم الأسنان</h1><small>' + esc(st.center) + '</small></div>' +
+    '<div style="display:flex;gap:6px;align-items:center"><span class="chip-me">د. ' + esc(me.name) + (me.admin ? ' · مسؤول' : '') + '</span>' +
+    '<button class="iconbtn" onclick="openNotifs()" title="الإشعارات">🔔' + (unread ? '<span class="badge">' + unread + '</span>' : '') + '</button>' +
+    '<button class="iconbtn" onclick="logout()" title="خروج">⎋</button></div></div></div><div class="wrap">';
+  var b = st.balances;
+  h += '<div class="stats">' + stat('استئذانات هالشهر', b.perm) + stat('المرضي بالسنة', b.sick) + stat('العرضي بالسنة', b.casual) + '</div>';
+  if (me.admin) {
+    var tabs = [['week', 'الجدول'], ['pending', 'الطلبات'], ['report', 'التقرير الشهري'], ['log', 'سجل الحركات'], ['links', 'الروابط والباركود']];
+    h += '<div class="tabs">' + tabs.map(function (t) {
+      var bd = t[0] === 'pending' && st.pending.length ? '<span class="badge">' + st.pending.length + '</span>' : '';
+      return '<button class="tab' + (S.tab === t[0] ? ' on' : '') + '" onclick="setTab(\'' + t[0] + '\')">' + t[1] + bd + '</button>';
+    }).join('') + '</div>';
+  }
+  if (!me.admin || S.tab === 'week') h += weekView();
+  else if (S.tab === 'pending') h += pendingView();
+  else if (S.tab === 'report') h += '<div id="rep">' + reportView() + '</div>';
+  else if (S.tab === 'log') h += '<div id="logv">' + logView() + '</div>';
+  else if (S.tab === 'links') h += '<div id="lnk">' + linksView() + '</div>';
+  h += '</div>';
+  $('app').innerHTML = h;
+  if (S.tab === 'report' && !S.report) loadReport();
+  if (S.tab === 'log' && !S.log) loadLog();
+  if (S.tab === 'links' && !S.links) loadLinks();
+}
+
+function stat(label, x) {
+  var pct = Math.min(100, Math.round(x.used / Math.max(1, x.max) * 100));
+  return '<div class="stat' + (x.used >= x.max ? ' full' : '') + '"><b>' + x.used + ' <small style="font-size:13px;color:var(--muted)">من</small> ' + x.max + '</b><span>' + label + '</span><div class="bar"><i style="width:' + pct + '%"></i></div></div>';
+}
+
+function setTab(t) { S.tab = t; render(); }
+
+function weekView() {
+  var st = S.st, me = st.me, h = '';
+  (st.incoming || []).forEach(function (r) {
+    h += '<div class="inc">⇄ <b>د. ' + esc(r.from) + '</b> يبي يبدل دوامه معاك يوم <b>' + esc(r.label) + '</b>: أنت تصير ب' + esc(r.mine) + ' وهو ب' + esc(r.theirs) +
+      '<div class="actions" style="margin-top:8px"><button class="btn green" onclick="swapDecide(\'' + r.id + '\',true)">موافق</button><button class="btn red" onclick="swapDecide(\'' + r.id + '\',false)">رفض</button></div></div>';
+  });
+  h += '<div class="weeks">' + st.weeks.map(function (w) {
+    return '<button class="wk' + (w.start === st.week ? ' on' : '') + '" onclick="pickWeek(\'' + w.start + '\')">' + esc(w.label) + '</button>';
+  }).join('') + '</div>';
+  h += '<div class="legend"><span class="st-start">بداية الدوام</span><span class="st-end">نهاية الدوام</span><span class="st-sick">مرضي</span><span class="st-casual">عرضي</span><span class="st-pending">بانتظار موافقة المسؤول</span><span style="background:#e9ebef;border-color:#d5d9e0">* دكتور الفحص</span></div>';
+  if (!st.days.some(function (d) { return d.shifts.AM || d.shifts.PM; })) h += '<div class="panel empty">ما فيه جدول لهالأسبوع بعد</div>';
+  h += '<div class="grid">' + st.days.map(function (d) { return dayCard(d, me, st); }).join('') + '</div>';
+  if (st.notes.length || st.trainees.length) {
+    h += '<button class="notesbtn" onclick="S.notesOpen=!S.notesOpen;render()"><span>📝 ملاحظات الأسبوع' + (st.trainees.length ? ' والمتدربون' : '') + (st.notes.length ? ' (' + st.notes.length + ')' : '') + '</span><span>' + (S.notesOpen ? '▲ إخفاء' : '▼ عرض') + '</span></button>';
+  }
+  if (S.notesOpen && (st.notes.length || st.trainees.length)) {
+    h += '<div class="panel" style="margin-top:6px">' + st.notes.map(function (n) {
+      return '<div class="nrow"><span>د. ' + esc(n.name) + '</span><span class="tg ' + (n.color === 'o' ? 'o' : 'g') + '">' + esc(n.text) + '</span></div>';
+    }).join('');
+    if (st.trainees.length) h += '<h3 style="margin-top:10px">المتدربون</h3>' + st.trainees.map(function (t) {
+      return '<div class="nrow"><span>د. ' + esc(t.name) + '</span><span>' + t.trainees.map(function (x) { return '<span class="tp">د. ' + esc(x) + '</span>'; }).join('') + '</span></div>';
+    }).join('');
+    h += '</div>';
+  }
+  if (!store('hs_tip')) h += '<div class="tip"><span>📱 <b>حطه على شاشة تلفونك:</b> آيفون: Safari ← زر المشاركة ← «إضافة إلى الشاشة الرئيسية». أندرويد: Chrome ← ⋮ ← «إضافة إلى الشاشة الرئيسية».</span><button class="btn ghost" style="padding:4px 10px" onclick="store(\'hs_tip\',1);render()">تم</button></div>';
+  return h;
+}
+
+function dayCard(d, me, st) {
+  var isToday = d.date === st.today;
+  var h = '<div class="day' + (isToday ? ' today' : '') + '"><div class="dayhead"><span>' + esc(d.label) + ' ' + esc(d.short) + '</span>' + (isToday ? '<span class="tag">اليوم</span>' : '') + '</div>';
+  ['AM', 'PM'].forEach(function (sh) {
+    var s = d.shifts[sh];
+    if (!s) return;
+    var cv = s.cover;
+    h += '<div class="shift"><div class="shead"><b class="' + (sh === 'AM' ? 'am' : 'pm') + '">' + WINLBL[sh].name + ' <span style="font-weight:600">' + WINLBL[sh].hours + '</span></b>' +
+      '<span class="cover"><span class="' + (cv.start < st.limits.min ? 'low' : '') + '">بداية ' + cv.start + '</span>·<span class="' + (cv.end < st.limits.min ? 'low' : '') + '">نهاية ' + cv.end + '</span>' +
+      (me.admin ? '<button class="edit" onclick="editShift(\'' + d.date + '\',\'' + sh + '\')">✎</button>' : '') + '</span></div>';
+    s.clinics.forEach(function (c, i) {
+      if (!c.length) return;
+      h += '<div class="clin"><em>عيادة ' + (i + 1) + '</em><div class="names">' + c.map(function (p) { return pill(p, d, sh, me, st); }).join('') + '</div></div>';
+    });
+    if (s.absent && s.absent.length) h += '<div class="clin"><em style="background:#fee2e2;color:#7f1d1d">غير متواجد</em><div class="names">' + s.absent.map(function (p) { return pill(p, d, sh, me, st); }).join('') + '</div></div>';
+    h += '</div>';
+  });
+  return h + '</div>';
+}
+
+function pill(p, d, sh, me, st) {
+  var mine = p.id === me.id;
+  var past = d.date < st.today;
+  var can = me.admin || (mine && !past);
+  var cls = 'pill ' + stCls(p.req) + (p.sw && p.sw.status === 'pending' && !p.req ? ' swp' : '') + (p.scr ? ' scr' : '') + (p.khl ? ' khl' : '') + (p.hl ? ' hl' : '') + (mine ? ' mine' : '') + (can ? ' click' : '') + (past ? ' dim' : '');
+  var title = p.req ? TYPE_AR[p.req.type] + (p.req.status === 'pending' ? ' — بانتظار الموافقة' : '') : '';
+  if (p.sw) title += (title ? ' · ' : '') + (p.sw.type === 'swap' ? 'تبديل مع د. ' + p.sw.with : 'نقل دوام') + (p.sw.status === 'pending' ? ' (بانتظار الموافقة)' : '');
+  var on = can ? ' onclick="openAct(\'' + esc(p.id) + '\',\'' + d.date + '\',\'' + sh + '\')"' : '';
+  var sub = p.req ? (SUB_AR[p.req.type] || TYPE_AR[p.req.type] || '') + (p.req.status === 'pending' ? ' · بانتظار' : '')
+    : p.sw ? (p.sw.type === 'swap' ? 'تبديل دوام' : 'نقل دوام') + (p.sw.status === 'pending' ? ' · بانتظار' : '') : '';
+  return '<span class="' + cls + (sub ? ' hs' : '') + '" title="' + esc(title) + '"' + on + '><span class="pn">' + esc(p.name) + (p.scr ? '*' : '') + (p.sw ? '<span class="sw">⇄</span>' : '') + '</span>' +
+    (sub ? '<small class="sub">' + esc(sub) + '</small>' : '') + '</span>';
+}
+var SUB_AR = { start: 'استئذان بداية', end: 'استئذان نهاية', sick: 'مرضي', casual: 'عرضي' };
+
+function pickWeek(w) { S.week = w; load(w); }
+
+/* ---------- action sheet ---------- */
+function findItem(id, date, sh) {
+  var d = S.st.days.filter(function (x) { return x.date === date; })[0];
+  var all = [].concat.apply([], d.shifts[sh].clinics).concat(d.shifts[sh].absent || []);
+  return { day: d, item: all.filter(function (x) { return x.id === id; })[0] };
+}
+
+function openAct(id, date, sh) {
+  var f = findItem(id, date, sh), it = f.item, me = S.st.me;
+  var lbl = WINLBL[sh];
+  var h = '<div class="mask" onclick="if(event.target===this)closeLayer()"><div class="sheet"><h2>د. ' + esc(it.name) + '</h2><div class="sub">' + esc(f.day.label + ' ' + f.day.short) + ' — ' + lbl.name + '</div>';
+  if (it.req) {
+    h += '<div class="cur"><span>مسجل: <b class="pill ' + stCls(it.req) + '">' + TYPE_AR[it.req.type] + '</b> ' + (STATUS_AR[it.req.status] || '') + '</span>' +
+      (it.req.id ? '<button class="btn red" style="padding:8px 12px" onclick="doCancel(\'' + it.req.id + '\')">إلغاء</button>' : '') + '</div>';
+  }
+  if (it.sw && it.sw.status === 'pending') {
+    h += '<div class="cur"><span>⇄ ' + (it.sw.type === 'swap' ? 'طلب تبديل مع د. ' + esc(it.sw.with) : 'طلب نقل للفترة الثانية') + ' — بانتظار الموافقة</span>' +
+      (it.sw.id ? '<button class="btn red" style="padding:8px 12px" onclick="doCancel(\'' + it.sw.id + '\')">إلغاء</button>' : '') + '</div>';
+  }
+  h += '<div class="opts">' +
+    '<button class="opt st-start" data-t="start" onclick="pickType(this)">بداية الدوام<small>' + lbl.start + '</small></button>' +
+    '<button class="opt st-end" data-t="end" onclick="pickType(this)">نهاية الدوام<small>' + (it.reduced ? lbl.rend + ' (ساعة)' : lbl.end) + '</small></button>' +
+    '<button class="opt st-sick" data-t="sick" onclick="pickType(this)">مرضي<small>يوم كامل</small></button>' +
+    '<button class="opt st-casual" data-t="casual" onclick="pickType(this)">عرضي<small>' + (me.admin ? 'يوم كامل' : 'يحتاج موافقة') + '</small></button>' +
+    '<button class="opt st-swap wide" data-t="swap" onclick="pickType(this)">⇄ تبديل الدوام<small>مع دكتور ثاني، أو نقل للفترة الثانية</small></button></div>' +
+    '<div id="chk"></div><div class="actions"><button class="btn ghost" id="back" onclick="closeLayer()">رجوع</button><button class="btn pri" id="go" disabled>تأكيد</button></div></div></div>';
+  $('layer').innerHTML = h;
+  S.act = { id: id, date: date, sh: sh, type: null, force: false, partner: null };
+  $('go').onclick = doSubmit;
+}
+
+function pickType(el) {
+  [].forEach.call(document.querySelectorAll('.opt'), function (b) { b.classList.remove('sel'); });
+  el.classList.add('sel');
+  var a = S.act; a.type = el.getAttribute('data-t'); a.force = false; a.partner = null;
+  $('go').disabled = true; $('go').textContent = 'تأكيد'; $('back').textContent = 'رجوع';
+  if (a.type === 'swap') return swapChooser();
+  $('chk').innerHTML = '<div class="res" style="background:#f8fafc;border:1px solid var(--line)">جاري الفحص…</div>';
+  call('check', { doctor_id: a.id, date: a.date, type: a.type }).then(function (c) {
+    if (a.type !== S.act.type) return;
+    var notes = (c.notes || []).filter(function (n) { return !/^بينلغي تلقائياً/.test(n); });
+    var head = !c.ok ? '⛔ <b>' + esc(c.reason) + '</b>' : c.needsApproval ? '⏳ <b>الاستئذان ينقبل عند موافقة المسؤول</b>' : '✅ <b>تقدر تسجل</b>';
+    var h = '<div class="res ' + (!c.ok ? 'bad' : c.needsApproval ? 'warn' : 'ok') + '">' + head + (notes.length ? '<br>' + notes.map(esc).join('<br>') : '') + '</div>';
+    if (c.ok && c.cancels && c.cancels.length) {
+      h += '<div class="res cx" style="margin-top:8px">⚠️ <b>إذا سجلت ال' + esc(TYPE_AR[a.type]) + ' بيتم رفض ' + (c.cancels.length === 1 ? 'هالاستئذان' : 'هالاستئذانات (' + c.cancels.length + ')') + '</b> علشان الشفت ما ينزل عن ' + S.st.limits.min + ' أطباء:<br>' +
+        c.cancels.map(function (x) { return '• د. ' + esc(x.name) + ' — ' + esc(TYPE_AR[x.type]); }).join('<br>') + '<br><small>ويوصلهم إيميل بالإلغاء</small></div>';
+    }
+    if (!c.ok && !c.hard && S.st.me.admin) h += '<label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:14px;font-weight:700"><input type="checkbox" id="force"> فرض الطلب رغم القاعدة (صلاحية المسؤول)</label>';
+    $('chk').innerHTML = h;
+    $('go').disabled = !c.ok;
+    var cx = c.ok && c.cancels && c.cancels.length;
+    $('go').textContent = cx ? 'قبول' : (c.ok && c.needsApproval ? 'إرسال للمسؤول' : 'تأكيد');
+    $('back').textContent = cx ? 'رفض' : 'رجوع';
+    if ($('force')) $('force').onchange = function () { a.force = this.checked; $('go').disabled = !this.checked; };
+  }).catch(function (e) { $('chk').innerHTML = '<div class="res bad">' + esc(e.message) + '</div>'; });
+}
+
+function swapChooser() {
+  var a = S.act, other = a.sh === 'AM' ? 'PM' : 'AM';
+  var d = S.st.days.filter(function (x) { return x.date === a.date; })[0];
+  var list = d.shifts[other] ? [].concat.apply([], d.shifts[other].clinics) : [];
+  var h = '<div class="res" style="background:#f8fafc;border:1px solid var(--line)"><b>تبدل مع منو؟</b> (الموجودين ب' + WINLBL[other].name + ')<div class="plist">' +
+    list.filter(function (p) { return p.id !== a.id; }).map(function (p) { return '<button data-p="' + esc(p.id) + '" onclick="pickPartner(this)">د. ' + esc(p.name) + '</button>'; }).join('') +
+    '</div><div class="plist"><button data-p="" onclick="pickPartner(this)">بدون أحد — انقلني ل' + WINLBL[other].name + ' (بموافقة المسؤول)</button></div></div><div id="chk2"></div>';
+  $('chk').innerHTML = h;
+}
+
+function pickPartner(el) {
+  [].forEach.call(document.querySelectorAll('.plist button'), function (b) { b.classList.remove('sel'); });
+  el.classList.add('sel');
+  var a = S.act, pid = el.getAttribute('data-p');
+  a.partner = pid || null; a.kind = pid ? 'swap' : 'move'; a.force = false;
+  $('go').disabled = true;
+  $('chk2').innerHTML = '<div class="res" style="background:#f8fafc;border:1px solid var(--line)">جاري الفحص…</div>';
+  call('check', { doctor_id: a.id, date: a.date, type: a.kind, partner: a.partner }).then(function (c) {
+    var h = '<div class="res ' + (c.ok ? 'ok' : 'bad') + '">' + (c.ok ? '✅ <b>تقدر تطلب</b>' : '⛔ <b>' + esc(c.reason) + '</b>') +
+      (c.notes && c.notes.length ? '<br>' + c.notes.map(esc).join('<br>') : '') + '</div>';
+    if (!c.ok && !c.hard && S.st.me.admin) h += '<label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:14px;font-weight:700"><input type="checkbox" id="force"> فرض رغم القاعدة (صلاحية المسؤول)</label>';
+    $('chk2').innerHTML = h;
+    $('go').disabled = !c.ok;
+    if ($('force')) $('force').onchange = function () { a.force = this.checked; $('go').disabled = !this.checked; };
+  }).catch(function (e) { $('chk2').innerHTML = '<div class="res bad">' + esc(e.message) + '</div>'; });
+}
+
+function swapDecide(id, ok) {
+  call('swapDecide', { id: id, approve: ok }).then(function () { toast(ok ? 'تم التبديل ✅' : 'تم الرفض'); load(); }).catch(function (e) { toast(e.message); });
+}
+
+function doSubmit() {
+  var a = S.act; if (!a || !a.type) return;
+  $('go').disabled = true; $('go').textContent = '…';
+  var t = a.type === 'swap' ? a.kind : a.type;
+  if (!t) return;
+  call('submit', { doctor_id: a.id, date: a.date, type: t, partner: a.partner, force: a.force }).then(function (r) {
+    closeLayer();
+    var msg = r.request.status === 'pending' ? (t === 'swap' ? 'انرسل طلب التبديل للدكتور' : t === 'move' ? 'انرسل طلب النقل للمسؤول' : t === 'casual' ? 'انرسل طلب العرضي للمسؤول' : '⏳ انرسل طلب الاستئذان للمسؤول — ينقبل عند موافقته') : 'تم التسجيل ✅';
+    if (r.cancels) msg += ' — انلغى تلقائياً ' + r.cancels + ' استئذان';
+    toast(msg); load();
+  }).catch(function (e) { $('go').textContent = 'تأكيد'; $('chk').innerHTML = '<div class="res bad">⛔ ' + esc(e.message) + '</div>'; });
+}
+
+function doCancel(id) {
+  if (!confirm('أكيد تبي تلغي؟')) return;
+  call('cancel', { id: id }).then(function () { closeLayer(); toast('تم الإلغاء'); load(); }).catch(function (e) { toast(e.message); });
+}
+
+/* ---------- notifications ---------- */
+function openNotifs() {
+  var n = S.st.notifs;
+  $('layer').innerHTML = '<div class="mask" onclick="if(event.target===this)closeLayer()"><div class="sheet"><h2>الإشعارات</h2><div class="sub">آخر التحديثات</div>' +
+    (n.length ? n.map(function (x) { return '<div class="notif' + (x.unread ? ' un' : '') + '">' + esc(x.text) + '<small>' + esc(x.time) + '</small></div>'; }).join('') : '<div class="empty">ما فيه إشعارات</div>') +
+    '<div class="actions"><button class="btn ghost" onclick="closeLayer()">إغلاق</button></div></div></div>';
+  if (n.some(function (x) { return x.unread; })) call('readNotifs').then(function () { S.st.notifs.forEach(function (x) { x.unread = false; }); render(); });
+}
+
+/* ---------- admin: pending ---------- */
+function pendingView() {
+  var p = S.st.pending;
+  if (!p.length) return '<div class="panel empty">ما فيه طلبات بانتظار الموافقة 👍</div>';
+  return '<div class="panel"><h3>الطلبات المعلّقة</h3>' + p.map(function (r) {
+    if (r.type === 'swap' || r.type === 'move') {
+      return '<div class="pend"><b>⇄ ' + (r.type === 'swap' ? 'تبديل' : 'نقل') + ' — د. ' + esc(r.name) + '</b> — ' + esc(r.label) + '<div style="font-size:13px;color:var(--muted);margin:4px 0">' +
+        (r.type === 'swap' ? esc(r.shift) + ' ⇄ د. ' + esc(r.partner) + ' (' + esc(r.other) + ') · بانتظار موافقة د. ' + esc(r.partner) : 'من ' + esc(r.shift) + ' إلى ' + esc(r.other)) + ' · انطلب: ' + esc(r.created) + '</div>' +
+        (r.warn.length ? '<div class="res bad" style="margin:6px 0">⚠️ بعد التنفيذ: ' + r.warn.map(esc).join('، ') + '</div>' : '') +
+        '<div class="actions" style="margin-top:6px"><button class="btn green" onclick="decide(\'' + r.id + '\',true)">موافقة</button><button class="btn red" onclick="decide(\'' + r.id + '\',false)">رفض</button></div></div>';
+    }
+    if (r.type === 'start' || r.type === 'end') {
+      return '<div class="pend"><b>' + esc(TYPE_AR[r.type]) + ' — د. ' + esc(r.name) + '</b> — ' + esc(r.label) + ' (' + esc(r.shift) + ')<div style="font-size:13px;color:var(--muted);margin:4px 0">انطلب: ' + esc(r.created) + ' · استئذاناته هالشهر: ' + r.perm.used + '/' + r.perm.max + '</div>' +
+        '<div class="res warn" style="margin:6px 0">⚠️ المتواجدين بعد الاستئذان: ' + r.after + ' (الحد ' + r.min + ')</div>' +
+        '<div class="actions" style="margin-top:6px"><button class="btn green" onclick="decide(\'' + r.id + '\',true)">موافقة</button><button class="btn red" onclick="decide(\'' + r.id + '\',false)">رفض</button></div></div>';
+    }
+    return '<div class="pend"><b>عرضي — د. ' + esc(r.name) + '</b> — ' + esc(r.label) + ' (' + esc(r.shift) + ')<div style="font-size:13px;color:var(--muted);margin:4px 0">انطلب: ' + esc(r.created) + ' · رصيد العرضي: ' + r.casual.used + '/' + r.casual.max + '</div>' +
+      (r.cancels.length ? '<div class="res bad" style="margin:6px 0">إذا وافقت بينلغي تلقائياً: ' + r.cancels.map(esc).join('، ') + '</div>' : '') +
+      '<div class="actions" style="margin-top:6px"><button class="btn green" onclick="decide(\'' + r.id + '\',true)">موافقة</button><button class="btn red" onclick="decide(\'' + r.id + '\',false)">رفض</button></div></div>';
+  }).join('') + '</div>';
+}
+function decide(id, ok) {
+  call('decide', { id: id, approve: ok }).then(function (r) { toast(ok ? 'تمت الموافقة' + (r.cancels ? ' — انلغى ' + r.cancels + ' استئذان' : '') : 'تم الرفض'); load(); })
+    .catch(function (e) { toast(e.message); });
+}
+
+/* ---------- admin: report ---------- */
+function loadReport(m) {
+  call('report', { month: m || (S.report && S.report.month) }).then(function (r) { S.report = r; if (S.tab === 'report') $('rep').innerHTML = reportView(); }).catch(function (e) { toast(e.message); });
+}
+function reportView() {
+  var r = S.report, months = S.st.months || [];
+  if (!r) return '<div class="panel loading">جاري تجهيز التقرير…</div>';
+  var h = '<div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3>التقرير الشهري — ' + esc(r.month) + '</h3><div class="noprint" style="display:flex;gap:6px">' +
+    '<select onchange="loadReport(this.value)" style="border:1px solid #c8d3e6;border-radius:10px;padding:6px">' + months.map(function (m) { return '<option' + (m === r.month ? ' selected' : '') + '>' + m + '</option>'; }).join('') + '</select>' +
+    '<button class="btn ghost" style="padding:6px 12px" onclick="window.print()">طباعة / PDF</button><button class="btn ghost" style="padding:6px 12px" onclick="csv()">Excel</button></div></div>' +
+    '<div class="scroll" style="margin-top:8px"><table class="t"><tr><th>الطبيب</th><th>بداية</th><th>نهاية</th><th>الاستئذانات</th><th>مرضي (الشهر)</th><th>عرضي (الشهر)</th><th>مرضي (السنة)</th><th>عرضي (السنة)</th><th>انلغت تلقائياً</th></tr>' +
+    r.rows.map(function (x) {
+      return '<tr><td>د. ' + esc(x.name) + '</td><td>' + x.start + '</td><td>' + x.end + '</td><td class="' + (x.perm > x.permMax ? 'over' : '') + '">' + x.perm + '/' + x.permMax + '</td><td>' + x.sick + '</td><td>' + x.casual + '</td><td class="' + (x.sickYear > x.sickMax ? 'over' : '') + '">' + x.sickYear + '/' + x.sickMax + '</td><td class="' + (x.casualYear > x.casualMax ? 'over' : '') + '">' + x.casualYear + '/' + x.casualMax + '</td><td>' + x.autoCancelled + '</td></tr>';
+    }).join('') + '</table></div></div>';
+  return h;
+}
+function csv() {
+  var r = S.report, rows = [['الطبيب', 'بداية', 'نهاية', 'الاستئذانات', 'مرضي الشهر', 'عرضي الشهر', 'مرضي السنة', 'عرضي السنة', 'انلغت تلقائياً']];
+  r.rows.forEach(function (x) { rows.push(['د. ' + x.name, x.start, x.end, x.perm + '/' + x.permMax, x.sick, x.casual, x.sickYear + '/' + x.sickMax, x.casualYear + '/' + x.casualMax, x.autoCancelled]); });
+  var text = '\ufeff' + rows.map(function (r) { return r.map(function (c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(','); }).join('\r\n');
+  var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' }));
+  a.download = 'تقرير-الاستئذانات-' + r.month + '.csv'; document.body.appendChild(a); a.click(); a.remove();
+}
+
+/* ---------- admin: log ---------- */
+function loadLog() { call('log').then(function (l) { S.log = l; if (S.tab === 'log') $('logv').innerHTML = logView(); }).catch(function (e) { toast(e.message); }); }
+function logView() {
+  if (!S.log) return '<div class="panel loading">جاري تحميل السجل…</div>';
+  var q = S.logQ.trim();
+  var rows = S.log.filter(function (l) { return !q || (l.actor + ' ' + l.action + ' ' + l.details).indexOf(q) >= 0; });
+  return '<div class="panel"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><h3>سجل الحركات</h3><input placeholder="بحث بالاسم…" value="' + esc(q) + '" oninput="S.logQ=this.value;$(\'logv\').innerHTML=logView();var i=$(\'logv\').querySelector(\'input\');i.focus();i.setSelectionRange(i.value.length,i.value.length)" style="border:1px solid #c8d3e6;border-radius:10px;padding:6px 10px;font-size:14px"></div>' +
+    '<div class="scroll" style="margin-top:8px"><table class="t"><tr><th>الوقت</th><th>بواسطة</th><th>الإجراء</th><th>التفاصيل</th></tr>' +
+    rows.map(function (l) { return '<tr><td style="direction:ltr;white-space:nowrap;font-weight:600">' + esc(l.time) + '</td><td>' + esc(l.actor) + '</td><td>' + esc(l.action) + '</td><td style="text-align:right">' + esc(l.details) + '</td></tr>'; }).join('') +
+    '</table></div></div>';
+}
+
+/* ---------- admin: links & QR ---------- */
+function loadLinks() { call('links').then(function (l) { S.links = l; if (S.tab === 'links') $('lnk').innerHTML = linksView(); }).catch(function (e) { toast(e.message); }); }
+function qrSvg(url) {
+  try { var q = qrcode(0, 'M'); q.addData(url); q.make(); return q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); } catch (e) { return '<div class="empty">تعذر رسم الباركود</div>'; }
+}
+function linksView() {
+  var l = S.links;
+  if (!l) return '<div class="panel loading">…</div>';
+  return '<div class="panel"><h3>الروابط والباركود</h3><div class="qr">' +
+    '<div class="qrbox"><b>رابط الأطباء (تسجيل الاستئذانات)</b>' + qrSvg(l.app) + '<a href="' + esc(l.app) + '">' + esc(l.app) + '</a><button class="btn ghost" style="margin-top:8px;padding:6px 12px" onclick="copyTxt(\'' + esc(l.app) + '\')">نسخ الرابط</button></div>' +
+    '<div class="qrbox"><b>رابط المرضى (عرض فقط)</b>' + qrSvg(l.pub) + '<a href="' + esc(l.pub) + '">' + esc(l.pub) + '</a><button class="btn ghost" style="margin-top:8px;padding:6px 12px" onclick="copyTxt(\'' + esc(l.pub) + '\')">نسخ الرابط</button> <button class="btn ghost" style="margin-top:8px;padding:6px 12px" onclick="printPoster()">طباعة ملصق</button></div>' +
+    '</div></div>';
+}
+function copyTxt(t) { try { navigator.clipboard.writeText(t).then(function () { toast('انسخ الرابط'); }); } catch (e) { prompt('انسخ الرابط:', t); } }
+function printPoster() {
+  var w = window.open('', '_blank');
+  w.document.write('<html dir="rtl"><head><meta charset="utf-8"><title>باركود المرضى</title></head><body style="font-family:Tahoma;text-align:center;padding:40px;color:#1f3a6e">' +
+    '<h1 style="font-size:30px">قسم الأسنان</h1><h2 style="font-weight:500">' + esc(S.st.center) + '</h2><div style="width:340px;margin:30px auto">' + qrSvg(S.links.pub) + '</div>' +
+    '<h2>امسح الباركود لمعرفة أطباء الأسنان المتواجدين اليوم</h2><p style="color:#6b7690">Scan to see today\'s available dentists</p></body></html>');
+  w.document.close(); setTimeout(function () { w.print(); }, 400);
+}
+
+/* ---------- admin: edit shift ---------- */
+function editShift(date, sh) {
+  var d = S.st.days.filter(function (x) { return x.date === date; })[0];
+  var list = [].concat.apply([], d.shifts[sh].clinics).concat(d.shifts[sh].absent || []);
+  S.ed = { date: date, sh: sh, ids: list.map(function (x) { return x.id; }), scr: (list.filter(function (x) { return x.scr && !x.scrAuto; })[0] || {}).id || null };
+  drawEdit(d);
+}
+function drawEdit(d) {
+  var e = S.ed, names = {};
+  S.st.doctors.forEach(function (x) { names[x.id] = x.name; });
+  d = d || S.st.days.filter(function (x) { return x.date === e.date; })[0];
+  var h = '<div class="mask" onclick="if(event.target===this)closeLayer()"><div class="sheet"><h2>تعديل الجدول</h2><div class="sub">' + esc(d.label + ' ' + d.short) + ' — ' + WINLBL[e.sh].name + '</div>' +
+    e.ids.map(function (id) {
+      return '<div class="edrow"><label style="display:flex;gap:8px;align-items:center"><input type="radio" name="scr" ' + (id === e.scr ? 'checked' : '') + ' onchange="S.ed.scr=\'' + id + '\'"> د. ' + esc(names[id] || id) + '</label><button class="btn red" style="padding:4px 10px" onclick="S.ed.ids=S.ed.ids.filter(function(x){return x!==\'' + id + '\'});drawEdit()">✕</button></div>';
+    }).join('') +
+    '<div class="field"><label>إضافة طبيب</label><select onchange="if(this.value){S.ed.ids.push(this.value);drawEdit()}"><option value="">اختر…</option>' +
+    S.st.doctors.filter(function (x) { return e.ids.indexOf(x.id) < 0; }).map(function (x) { return '<option value="' + esc(x.id) + '">د. ' + esc(x.name) + '</option>'; }).join('') + '</select></div>' +
+    '<div style="font-size:12px;color:var(--muted)">الدائرة = دكتور الفحص</div>' +
+    '<div class="actions"><button class="btn ghost" onclick="closeLayer()">رجوع</button><button class="btn pri" onclick="saveEdit()">حفظ</button></div></div></div>';
+  $('layer').innerHTML = h;
+}
+function saveEdit() {
+  var e = S.ed;
+  call('setShift', { date: e.date, shift: e.sh, ids: e.ids, screening: e.scr }).then(function () { closeLayer(); toast('انحفظ الجدول'); load(); }).catch(function (er) { toast(er.message); });
+}
+
+/* ---------- decision page (email link) ---------- */
+function bootAct() {
+  var b = readBoot() || {};
+  var top = '<div class="top"><div class="row"><div><h1>طلب ' + esc(b.typeAr || 'تبديل دوام') + '</h1><small>' + esc(b.center || 'مركز حمد الصقر الصحي (العديلية)') + '</small></div></div></div><div class="wrap"><div class="login">';
+  if (b.error || !b.token) { $('app').innerHTML = top + '<h2>الرابط غير صالح</h2><p>' + esc(b.error || '') + '</p></div></div>'; return; }
+  var body = b.lines ? '<div style="font-size:16px;color:var(--ink);margin:12px 0;line-height:1.9">' + b.lines.map(esc).join('<br>') + '</div>' : b.type === 'swap'
+    ? '<p style="font-size:16px;color:var(--ink);margin:12px 0">د. <b>' + esc(b.from) + '</b> يبي يبدل الدوام مع د. <b>' + esc(b.partner) + '</b> يوم <b>' + esc(b.date) + '</b></p><p>د. ' + esc(b.from) + ' ← ' + esc(b.other) + '<br>د. ' + esc(b.partner) + ' ← ' + esc(b.shift) + '</p>'
+    : '<p style="font-size:16px;color:var(--ink);margin:12px 0">د. <b>' + esc(b.from) + '</b> يطلب ينتقل يوم <b>' + esc(b.date) + '</b> من ' + esc(b.shift) + ' إلى ' + esc(b.other) + '</p>';
+  if (b.status !== 'pending') { $('app').innerHTML = top + body + '<div class="res ok">هالطلب انرد عليه قبل.</div></div></div>'; return; }
+  $('app').innerHTML = top + body + '<p>الموافقة من: ' + esc(b.approver) + '</p><div class="actions"><button class="btn green" id="ya">موافق</button><button class="btn red" id="na">رفض</button></div><div id="ares"></div></div></div>';
+  var go = function (ok) {
+    $('ya').disabled = $('na').disabled = true;
+    call('tokenDecide', { token: b.token, approve: ok }).then(function (r) {
+      $('ares').innerHTML = '<div class="res ok">' + (r.status === 'approved' || r.status === 'active' ? '✅ تمت الموافقة' + (b.type === 'swap' || b.type === 'move' ? ' وانعدل الجدول' : '') + ' — ويوصل الدكتور إيميل' : 'تم الرفض — ويوصل الدكتور إيميل') + '</div>';
+    }).catch(function (e) { $('ya').disabled = $('na').disabled = false; $('ares').innerHTML = '<div class="res bad">' + esc(e.message) + '</div>'; });
+  };
+  $('ya').onclick = function () { go(true); };
+  $('na').onclick = function () { go(false); };
+}
+
+/* ---------- public (patients) ---------- */
+function bootPublic() {
+  var bd = readBoot();
+  if (bd && bd.days && !S.pubShown) { S.pubShown = true; renderPublic(bd); return; }
+  call('public').then(renderPublic).catch(function (e) { $('app').innerHTML = '<div class="wrap"><div class="panel empty">' + esc(e.message) + '</div></div>'; });
+}
+function renderPublic(p) {
+  (function () {
+    var nowSh = p.nowMin >= 420 && p.nowMin < 840 ? 'AM' : (p.nowMin >= 840 && p.nowMin < 1260 ? 'PM' : null);
+    var days = p.days.slice().sort(function (a, b) { return (b.date === p.today) - (a.date === p.today); });
+    var h = '<div class="top"><div class="row"><div><h1>أطباء الأسنان المتواجدون</h1><small>' + esc(p.center) + '</small></div></div></div><div class="wrap pub"><div class="grid" style="margin-top:12px">';
+    h += days.map(function (d) {
+      var today = d.date === p.today;
+      var x = '<div class="day' + (today ? ' today' : '') + '"><div class="dayhead"><span>' + esc(d.label) + ' ' + esc(d.short) + '</span>' + (today ? '<span class="tag">اليوم</span>' : '') + '</div>';
+      x += '<div class="pcols">';
+      ['AM', 'PM'].forEach(function (sh) {
+        var list = d.shifts[sh] || [];
+        var live = today && nowSh === sh;
+        x += '<div class="pcol' + (live ? ' live' : '') + '"><div class="shead"><b class="' + (sh === 'AM' ? 'am' : 'pm') + '">' + WINLBL[sh].name + '</b>' + (live ? '<span class="now">الآن</span>' : '') + '</div><div class="phours">' + p.hours[sh] + '</div>' +
+          (list.length ? list.map(function (doc) {
+            var tg = doc.tag === 'perm' ? '<span class="ptag perm">استئذان</span>' : doc.tag === 'leave' ? '<span class="ptag leave">إجازة</span>' : '';
+            return '<div class="prow"><span class="pname' + (doc.khl ? ' khl' : '') + (doc.hl ? ' hl' : '') + (doc.tag === 'leave' ? ' off' : '') + '">د. ' + esc(doc.name) + '</span>' + tg + '</div>';
+          }).join('') : '<div class="empty" style="padding:8px">—</div>') + '</div>';
+      });
+      return x + '</div></div>';
+    }).join('');
+    $('app').innerHTML = h + '</div></div>';
+  })();
+}
+
+/* ---------- auto refresh ---------- */
+setInterval(function () {
+  if (document.hidden) return;
+  if (MODE === 'public') return bootPublic();
+  if (S.st && !$('layer').innerHTML && (!S.st.me.admin || S.tab === 'week' || S.tab === 'pending')) load();
+}, MODE === 'public' ? 300000 : 60000);
+
+boot();
+</script>
+<script>
+if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }
+</script>
+</body>
+</html>
