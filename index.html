@@ -650,6 +650,52 @@ setInterval(function () {
 
 boot();
 </script>
+<style>
+.instbar{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:99;background:#1f3a6e;color:#fff;border-radius:16px;padding:12px 14px 12px 40px;box-shadow:0 8px 24px rgba(15,30,60,.35);font-size:14.5px;line-height:1.6;font-weight:600}
+.instbar b{color:#bfe3ff}
+.instbar .x{position:absolute;left:8px;top:8px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(255,255,255,.15);color:#fff;font-size:15px;line-height:26px;cursor:pointer}
+.instbar .go{display:block;width:100%;margin-top:8px;border:0;border-radius:12px;padding:10px;background:#fff;color:#1f3a6e;font-weight:800;font-size:15px;cursor:pointer}
+.instbar .shr{display:inline-block;width:20px;height:20px;vertical-align:-4px;margin:0 2px}
+</style>
+<script>
+(function () {
+  var standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+  if (standalone) return;
+  try { if (localStorage.getItem('hs_inst_x') === '1') return; } catch (e) {}
+  var ua = navigator.userAgent || '';
+  var ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var android = /Android/.test(ua);
+  var inApp = /FBAN|FBAV|Instagram|WhatsApp|Snapchat|Line\/|GSA\/|Twitter/.test(ua);
+  var iosSafari = ios && /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS/.test(ua) && !inApp;
+  var deferred = null, bar = null;
+  var shareIcon = '<svg class="shr" viewBox="0 0 24 24" fill="none" stroke="#bfe3ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
+  function show(html) {
+    if (bar) bar.remove();
+    bar = document.createElement('div'); bar.className = 'instbar';
+    bar.innerHTML = '<button class="x" aria-label="إغلاق">✕</button>' + html;
+    bar.querySelector('.x').onclick = function () { try { localStorage.setItem('hs_inst_x', '1'); } catch (e) {} bar.remove(); };
+    document.body.appendChild(bar);
+    var g = bar.querySelector('.go'); if (g) g.onclick = function () {
+      if (deferred) { deferred.prompt(); deferred.userChoice.then(function () { deferred = null; bar.remove(); }); }
+      else if (navigator.clipboard) { navigator.clipboard.writeText(location.href).then(function () { g.textContent = 'تم نسخ الرابط ✓'; }); }
+    };
+  }
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault(); deferred = e;
+    show('📲 ثبّت <b>تطبيق استئذانات الصقر</b> على جوالك علشان يفتح مثل أي تطبيق<button class="go">تثبيت التطبيق</button>');
+  });
+  window.addEventListener('appinstalled', function () { if (bar) bar.remove(); });
+  window.addEventListener('load', function () {
+    setTimeout(function () {
+      if (deferred) return;
+      if (iosSafari) show('📲 لتثبيت التطبيق: اضغط زر المشاركة ' + shareIcon + ' تحت، بعدين اختر <b>«إضافة إلى الشاشة الرئيسية»</b> ← <b>إضافة</b>');
+      else if (ios && inApp) show('📲 علشان تثبّت التطبيق افتح الرابط في <b>Safari</b>: اضغط ⋯ أو زر المشاركة واختر <b>«فتح في Safari»</b><button class="go">نسخ الرابط</button>');
+      else if (ios) show('📲 لتثبيت التطبيق: اضغط زر المشاركة ' + shareIcon + ' واختر <b>«إضافة إلى الشاشة الرئيسية»</b>. وإذا ما لقيته، افتح الرابط في <b>Safari</b>');
+      else if (android) show('📲 لتثبيت التطبيق: من قائمة المتصفح <b>⋮</b> اختر <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b>');
+    }, 1500);
+  });
+})();
+</script>
 <script>
 if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }
 </script>
