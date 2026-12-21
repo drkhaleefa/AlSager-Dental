@@ -103,6 +103,9 @@ input,select{font-family:inherit;font-size:16px}
 .happy p{font-size:15px;line-height:1.8;color:var(--ink);margin:4px 0}
 .mlist h5{margin:12px 0 4px;color:var(--navy);font-size:13.5px}
 .mlist div{font-size:13.5px;padding:3px 0;color:var(--ink)}
+.mylinks{display:flex;gap:8px;margin:0 0 4px}
+.mylinks a{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;font-weight:800;color:var(--navy);text-decoration:none;font-size:14.5px}
+.mylinks a:active{background:#eef4ff}
 .scr-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .scr-head h3{margin:0;color:var(--navy);font-size:18px}.scr-head small{color:var(--muted);font-weight:600}
 .seg{display:inline-flex;background:#eef2f8;border-radius:12px;padding:3px}
@@ -381,6 +384,9 @@ function render() {
     '<button class="iconbtn" onclick="logout()" title="خروج">⎋</button></div></div></div><div class="wrap">' + pushBar();
   var b = st.balances;
   h += '<div class="stats">' + stat('استئذانات هالشهر', b.perm) + stat('المرضي بالسنة', b.sick) + stat('العرضي بالسنة', b.casual) + '</div>';
+  if (me.admin && st.myLinks && st.myLinks.length) h += '<div class="mylinks">' + st.myLinks.map(function (l, i) {
+    return '<a href="' + esc(l.url) + '" target="_blank" rel="noopener">' + (['👔', '🦷', '🔗', '📋'][i] || '🔗') + ' ' + esc(l.name) + '</a>';
+  }).join('') + '</div>';
   var tabs = me.admin ? [['week', 'الجدول'], ['screen', '🦷 عيادة الفحص'], ['leaves', '✈️ الإجازات الدورية'], ['pending', 'الطلبات'], ['report', 'التقرير الشهري'], ['log', 'سجل الحركات'], ['links', 'الروابط والباركود']]
     : [['week', 'الجدول'], ['screen', '🦷 عيادة الفحص'], ['leaves', '✈️ الإجازات الدورية']];
   {
