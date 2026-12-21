@@ -37,12 +37,17 @@ input,select{font-family:inherit;font-size:16px}
 .top small{display:block;font-size:12px;opacity:.85;font-weight:500}
 .iconbtn{background:rgba(255,255,255,.16);border:0;color:#fff;border-radius:12px;height:38px;min-width:38px;padding:0 10px;font-size:15px;position:relative;font-weight:600}
 .badge{position:absolute;top:-4px;left:-4px;background:#ef4444;color:#fff;border-radius:10px;font-size:11px;padding:0 6px;line-height:18px;font-weight:700}
-.chip-me{background:rgba(255,255,255,.18);border-radius:20px;padding:4px 12px;font-size:13px;font-weight:600}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
-.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}
-.stat b{display:block;font-size:20px;color:var(--navy)}
-.stat span{font-size:12px;color:var(--muted);font-weight:600}
-.stat .bar{height:5px;background:#e8eef8;border-radius:4px;margin-top:6px;overflow:hidden}
+.chip-me{background:rgba(255,255,255,.18);border-radius:20px;padding:4px 10px;font-size:12.5px;font-weight:600;white-space:nowrap;max-width:120px;overflow:hidden;text-overflow:ellipsis}
+.mask.clear{background:rgba(15,23,42,.18);align-items:flex-start!important}
+.menu{margin:64px 12px 0 auto;margin-right:auto;margin-left:12px;background:#fff;border-radius:16px;box-shadow:0 12px 32px rgba(15,30,60,.28);min-width:220px;padding:6px;animation:up .15s ease-out}
+.menu button{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;border:0;background:none;padding:12px 12px;font-size:15px;font-weight:700;color:var(--navy);border-radius:10px;text-align:right;font-family:inherit}
+.menu button.on{background:#eef4ff}
+.menu .mbadge{background:#ef4444;color:#fff;border-radius:10px;font-size:12px;padding:0 7px;line-height:20px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:5px 6px 6px;text-align:center}
+.stat b{display:block;font-size:15.5px;line-height:1.35;color:var(--navy)}
+.stat span{display:block;font-size:11px;line-height:1.3;color:var(--muted);font-weight:600}
+.stat .bar{height:3px;background:#e8eef8;border-radius:3px;margin-top:4px;overflow:hidden}
 .stat .bar i{display:block;height:100%;background:var(--blue);border-radius:4px}
 .stat.full b{color:#b91c1c}.stat.full .bar i{background:#ef4444}
 .pushbox{margin:10px 0 2px;padding:10px 12px;border-radius:12px;background:#eef4ff;border:1px solid #d3e0f5;font-size:13.5px;line-height:1.6;color:var(--navy)}
@@ -379,16 +384,17 @@ function render() {
   var st = S.st, me = st.me;
   var unread = st.notifs.filter(function (n) { return n.unread; }).length;
   var h = '<div class="top"><div class="row"><div><h1>استئذانات قسم الأسنان</h1><small>' + esc(st.center) + '</small></div>' +
-    '<div style="display:flex;gap:6px;align-items:center"><span class="chip-me">د. ' + esc(me.name) + (me.admin ? ' · مسؤول' : '') + '</span>' +
+    '<div style="display:flex;gap:6px;align-items:center"><span class="chip-me">د. ' + esc(me.name) + '</span>' +
     '<button class="iconbtn" onclick="openNotifs()" title="الإشعارات">🔔' + (unread ? '<span class="badge">' + unread + '</span>' : '') + '</button>' +
-    '<button class="iconbtn" onclick="logout()" title="خروج">⎋</button></div></div></div><div class="wrap">' + pushBar();
+    '<button class="iconbtn" onclick="logout()" title="خروج">⎋</button>' +
+    (me.admin ? '<button class="iconbtn" id="menubtn" onclick="openMenu()" title="القائمة">☰' + (st.pending && st.pending.length ? '<span class="badge">' + st.pending.length + '</span>' : '') + '</button>' : '') +
+    '</div></div></div><div class="wrap">' + pushBar();
   var b = st.balances;
   h += '<div class="stats">' + stat('استئذانات هالشهر', b.perm) + stat('المرضي بالسنة', b.sick) + stat('العرضي بالسنة', b.casual) + '</div>';
   if (st.myLinks && st.myLinks.length) h += '<div class="mylinks">' + st.myLinks.map(function (l, i) {
     return '<a href="' + esc(l.url) + '" target="_blank" rel="noopener" onclick="return linkTip(' + i + ')">' + linkIcon(l.name) + ' ' + esc(l.name) + '</a>';
   }).join('') + '</div>';
-  var tabs = me.admin ? [['week', 'الجدول'], ['screen', '🦷 عيادة الفحص'], ['leaves', '✈️ الإجازات الدورية'], ['pending', 'الطلبات'], ['report', 'التقرير الشهري'], ['log', 'سجل الحركات'], ['links', 'الروابط والباركود']]
-    : [['week', 'الجدول'], ['screen', '🦷 عيادة الفحص'], ['leaves', '✈️ الإجازات الدورية']];
+  var tabs = [['week', 'الجدول'], ['screen', '🦷 عيادة الفحص'], ['leaves', '✈️ الإجازات الدورية']];
   {
     h += '<div class="tabs">' + tabs.map(function (t) {
       var bd = t[0] === 'pending' && st.pending && st.pending.length ? '<span class="badge">' + st.pending.length + '</span>' : '';
@@ -414,7 +420,7 @@ function render() {
 
 function stat(label, x) {
   var pct = Math.min(100, Math.round(x.used / Math.max(1, x.max) * 100));
-  return '<div class="stat' + (x.used >= x.max ? ' full' : '') + '"><b>' + x.used + ' <small style="font-size:13px;color:var(--muted)">من</small> ' + x.max + '</b><span>' + label + '</span><div class="bar"><i style="width:' + pct + '%"></i></div></div>';
+  return '<div class="stat' + (x.used >= x.max ? ' full' : '') + '"><b>' + x.used + ' <small style="font-size:11px;color:var(--muted)">من</small> ' + x.max + '</b><span>' + label + '</span><div class="bar"><i style="width:' + pct + '%"></i></div></div>';
 }
 
 function linkIcon(n) { n = String(n).toLowerCase(); return /team/.test(n) ? '👔' : /agd/.test(n) ? '🦷' : /gp/.test(n) ? '🩺' : '🔗'; }
@@ -427,6 +433,14 @@ function linkTip(i) {
     'لما يسألك الجوال <b>«حفظ كلمة السر؟»</b> اضغط <b>حفظ</b> ✅<br>المرات الجاية اضغط على خانة الدخول ويعبيها لك الجوال بالـ Face ID.</div>' +
     '<div class="actions"><button class="btn ghost" onclick="closeLayer()">رجوع</button><a class="btn pri" style="text-align:center;text-decoration:none" href="' + esc(l.url) + '" target="_blank" rel="noopener" onclick="store(\'' + key + '\',1);closeLayer()">فتح ' + esc(l.name) + '</a></div></div></div>';
   return false;
+}
+/* قائمة المسؤول (☰ فوق على اليسار) */
+var MENU_ITEMS = [['pending', '📥 الطلبات'], ['report', '📊 التقرير الشهري'], ['log', '🕘 سجل الحركات'], ['links', '🔗 الروابط والباركود']];
+function openMenu() {
+  var n = (S.st.pending || []).length;
+  $('layer').innerHTML = '<div class="mask clear" onclick="if(event.target===this)closeLayer()"><div class="menu">' + MENU_ITEMS.map(function (m) {
+    return '<button class="' + (S.tab === m[0] ? 'on' : '') + '" onclick="closeLayer();setTab(\'' + m[0] + '\')"><span>' + m[1] + '</span>' + (m[0] === 'pending' && n ? '<span class="mbadge">' + n + '</span>' : '') + '</button>';
+  }).join('') + '</div></div>';
 }
 function setTab(t) { S.tab = t; render(); }
 
@@ -573,19 +587,17 @@ function weekView() {
   h += '<div class="weeks">' + st.weeks.map(function (w) {
     return '<button class="wk' + (w.start === st.week ? ' on' : '') + '" onclick="pickWeek(\'' + w.start + '\')">' + esc(w.label) + '</button>';
   }).join('') + '</div>';
-  h += '<div class="legend"><span class="st-start">بداية الدوام</span><span class="st-end">نهاية الدوام</span><span class="st-sick">مرضي</span><span class="st-casual">عرضي</span><span class="st-periodic">إجازة دورية</span><span class="st-pending">بانتظار موافقة المسؤول</span><span style="background:#e9ebef;border-color:#d5d9e0">* دكتور الفحص</span></div>';
   if (!st.days.some(function (d) { return d.shifts.AM || d.shifts.PM; })) h += '<div class="panel empty">ما فيه جدول لهالأسبوع بعد</div>';
   h += '<div class="grid">' + st.days.map(function (d) { return dayCard(d, me, st); }).join('') + '</div>';
-  if (st.notes.length || st.trainees.length) {
-    h += '<button class="notesbtn" onclick="S.notesOpen=!S.notesOpen;render()"><span>📝 ملاحظات الأسبوع' + (st.trainees.length ? ' والمتدربون' : '') + (st.notes.length ? ' (' + st.notes.length + ')' : '') + '</span><span>' + (S.notesOpen ? '▲ إخفاء' : '▼ عرض') + '</span></button>';
-  }
-  if (S.notesOpen && (st.notes.length || st.trainees.length)) {
-    h += '<div class="panel" style="margin-top:6px">' + st.notes.map(function (n) {
+  h += '<button class="notesbtn" onclick="S.notesOpen=!S.notesOpen;render()"><span>📝 ملاحظات الأسبوع' + (st.trainees.length ? ' والمتدربون' : '') + (st.notes.length ? ' (' + st.notes.length + ')' : '') + '</span><span>' + (S.notesOpen ? '▲ إخفاء' : '▼ عرض') + '</span></button>';
+  if (S.notesOpen) {
+    h += '<div class="panel" style="margin-top:6px">' + (st.notes.length ? '' : '<div style="color:var(--muted);font-size:13px">ما في ملاحظات لهالأسبوع</div>') + st.notes.map(function (n) {
       return '<div class="nrow"><span>د. ' + esc(n.name) + '</span><span class="tg ' + (n.color === 'o' ? 'o' : 'g') + '">' + esc(n.text) + '</span></div>';
     }).join('');
     if (st.trainees.length) h += '<h3 style="margin-top:10px">المتدربون</h3>' + st.trainees.map(function (t) {
       return '<div class="nrow"><span>د. ' + esc(t.name) + '</span><span>' + t.trainees.map(function (x) { return '<span class="tp">د. ' + esc(x) + '</span>'; }).join('') + '</span></div>';
     }).join('');
+    h += '<h3 style="margin-top:12px">دلالة الألوان</h3><div class="legend" style="margin-bottom:0"><span class="st-start">بداية الدوام</span><span class="st-end">نهاية الدوام</span><span class="st-sick">مرضي</span><span class="st-casual">عرضي</span><span class="st-periodic">إجازة دورية</span><span class="st-pending">بانتظار موافقة المسؤول</span><span style="background:#e9ebef;border-color:#d5d9e0">* دكتور الفحص</span></div>';
     h += '</div>';
   }
   if (!store('hs_tip')) h += '<div class="tip"><span>📱 <b>حطه على شاشة تلفونك:</b> آيفون: Safari ← زر المشاركة ← «إضافة إلى الشاشة الرئيسية». أندرويد: Chrome ← ⋮ ← «إضافة إلى الشاشة الرئيسية».</span><button class="btn ghost" style="padding:4px 10px" onclick="store(\'hs_tip\',1);render()">تم</button></div>';
