@@ -435,8 +435,29 @@ function linkHref(l) {
   return l.url;
 }
 /** أول مرة يفتح الرابط: نذكّره يحفظ كلمة السر في الجوال، علشان المرات الجاية تنعبى بروحها */
+function isIOS() { var u = navigator.userAgent || ''; return /iPhone|iPad|iPod/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1); }
+function goUrl(u) { location.href = u; }
+/** تطبيق بالآيفون: يفتح على طول عن طريق اختصار (Shortcuts)، وأول مرة نشرح له كيف يضيف الاختصار */
+function appTip(i) {
+  var l = S.st.myLinks[i], sc = decodeURIComponent(l.ios.split('name=')[1] || '');
+  var steps = l.install
+    ? '<a class="btn pri" style="display:block;text-align:center;text-decoration:none;margin:10px 0" href="' + esc(l.install) + '" target="_blank" rel="noopener">➕ إضافة الاختصار</a><div style="font-size:13px;color:var(--muted)">يفتح لك صفحة الاختصار، اضغط <b>«إضافة اختصار»</b> وارجع هني.</div>'
+    : '<ol style="margin:8px 0 0;padding-right:20px;line-height:2">' +
+      '<li>افتح تطبيق <b>«الاختصارات» Shortcuts</b></li>' +
+      '<li>اضغط <b>+</b> ثم <b>Open App «فتح التطبيق»</b></li>' +
+      '<li>اضغط <b>App</b> واختار <b>' + esc(l.name) + '</b></li>' +
+      '<li>من فوق غيّر اسم الاختصار إلى <b dir="ltr">' + esc(sc) + '</b> بالضبط</li></ol>';
+  $('layer').innerHTML = '<div class="mask" onclick="if(event.target===this)closeLayer()"><div class="sheet"><h2>' + linkIcon(l.name) + ' ' + esc(l.name) + '</h2>' +
+    '<div class="res ok" style="line-height:1.9">⚡ علشان يفتح التطبيق <b>على طول بضغطة وحدة</b> (بدون App Store)، ضيف اختصار بالجوال <b>مرة وحدة بس</b>:' + steps + '</div>' +
+    '<div class="actions"><a class="btn ghost" style="text-align:center;text-decoration:none" href="' + esc(l.url) + '" target="_blank" rel="noopener" onclick="closeLayer()">ما عندي التطبيق</a>' +
+    '<button class="btn pri" onclick="store(\'hs_sc_' + esc(sc) + '\',1);closeLayer();goUrl(S.st.myLinks[' + i + '].ios)">✅ ضفته، افتح</button></div></div></div>';
+}
 function linkTip(i) {
   var l = S.st.myLinks[i], key = 'hs_linktip_' + l.name;
+  if (l.ios && isIOS()) {
+    if (store('hs_sc_' + decodeURIComponent(l.ios.split('name=')[1] || ''))) goUrl(l.ios); else appTip(i);
+    return false;
+  }
   if (store(key) || isStoreLink(l.url)) return true;
   $('layer').innerHTML = '<div class="mask" onclick="if(event.target===this)closeLayer()"><div class="sheet"><h2>' + linkIcon(l.name) + ' ' + esc(l.name) + '</h2>' +
     '<div class="res ok" style="line-height:1.9">🔐 <b>أول مرة بس:</b> سجّل دخولك بالـ username والـ password.<br>' +
