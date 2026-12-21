@@ -109,7 +109,7 @@ input,select{font-family:inherit;font-size:16px}
 .mlist h5{margin:12px 0 4px;color:var(--navy);font-size:13.5px}
 .mlist div{font-size:13.5px;padding:3px 0;color:var(--ink)}
 .mylinks{display:flex;gap:8px;margin:0 0 4px}
-.mylinks a{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;font-weight:800;color:var(--navy);text-decoration:none;font-size:14.5px}
+.mylinks a{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:5px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 6px;font-weight:800;color:var(--navy);text-decoration:none;font-size:13.5px;white-space:nowrap;overflow:hidden}
 .mylinks a:active{background:#eef4ff}
 .scr-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .scr-head h3{margin:0;color:var(--navy);font-size:18px}.scr-head small{color:var(--muted);font-weight:600}
@@ -392,7 +392,7 @@ function render() {
   var b = st.balances;
   h += '<div class="stats">' + stat('استئذانات هالشهر', b.perm) + stat('المرضي بالسنة', b.sick) + stat('العرضي بالسنة', b.casual) + '</div>';
   if (st.myLinks && st.myLinks.length) h += '<div class="mylinks">' + st.myLinks.map(function (l, i) {
-    return '<a href="' + esc(l.url) + '" target="_blank" rel="noopener" onclick="return linkTip(' + i + ')">' + linkIcon(l.name) + ' ' + esc(l.name) + '</a>';
+    return '<a href="' + esc(linkHref(l)) + '" target="_blank" rel="noopener" onclick="return linkTip(' + i + ')">' + linkIcon(l.name) + ' ' + esc(l.name) + '</a>';
   }).join('') + '</div>';
   var tabs = [['week', 'الجدول'], ['screen', '🦷 عيادة الفحص'], ['leaves', '✈️ الإجازات الدورية']];
   {
@@ -423,11 +423,17 @@ function stat(label, x) {
   return '<div class="stat' + (x.used >= x.max ? ' full' : '') + '"><b>' + x.used + ' <small style="font-size:11px;color:var(--muted)">من</small> ' + x.max + '</b><span>' + label + '</span><div class="bar"><i style="width:' + pct + '%"></i></div></div>';
 }
 
-function linkIcon(n) { n = String(n).toLowerCase(); return /team/.test(n) ? '👔' : /agd/.test(n) ? '🦷' : /gp/.test(n) ? '🩺' : '🔗'; }
+function linkIcon(n) { n = String(n).toLowerCase(); return /team/.test(n) ? '👔' : /agd/.test(n) ? '🦷' : /moh/.test(n) ? '🏥' : /gp/.test(n) ? '🩺' : '🔗'; }
+function isStoreLink(u) { return /apps\.apple\.com|play\.google\.com/.test(u); }
+/** رابط تطبيق: آيفون يفتح صفحته في App Store (ومنها «فتح»)، أندرويد يدوره في Google Play */
+function linkHref(l) {
+  if (/apps\.apple\.com/.test(l.url) && /Android/i.test(navigator.userAgent || '')) return 'https://play.google.com/store/search?q=' + encodeURIComponent(l.name) + '&c=apps';
+  return l.url;
+}
 /** أول مرة يفتح الرابط: نذكّره يحفظ كلمة السر في الجوال، علشان المرات الجاية تنعبى بروحها */
 function linkTip(i) {
   var l = S.st.myLinks[i], key = 'hs_linktip_' + l.name;
-  if (store(key)) return true;
+  if (store(key) || isStoreLink(l.url)) return true;
   $('layer').innerHTML = '<div class="mask" onclick="if(event.target===this)closeLayer()"><div class="sheet"><h2>' + linkIcon(l.name) + ' ' + esc(l.name) + '</h2>' +
     '<div class="res ok" style="line-height:1.9">🔐 <b>أول مرة بس:</b> سجّل دخولك بالـ username والـ password.<br>' +
     'لما يسألك الجوال <b>«حفظ كلمة السر؟»</b> اضغط <b>حفظ</b> ✅<br>المرات الجاية اضغط على خانة الدخول ويعبيها لك الجوال بالـ Face ID.</div>' +
