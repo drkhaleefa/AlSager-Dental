@@ -45,6 +45,13 @@ input,select{font-family:inherit;font-size:16px}
 .stat .bar{height:5px;background:#e8eef8;border-radius:4px;margin-top:6px;overflow:hidden}
 .stat .bar i{display:block;height:100%;background:var(--blue);border-radius:4px}
 .stat.full b{color:#b91c1c}.stat.full .bar i{background:#ef4444}
+.pushbox{margin:10px 0 2px;padding:10px 12px;border-radius:12px;background:#eef4ff;border:1px solid #d3e0f5;font-size:13.5px;line-height:1.6;color:var(--navy)}
+.pushbox.on{background:#eefaf1;border-color:#cdebd6;color:#1d6b3a;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.pushbox.warn{background:#fff7e8;border-color:#f3dfb4;color:#7a5410}
+.pushbox .btn{padding:6px 12px;font-size:13px}
+.pushbar{position:relative;margin:0 0 12px;padding:12px 14px 12px 40px;border-radius:14px;background:#1f3a6e;color:#fff;font-size:14px;line-height:1.6;font-weight:600}
+.pushbar .x{position:absolute;left:8px;top:8px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(255,255,255,.15);color:#fff;cursor:pointer}
+.pushbar .btn{margin-top:8px;background:#fff;color:#1f3a6e;font-weight:800;border:0}
 .scr-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .scr-head h3{margin:0;color:var(--navy);font-size:18px}.scr-head small{color:var(--muted);font-weight:600}
 .seg{display:inline-flex;background:#eef2f8;border-radius:12px;padding:3px}
@@ -211,6 +218,7 @@ table.t td:first-child{text-align:right;font-weight:700}
 <div id="layer"></div>
 <script>
 var MODE = 'app';
+var IS_PWA = true; // يصير true في نسخة التطبيق (build_pwa.py)
 var BOOT_RAW = '';
 function readBoot() { try { return JSON.parse(decodeURIComponent(escape(atob(BOOT_RAW)))); } catch (e) { return null; } }
 var WINLBL = {
@@ -248,6 +256,8 @@ function closeLayer() { $('layer').innerHTML = ''; }
 function boot() {
   if (MODE === 'public') return bootPublic();
   if (MODE === 'act') return bootAct();
+  try { if (new URLSearchParams(location.search).get('tab') === 'screen') S.tab = 'screen'; } catch (e) {}
+  pushInit();
   S.auth = store('hs_auth');
   if (S.auth) {
     var cached = store('hs_state');
@@ -280,13 +290,13 @@ function showLogin(err) {
     if (!id || !pin) { $('lerr').textContent = 'اختر اسمك واكتب الرقم السري'; return; }
     $('lgo').disabled = true;
     S.auth = { id: id, pin: pin };
-    call('state').then(function (st) { store('hs_auth', S.auth); store('hs_state', st); S.st = st; S.week = st.week; render(); })
+    call('state').then(function (st) { store('hs_auth', S.auth); store('hs_state', st); S.st = st; S.week = st.week; render(); pushRefresh(); })
       .catch(function (e) { S.auth = null; $('lgo').disabled = false; $('lerr').textContent = e.message; });
   };
   $('lpin').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('lgo').click(); });
 }
 
-function logout() { store('hs_auth', null); store('hs_state', null); S.auth = null; S.st = null; closeLayer(); showLogin(); }
+function logout() { pushForget(); store('hs_auth', null); store('hs_state', null); S.auth = null; S.st = null; closeLayer(); showLogin(); }
 
 function load(week) {
   return call('state', { week: week || S.week }).then(function (st) {
@@ -304,7 +314,7 @@ function render() {
   var h = '<div class="top"><div class="row"><div><h1>استئذانات قسم الأسنان</h1><small>' + esc(st.center) + '</small></div>' +
     '<div style="display:flex;gap:6px;align-items:center"><span class="chip-me">د. ' + esc(me.name) + (me.admin ? ' · مسؤول' : '') + '</span>' +
     '<button class="iconbtn" onclick="openNotifs()" title="الإشعارات">🔔' + (unread ? '<span class="badge">' + unread + '</span>' : '') + '</button>' +
-    '<button class="iconbtn" onclick="logout()" title="خروج">⎋</button></div></div></div><div class="wrap">';
+    '<button class="iconbtn" onclick="logout()" title="خروج">⎋</button></div></div></div><div class="wrap">' + pushBar();
   var b = st.balances;
   h += '<div class="stats">' + stat('استئذانات هالشهر', b.perm) + stat('المرضي بالسنة', b.sick) + stat('العرضي بالسنة', b.casual) + '</div>';
   var tabs = me.admin ? [['week', 'الجدول'], ['screen', '🦷 عيادة الفحص'], ['pending', 'الطلبات'], ['report', 'التقرير الشهري'], ['log', 'سجل الحركات'], ['links', 'الروابط والباركود']]
@@ -358,6 +368,7 @@ function screenView() {
   if (!d) return '<div class="panel empty">جاري تحميل سجل الفحص…</div>';
   var h = '<div class="panel"><div class="scr-head"><div><h3>سجل مرضى الفحص</h3><small>' + esc(d.label) + (d.sheet ? ' · ' + esc(d.sheet) : '') + '</small></div>' +
     '<div class="seg">' + ['AM', 'PM'].map(function (sh) { return '<button class="' + (d.shift === sh ? 'on' : '') + '" onclick="loadScreen(\'' + sh + '\')">' + (sh === 'AM' ? 'الصباحية' : 'المسائية') + '</button>'; }).join('') + '</div></div>';
+  h += '<div id="pushbox">' + pushBoxHtml() + '</div>';
   if (d.missing) return h + '<div class="empty" style="margin-top:14px">ما لقيت ورقة «' + esc(d.missing) + '» في سجل الفحص لهاليوم.<br><small>إذا السجل ما تجهز لهالأسبوع، كلم المسؤول.</small></div></div>';
   var rows = d.rows || [];
   h += '<div class="scr-docs"><span>الدكاترة:</span> ' + (d.head.docs.length ? d.head.docs.map(function (n) { return '<i>' + esc(n) + '</i>'; }).join('') : '—') +
@@ -670,7 +681,7 @@ function linksView() {
   return '<div class="panel"><h3>الروابط والباركود</h3><div class="qr">' +
     '<div class="qrbox"><b>رابط الأطباء (تسجيل الاستئذانات)</b>' + qrSvg(l.app) + '<a href="' + esc(l.app) + '">' + esc(l.app) + '</a><button class="btn ghost" style="margin-top:8px;padding:6px 12px" onclick="copyTxt(\'' + esc(l.app) + '\')">نسخ الرابط</button></div>' +
     '<div class="qrbox"><b>رابط المرضى (عرض فقط)</b>' + qrSvg(l.pub) + '<a href="' + esc(l.pub) + '">' + esc(l.pub) + '</a><button class="btn ghost" style="margin-top:8px;padding:6px 12px" onclick="copyTxt(\'' + esc(l.pub) + '\')">نسخ الرابط</button> <button class="btn ghost" style="margin-top:8px;padding:6px 12px" onclick="printPoster()">طباعة ملصق</button></div>' +
-    '</div></div>';
+    '</div>' + (l.push ? '<div class="pushbox" style="margin-top:14px">🔔 مفعّلين تنبيهات الجوال (' + l.push.length + '): ' + (l.push.length ? l.push.map(function (n) { return 'د. ' + esc(n); }).join('، ') : 'ولا أحد للحين') + '</div>' : '') + '</div>';
 }
 function copyTxt(t) { try { navigator.clipboard.writeText(t).then(function () { toast('انسخ الرابط'); }); } catch (e) { prompt('انسخ الرابط:', t); } }
 function printPoster() {
@@ -755,6 +766,91 @@ function renderPublic(p) {
     }).join('');
     $('app').innerHTML = h + '</div></div>';
   })();
+}
+
+/* ---------- تنبيهات الجوال ---------- */
+// الحالات: na (ما يدعم) | install (آيفون لازم يثبّت التطبيق) | denied | off | on
+function pushSupported() { return IS_PWA && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
+function isIOS() { var ua = navigator.userAgent || ''; return /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
+function isStandalone() { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true; }
+function b64uToU8(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; var r = atob(s), a = new Uint8Array(r.length); for (var i = 0; i < r.length; i++) a[i] = r.charCodeAt(i); return a; }
+function pushInit() {
+  S.push = !IS_PWA ? 'na' : (isIOS() && !isStandalone()) ? 'install' : !pushSupported() ? 'na' : Notification.permission === 'denied' ? 'denied' : 'off';
+  if (!pushSupported()) return;
+  navigator.serviceWorker.addEventListener('message', function (e) {
+    var m = e.data || {};
+    if (m.type === 'open') { if (S.st) { S.tab = 'screen'; closeLayer(); render(); loadScreen(null, true); } }
+    if (m.type === 'push' && S.st) { if (S.tab === 'screen') loadScreen(S.scr && S.scr.shift, true); if (!$('layer').innerHTML) load(); }
+  });
+  pushRefresh();
+}
+function pushRefresh() {
+  if (!pushSupported()) return Promise.resolve();
+  return navigator.serviceWorker.ready.then(function (reg) { return reg.pushManager.getSubscription(); }).then(function (sub) {
+    S.pushSub = sub;
+    S.push = Notification.permission === 'denied' ? 'denied' : (sub && Notification.permission === 'granted') ? 'on' : 'off';
+    if (sub && S.push === 'on' && S.auth && S.pushSynced !== S.auth.id) {   // يربط الجهاز بالطبيب اللي داخل (مرة كل فتحة)
+      S.pushSynced = S.auth.id;
+      call('pushSub', { sub: sub.toJSON(), ua: (navigator.userAgent || '').slice(0, 120) }).catch(function () { S.pushSynced = null; });
+    }
+    pushPaint();
+  }).catch(function () {});
+}
+function pushPaint() { if ($('pushbox')) $('pushbox').innerHTML = pushBoxHtml(); var b = $('pushbarw'); if (b) b.outerHTML = pushBar(); }
+function pushBoxHtml() {
+  var st = S.push;
+  if (st === 'on') return '<div class="pushbox on"><span>🔔 تنبيه المرضى مفعّل على هالجهاز</span><span><button class="btn ghost" onclick="pushTest(this)">تجربة</button> <button class="btn ghost" onclick="pushOff(this)">إيقاف</button></span></div>';
+  if (st === 'off') return '<div class="pushbox">🔔 <b>فعّل تنبيه المرضى</b> — يوصلك تنبيه على جوالك لما ينحط عليك مريض جديد في عيادة الفحص.<br><button class="btn pri" style="margin-top:6px" onclick="pushOn(this)">تفعيل التنبيهات</button></div>';
+  if (st === 'denied') return '<div class="pushbox warn">🔕 التنبيهات مقفلة لهالتطبيق. فعّلها من <b>إعدادات الجوال ← الإشعارات ← استئذانات الصقر</b>، وبعدين ارجع هني.</div>';
+  if (st === 'install') return '<div class="pushbox warn">🔔 علشان يوصلك تنبيه المرضى على الآيفون: ثبّت التطبيق على <b>الشاشة الرئيسية</b> وافتحه من الأيقونة، وبعدها فعّل التنبيهات من هني.</div>';
+  return '';
+}
+function pushBar() {
+  if (S.push !== 'off' || store('hs_push_x') === 1) return '<span id="pushbarw"></span>';
+  return '<div class="pushbar" id="pushbarw"><button class="x" onclick="store(\'hs_push_x\',1);pushPaint()" aria-label="إغلاق">✕</button>🔔 فعّل التنبيهات علشان يوصلك تنبيه على جوالك لما ينحط عليك مريض في عيادة الفحص<br><button class="btn" onclick="pushOn(this)">تفعيل التنبيهات</button></div>';
+}
+function pushOn(btn) {
+  if (!pushSupported()) { toast('هالجهاز ما يدعم التنبيهات'); return; }
+  if (btn) btn.disabled = true;
+  var perm;
+  try { perm = Notification.requestPermission(); } catch (e) { perm = Promise.reject(e); }   // لازم تنطلب على طول من الضغطة (آيفون)
+  Promise.resolve(perm).then(function (p) {
+    if (p !== 'granted') throw new Error(p === 'denied' ? 'رفضت التنبيهات — تقدر تفعّلها من إعدادات الجوال' : 'ما تفعّلت التنبيهات');
+    return Promise.all([navigator.serviceWorker.ready, call('pushKey')]);
+  }).then(function (a) {
+    var reg = a[0], key = b64uToU8(a[1].key);
+    return reg.pushManager.getSubscription().then(function (old) {
+      var same = false;
+      try { var k = old && old.options && old.options.applicationServerKey && new Uint8Array(old.options.applicationServerKey); same = k && k.length === key.length && k.every(function (x, i) { return x === key[i]; }); } catch (e) {}
+      if (old && same) return old;
+      return (old ? old.unsubscribe() : Promise.resolve()).then(function () { return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key }); });
+    });
+  }).then(function (sub) {
+    S.pushSub = sub;
+    return call('pushSub', { sub: sub.toJSON(), ua: (navigator.userAgent || '').slice(0, 120) });
+  }).then(function () {
+    S.push = 'on'; S.pushSynced = S.auth && S.auth.id; pushPaint(); toast('✅ تفعّلت التنبيهات على هالجهاز');
+  }).catch(function (e) { if (btn) btn.disabled = false; toast(e.message || 'تعذر تفعيل التنبيهات'); pushRefresh(); });
+}
+function pushOff(btn) {
+  if (btn) btn.disabled = true;
+  var sub = S.pushSub;
+  (sub ? call('pushUnsub', { endpoint: sub.endpoint }).catch(function () {}).then(function () { return sub.unsubscribe(); }) : Promise.resolve())
+    .then(function () { S.pushSub = null; S.push = 'off'; store('hs_push_x', 1); pushPaint(); toast('انوقفت التنبيهات على هالجهاز'); })
+    .catch(function (e) { toast(e.message); pushRefresh(); });
+}
+function pushTest(btn) {
+  if (btn) btn.disabled = true;
+  call('pushTest').then(function (r) { toast(r.sent ? 'انرسل تنبيه تجريبي — يوصلك خلال ثواني' : 'ما وصل التنبيه — جرّب توقف التنبيهات وتفعّلها مرة ثانية'); })
+    .catch(function (e) { toast(e.message); }).then(function () { if (btn) btn.disabled = false; });
+}
+/** عند الخروج: الجهاز ما يستقبل تنبيهات الطبيب اللي طلع */
+function pushForget() {
+  var sub = S.pushSub;
+  if (!sub || !S.auth) return;
+  call('pushUnsub', { endpoint: sub.endpoint }).catch(function () {});
+  try { sub.unsubscribe(); } catch (e) {}
+  S.pushSub = null; S.pushSynced = null; S.push = 'off';
 }
 
 /* ---------- auto refresh ---------- */
