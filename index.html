@@ -375,13 +375,13 @@ function boot() {
 
 function showLogin(err) {
   $('app').innerHTML = '<div class="top"><div class="row"><div><h1>مركز حمد الصقر الصحي لطب الأسنان العديلية</h1></div></div></div>' +
-    '<div class="wrap"><div class="login"><h2>تسجيل الدخول</h2><p>مرة وحدة بس — بعدها الموقع يتذكرك</p>' +
+    '<div class="wrap"><div class="login"><h2>تسجيل الدخول</h2><p>مرة واحدة فقط — بعدها يتذكرك الموقع</p>' +
     '<div class="field"><label>اسمك</label><select id="lname"><option value="">… جاري التحميل</option></select></div>' +
     '<div class="field"><label>الرقم السري (تاريخ ميلادك — 4 أرقام)</label><input id="lpin" class="pin" type="password" inputmode="numeric" maxlength="8" autocomplete="off"></div>' +
     '<button class="btn pri" style="width:100%;margin-top:6px" id="lgo">دخول</button><div class="err" id="lerr">' + esc(err || '') + '</div></div></div>';
   var fill = function (list) {
     var cur = $('lname') && $('lname').value;
-    if (!list.length) { $('lname').innerHTML = '<option value="">لا يوجد أطباء</option>'; $('lerr').textContent = 'الملف لسه ما تجهز — شغّل الدالة setup من Apps Script'; return; }
+    if (!list.length) { $('lname').innerHTML = '<option value="">لا يوجد أطباء</option>'; $('lerr').textContent = 'الملف لم يُجهَّز بعد — شغّل الدالة setup من Apps Script'; return; }
     $('lname').innerHTML = '<option value="">اختر اسمك</option>' + list.map(function (d) { return '<option value="' + esc(d.id) + '"' + (d.ready ? '' : ' disabled') + '>د. ' + esc(d.name) + (d.ready ? '' : ' (لم يفعّل)') + '</option>'; }).join('');
     if (cur) $('lname').value = cur;
   };
@@ -424,7 +424,7 @@ function load(week) {
 
 function wdaysInfo() {
   var w = S.st && S.st.workDays; if (!w) return;
-  toast('🟢 داومت ' + w.n + (w.n === 1 ? ' يوم' : w.n === 2 ? ' يومين' : w.n <= 10 ? ' أيام' : ' يوم') + ' بـ ' + w.year + ' حسب الجدول (بدون المرضي والعرضي والإجازات)');
+  toast('🟢 أيام دوامك في ' + w.year + ' حسب الجدول: ' + w.n + (w.n === 1 ? ' يوم' : w.n === 2 ? ' يومان' : w.n <= 10 ? ' أيام' : ' يوماً') + ' (دون المرضي والعرضي والإجازات)');
 }
 /* ---------- ساعة الكويت: بعد ٩ بالليل دوام اليوم يخلص ويطلع «دوام باجر» ---------- */
 var CLK = null;
@@ -445,7 +445,7 @@ function setClock(stamp) {
 function dutyInfo() {
   var k = kwNow(), eff = k.hour >= 21 ? dAddC(k.date, 1) : k.date, nd = eff;
   for (var g = 0; g < 7 && (dowC(nd) === 5 || dowC(nd) === 6); g++) nd = dAddC(nd, 1);
-  return { now: k, eff: eff, next: nd, label: nd === k.date ? 'اليوم' : nd === dAddC(k.date, 1) ? 'دوام باجر' : 'الدوام الجاي' };
+  return { now: k, eff: eff, next: nd, label: nd === k.date ? 'اليوم' : nd === dAddC(k.date, 1) ? 'دوام الغد' : 'الدوام القادم' };
 }
 var DUTY_PHASE = '';
 setInterval(function () {
@@ -466,13 +466,13 @@ function render() {
   var unread = st.notifs.filter(function (n) { return n.unread; }).length;
   var h = '<div class="top"><div class="row"><div><h1>مركز حمد الصقر الصحي لطب الأسنان العديلية</h1><span class="chip-me sub">د. ' + esc(me.name) + '</span></div>' +
     '<div style="display:flex;gap:6px;align-items:center">' +
-    '<span class="bellwrap">' + (st.workDays ? '<button class="wdays" onclick="wdaysInfo()" title="أيام دوامك بـ ' + st.workDays.year + '">' + st.workDays.n + '</button>' : '') +
+    '<span class="bellwrap">' + (st.workDays ? '<button class="wdays" onclick="wdaysInfo()" title="أيام دوامك في ' + st.workDays.year + '">' + st.workDays.n + '</button>' : '') +
     '<button class="iconbtn" onclick="openNotifs()" title="الإشعارات">🔔' + (unread ? '<span class="badge">' + unread + '</span>' : '') + '</button></span>' +
     '<button class="iconbtn" onclick="logout()" title="خروج">⎋</button>' +
     (me.admin ? '<button class="iconbtn" id="menubtn" onclick="openMenu()" title="القائمة">☰' + (st.pending && st.pending.length ? '<span class="badge">' + st.pending.length + '</span>' : '') + '</button>' : '') +
     '</div></div></div><div class="wrap">' + pushBar();
   var b = st.balances;
-  h += '<div class="stats">' + stat('استئذانات هالشهر', b.perm) + stat('المرضي بالسنة', b.sick) + stat('العرضي بالسنة', b.casual) + '</div>';
+  h += '<div class="stats">' + stat('استئذانات هذا الشهر', b.perm) + stat('المرضي في السنة', b.sick) + stat('العرضي في السنة', b.casual) + '</div>';
   if (st.myLinks && st.myLinks.length) h += '<div class="mylinks" style="--lc:' + Math.min(st.myLinks.length, 4) + '">' + st.myLinks.map(function (l, i) {
     return '<a href="' + esc(linkHref(l)) + '" target="_blank" rel="noopener" onclick="return linkTip(' + i + ')"><i>' + linkIcon(l.name) + '</i><span>' + esc(l.name) + '</span></a>';
   }).join('') + '</div>';
@@ -522,16 +522,16 @@ function goUrl(u) { location.href = u; }
 function appTip(i) {
   var l = S.st.myLinks[i], sc = decodeURIComponent(l.ios.split('name=')[1] || '');
   var steps = l.install
-    ? '<a class="btn pri" style="display:block;text-align:center;text-decoration:none;margin:10px 0" href="' + esc(l.install) + '" target="_blank" rel="noopener">➕ إضافة الاختصار</a><div style="font-size:13px;color:var(--muted)">يفتح لك صفحة الاختصار، اضغط <b>«إضافة اختصار»</b> وارجع هني.</div>'
+    ? '<a class="btn pri" style="display:block;text-align:center;text-decoration:none;margin:10px 0" href="' + esc(l.install) + '" target="_blank" rel="noopener">➕ إضافة الاختصار</a><div style="font-size:13px;color:var(--muted)">تُفتح صفحة الاختصار، اضغط <b>«إضافة اختصار»</b> ثم ارجع إلى هنا.</div>'
     : '<ol style="margin:8px 0 0;padding-right:20px;line-height:2">' +
       '<li>افتح تطبيق <b>«الاختصارات» Shortcuts</b></li>' +
       '<li>اضغط <b>+</b> ثم <b>Open App «فتح التطبيق»</b></li>' +
-      '<li>اضغط <b>App</b> واختار <b>' + esc(l.name) + '</b></li>' +
-      '<li>من فوق غيّر اسم الاختصار إلى <b dir="ltr">' + esc(sc) + '</b> بالضبط</li></ol>';
+      '<li>اضغط <b>App</b> واختر <b>' + esc(l.name) + '</b></li>' +
+      '<li>من الأعلى غيّر اسم الاختصار إلى <b dir="ltr">' + esc(sc) + '</b> بالضبط</li></ol>';
   $('layer').innerHTML = '<div class="mask" onclick="if(event.target===this)closeLayer()"><div class="sheet"><h2>' + linkIcon(l.name) + ' ' + esc(l.name) + '</h2>' +
-    '<div class="res ok" style="line-height:1.9">⚡ علشان يفتح التطبيق <b>على طول بضغطة وحدة</b> (بدون App Store)، ضيف اختصار بالجوال <b>مرة وحدة بس</b>:' + steps + '</div>' +
-    '<div class="actions"><a class="btn ghost" style="text-align:center;text-decoration:none" href="' + esc(l.url) + '" target="_blank" rel="noopener" onclick="closeLayer()">ما عندي التطبيق</a>' +
-    '<button class="btn pri" onclick="store(\'hs_sc_' + esc(sc) + '\',1);closeLayer();goUrl(S.st.myLinks[' + i + '].ios)">✅ ضفته، افتح</button></div></div></div>';
+    '<div class="res ok" style="line-height:1.9">⚡ لكي يُفتح التطبيق <b>مباشرةً بضغطة واحدة</b> (دون App Store)، أضف اختصاراً في الجوال <b>مرة واحدة فقط</b>:' + steps + '</div>' +
+    '<div class="actions"><a class="btn ghost" style="text-align:center;text-decoration:none" href="' + esc(l.url) + '" target="_blank" rel="noopener" onclick="closeLayer()">التطبيق غير مثبت لدي</a>' +
+    '<button class="btn pri" onclick="store(\'hs_sc_' + esc(sc) + '\',1);closeLayer();goUrl(S.st.myLinks[' + i + '].ios)">✅ أضفته، افتح</button></div></div></div>';
 }
 function linkTip(i) {
   var l = S.st.myLinks[i], key = 'hs_linktip_' + l.name;
@@ -541,8 +541,8 @@ function linkTip(i) {
   }
   if (store(key) || isStoreLink(l.url)) return true;
   $('layer').innerHTML = '<div class="mask" onclick="if(event.target===this)closeLayer()"><div class="sheet"><h2>' + linkIcon(l.name) + ' ' + esc(l.name) + '</h2>' +
-    '<div class="res ok" style="line-height:1.9">🔐 <b>أول مرة بس:</b> سجّل دخولك بالـ username والـ password.<br>' +
-    'لما يسألك الجوال <b>«حفظ كلمة السر؟»</b> اضغط <b>حفظ</b> ✅<br>المرات الجاية اضغط على خانة الدخول ويعبيها لك الجوال بالـ Face ID.</div>' +
+    '<div class="res ok" style="line-height:1.9">🔐 <b>في المرة الأولى فقط:</b> سجّل دخولك باسم المستخدم (username) وكلمة المرور (password).<br>' +
+    'عندما يسألك الجوال <b>«حفظ كلمة السر؟»</b> اضغط <b>حفظ</b> ✅<br>في المرات القادمة اضغط على خانة الدخول وسيملؤها الجوال عبر Face ID.</div>' +
     '<div class="actions"><button class="btn ghost" onclick="closeLayer()">رجوع</button><a class="btn pri" style="text-align:center;text-decoration:none" href="' + esc(l.url) + '" target="_blank" rel="noopener" onclick="store(\'' + key + '\',1);closeLayer()">فتح ' + esc(l.name) + '</a></div></div></div>';
   return false;
 }
@@ -571,7 +571,7 @@ function loadScreen(shift, silent) {
     S.scrBusy = false; if (!silent && $('scrv')) $('scrv').innerHTML = '<div class="panel empty">' + esc(e.message) + '<br><br><button class="btn ghost" onclick="loadScreen()">إعادة المحاولة</button></div>';
   });
 }
-var SCR_ST = { Waiting: 'ينتظر', Working: 'داخل العيادة', Done: 'خلص', 'No show': 'ما حضر', 'Pt left': 'طلع' };
+var SCR_ST = { Waiting: 'ينتظر', Working: 'داخل العيادة', Done: 'انتهى', 'No show': 'لم يحضر', 'Pt left': 'غادر' };
 function scrCls(s) { return 's-' + String(s || '').replace(/\s+/g, ''); }
 function screenView() {
   var d = S.scr;
@@ -579,22 +579,22 @@ function screenView() {
   var h = '<div class="panel"><div class="scr-head"><div><h3>سجل مرضى الفحص</h3><small>' + esc(d.label) + (d.sheet ? ' · ' + esc(d.sheet) : '') + '</small></div>' +
     '<div class="seg">' + ['AM', 'PM'].map(function (sh) { return '<button class="' + (d.shift === sh ? 'on' : '') + '" onclick="loadScreen(\'' + sh + '\')">' + (sh === 'AM' ? 'الصباحية' : 'المسائية') + '</button>'; }).join('') + '</div></div>';
   h += '<div id="pushbox">' + pushBoxHtml() + '</div>';
-  if (d.missing) return h + '<div class="empty" style="margin-top:14px">ما لقيت ورقة «' + esc(d.missing) + '» في سجل الفحص لهاليوم.<br><small>إذا السجل ما تجهز لهالأسبوع، كلم المسؤول.</small></div></div>';
+  if (d.missing) return h + '<div class="empty" style="margin-top:14px">لم أجد ورقة «' + esc(d.missing) + '» في سجل الفحص لهذا اليوم.<br><small>إذا لم يُجهَّز السجل لهذا الأسبوع، تواصل مع المسؤول.</small></div></div>';
   var rows = d.rows || [];
-  h += '<div class="scr-docs"><span>الدكاترة:</span> ' + (d.head.docs.length ? d.head.docs.map(function (n) { return '<i>' + esc(n) + '</i>'; }).join('') : '—') +
+  h += '<div class="scr-docs"><span>الأطباء:</span> ' + (d.head.docs.length ? d.head.docs.map(function (n) { return '<i>' + esc(n) + '</i>'; }).join('') : '—') +
     (d.head.trainees.length ? '<br><span>المتدربون:</span> ' + d.head.trainees.map(function (n) { return '<i class="t">' + esc(n) + '</i>'; }).join('') : '') +
     (S.st.me.admin ? ' <button class="btn ghost" style="padding:3px 10px;font-size:12px" onclick="screenHeader()">↻ تحديث الأسماء من الجدول</button>' : '') + '</div>';
   var cnt = function (s) { return rows.filter(function (r) { return r.status === s; }).length; };
-  h += '<div class="scr-count"><div><b>' + rows.length + '</b><span>المجموع</span></div><div><b>' + cnt('Waiting') + '</b><span>ينتظر</span></div><div><b>' + cnt('Working') + '</b><span>داخل</span></div><div><b>' + cnt('Done') + '</b><span>خلص</span></div></div>';
+  h += '<div class="scr-count"><div><b>' + rows.length + '</b><span>المجموع</span></div><div><b>' + cnt('Waiting') + '</b><span>ينتظر</span></div><div><b>' + cnt('Working') + '</b><span>داخل</span></div><div><b>' + cnt('Done') + '</b><span>انتهى</span></div></div>';
   h += '<button class="btn pri" style="width:100%" onclick="openScreenForm()">+ إضافة مريض</button>';
-  if (!rows.length) h += '<div class="empty" style="margin-top:12px">ما في مرضى مسجلين بهالشفت للحين</div>';
+  if (!rows.length) h += '<div class="empty" style="margin-top:12px">لا يوجد مرضى مسجلون في هذه الفترة حتى الآن</div>';
   h += rows.map(function (r) {
     var sub = [r.cc, r.tooth, r.clinic ? 'Clinic ' + r.clinic : '', r.doctor, r.p1].filter(String).join(' · ');
     return '<div class="ptw"><button class="ptdel" onclick="swDel(' + r.row + ')">🗑️<br>حذف</button><div class="pt ' + scrCls(r.status) + '" data-row="' + r.row + '" onclick="ptTap(' + r.row + ', this)"><div class="l1"><div><span class="no">' + esc(r.n || '') + '</span><span class="nm"><bdi>' + esc(r.name) + '</bdi></span>' +
       (r.priority ? '<span class="flag pr">Priority</span>' : '') + (r.mhx ? '<span class="flag mh"><bdi>M Hx</bdi></span>' : '') + '</div>' +
       (r.status ? '<span class="sbadge ' + scrCls(r.status) + '">' + esc(r.status) + '</span>' : '') + '</div>' + (sub ? '<div class="sub">' + esc(sub) + '</div>' : '') + '</div></div>';
   }).join('');
-  if (rows.length) h += '<div class="scr-hint">اسحب المريض لليسار ← علشان تحذفه، أو اضغط عليه للتعديل</div>';
+  if (rows.length) h += '<div class="scr-hint">اسحب المريض إلى اليسار ← لحذفه، أو اضغط عليه لتعديله</div>';
   h += '<div style="text-align:center;margin-top:10px"><button class="btn ghost" style="font-size:13px;padding:6px 14px" onclick="loadScreen()">↻ تحديث</button></div></div>';
   return h;
 }
@@ -630,7 +630,7 @@ function saveScreen() {
   if (!rec.name.trim()) { $('sf_err').textContent = 'اكتب اسم المريض'; return; }
   $('sf_go').disabled = true; $('sf_go').textContent = 'جاري الحفظ…';
   call('screenSave', { shift: S.scr.shift, row: e.row, origName: e.origName, rec: rec }).then(function (d) {
-    S.scr = d; closeLayer(); if ($('scrv')) $('scrv').innerHTML = screenView(); toast(e.row ? 'انحفظ التعديل ✅' : 'انضاف المريض ✅');
+    S.scr = d; closeLayer(); if ($('scrv')) $('scrv').innerHTML = screenView(); toast(e.row ? 'تم حفظ التعديل ✅' : 'تمت إضافة المريض ✅');
   }).catch(function (err) { $('sf_go').disabled = false; $('sf_go').textContent = 'حفظ'; $('sf_err').textContent = err.message; });
 }
 /* سحب كرت المريض لليسار يطلع زر الحذف */
@@ -674,42 +674,42 @@ function swDel(row) {
 function askDelPatient() {
   var e = S.scrEdit;
   $('layer').innerHTML = '<div class="mask" onclick="if(event.target===this)closeLayer()"><div class="sheet"><h2>🗑️ حذف المريض؟</h2>' +
-    '<div class="sub">' + esc(e.origName) + ' — ينمسح سطره من سجل الفحص (' + esc(S.scr.sheet || '') + ')</div><div class="err" id="sd_err"></div>' +
-    '<div class="actions"><button class="btn ghost" onclick="' + (e.fromSwipe ? 'closeLayer();swClose()' : 'openScreenForm(' + e.row + ')') + '">لا، رجوع</button><button class="btn red" id="sd_go" onclick="delPatient()">إي، احذفه</button></div></div></div>';
+    '<div class="sub">' + esc(e.origName) + ' — سيُحذف سطره من سجل الفحص (' + esc(S.scr.sheet || '') + ')</div><div class="err" id="sd_err"></div>' +
+    '<div class="actions"><button class="btn ghost" onclick="' + (e.fromSwipe ? 'closeLayer();swClose()' : 'openScreenForm(' + e.row + ')') + '">لا، رجوع</button><button class="btn red" id="sd_go" onclick="delPatient()">نعم، احذفه</button></div></div></div>';
 }
 function delPatient() {
   var e = S.scrEdit; $('sd_go').disabled = true;
   call('screenDelete', { shift: S.scr.shift, row: e.row, origName: e.origName }).then(function (d) {
-    S.scr = d; closeLayer(); if ($('scrv')) $('scrv').innerHTML = screenView(); SW.open = null; toast('انحذف المريض 🗑️');
+    S.scr = d; closeLayer(); if ($('scrv')) $('scrv').innerHTML = screenView(); SW.open = null; toast('تم حذف المريض 🗑️');
   }).catch(function (err) { $('sd_go').disabled = false; $('sd_err').textContent = err.message; });
 }
 function screenHeader() {
   call('screenHeader', { shift: S.scr.shift }).then(function (d) {
     S.scr = d; if ($('scrv')) $('scrv').innerHTML = screenView();
-    toast(d.fill && d.fill.missing && d.fill.missing.length ? 'انحدثت الأسماء — ما لقيت بالقائمة: ' + d.fill.missing.join('، ') : 'انحدثت أسماء الدكاترة ✅');
+    toast(d.fill && d.fill.missing && d.fill.missing.length ? 'تم تحديث الأسماء — لم أجد في القائمة: ' + d.fill.missing.join('، ') : 'تم تحديث أسماء الأطباء ✅');
   }).catch(function (e) { toast(e.message); });
 }
 
 function weekView() {
   var st = S.st, me = st.me, h = '';
   (st.incoming || []).forEach(function (r) {
-    h += '<div class="inc">⇄ <b>د. ' + esc(r.from) + '</b> يبي يبدل دوامه معاك يوم <b>' + esc(r.label) + '</b>: أنت تصير ب' + esc(r.mine) + ' وهو ب' + esc(r.theirs) +
+    h += '<div class="inc">⇄ <b>د. ' + esc(r.from) + '</b> يريد تبديل دوامه معك يوم <b>' + esc(r.label) + '</b>: تصبح أنت في ' + esc(r.mine) + ' وهو في ' + esc(r.theirs) +
       '<div class="actions" style="margin-top:8px"><button class="btn green" onclick="swapDecide(\'' + r.id + '\',true)">موافق</button><button class="btn red" onclick="swapDecide(\'' + r.id + '\',false)">رفض</button></div></div>';
   });
   h += '<div class="weeks">' + st.weeks.map(function (w) {
     return '<button class="wk' + (w.start === st.week ? ' on' : '') + '" onclick="pickWeek(\'' + w.start + '\')">' + esc(w.label) + '</button>';
   }).join('') + '</div>';
-  if (!st.days.some(function (d) { return d.shifts.AM || d.shifts.PM; })) h += '<div class="panel empty">ما فيه جدول لهالأسبوع بعد</div>';
+  if (!st.days.some(function (d) { return d.shifts.AM || d.shifts.PM; })) h += '<div class="panel empty">لا يوجد جدول لهذا الأسبوع بعد</div>';
   var di = dutyInfo(); S.duty = di; DUTY_PHASE = di.eff + '|' + di.next;
   var upc = st.days.filter(function (d) { return d.date >= di.eff; }), gone = st.days.filter(function (d) { return d.date < di.eff; });
   if (upc.length && gone.length) {
     // الأسبوع الحالي: يوم الدوام الجاي فوق وبعده الأيام الجاية، واللي راحت (واليوم بعد ٩ بالليل) تنزل تحت مطوية
     h += '<div class="grid">' + upc.map(function (d) { return dayCard(d, me, st); }).join('') + '</div>';
-    if (gone.length) h += '<div class="pastsep">الأيام اللي راحت</div><div class="grid">' + gone.map(function (d) { return pastCard(d, me, st); }).join('') + '</div>';
+    if (gone.length) h += '<div class="pastsep">الأيام الماضية</div><div class="grid">' + gone.map(function (d) { return pastCard(d, me, st); }).join('') + '</div>';
   } else h += '<div class="grid">' + st.days.map(function (d) { return dayCard(d, me, st); }).join('') + '</div>';
   h += '<button class="notesbtn" onclick="S.notesOpen=!S.notesOpen;render()"><span>📝 ملاحظات الأسبوع' + (st.trainees.length ? ' والمتدربون' : '') + (st.notes.length ? ' (' + st.notes.length + ')' : '') + '</span><span>' + (S.notesOpen ? '▲ إخفاء' : '▼ عرض') + '</span></button>';
   if (S.notesOpen) {
-    h += '<div class="panel" style="margin-top:6px">' + (st.notes.length ? '' : '<div style="color:var(--muted);font-size:13px">ما في ملاحظات لهالأسبوع</div>') + st.notes.map(function (n) {
+    h += '<div class="panel" style="margin-top:6px">' + (st.notes.length ? '' : '<div style="color:var(--muted);font-size:13px">لا توجد ملاحظات لهذا الأسبوع</div>') + st.notes.map(function (n) {
       return '<div class="nrow"><span>د. ' + esc(n.name) + '</span><span class="tg ' + (n.color === 'o' ? 'o' : 'g') + '">' + esc(n.text) + '</span></div>';
     }).join('');
     if (st.trainees.length) h += '<h3 style="margin-top:10px">المتدربون</h3>' + st.trainees.map(function (t) {
@@ -718,7 +718,7 @@ function weekView() {
     h += '<h3 style="margin-top:12px">دلالة الألوان</h3><div class="legend" style="margin-bottom:0"><span class="st-start">بداية الدوام</span><span class="st-end">نهاية الدوام</span><span class="st-sick">مرضي</span><span class="st-casual">عرضي</span><span class="st-periodic">إجازة دورية</span><span class="st-pending">بانتظار موافقة المسؤول</span><span style="background:#e9ebef;border-color:#d5d9e0">* دكتور الفحص</span></div>';
     h += '</div>';
   }
-  if (!store('hs_tip')) h += '<div class="tip"><span>📱 <b>حطه على شاشة تلفونك:</b> آيفون: Safari ← زر المشاركة ← «إضافة إلى الشاشة الرئيسية». أندرويد: Chrome ← ⋮ ← «إضافة إلى الشاشة الرئيسية».</span><button class="btn ghost" style="padding:4px 10px" onclick="store(\'hs_tip\',1);render()">تم</button></div>';
+  if (!store('hs_tip')) h += '<div class="tip"><span>📱 <b>أضِفه إلى شاشة هاتفك:</b> آيفون: Safari ← زر المشاركة ← «إضافة إلى الشاشة الرئيسية». أندرويد: Chrome ← ⋮ ← «إضافة إلى الشاشة الرئيسية».</span><button class="btn ghost" style="padding:4px 10px" onclick="store(\'hs_tip\',1);render()">تم</button></div>';
   return h;
 }
 
@@ -795,7 +795,7 @@ function openAct(id, date, sh) {
     '<button class="opt st-end" data-t="end" onclick="pickType(this)">نهاية الدوام<small>' + (it.reduced ? lbl.rend + ' (ساعة)' : lbl.end) + '</small></button>' +
     '<button class="opt st-sick" data-t="sick" onclick="pickType(this)">مرضي<small>يوم أو أكثر</small></button>' +
     '<button class="opt st-casual" data-t="casual" onclick="pickType(this)">عرضي<small>' + (me.admin ? 'يوم كامل' : 'يحتاج موافقة') + '</small></button>' +
-    '<button class="opt st-swap wide" data-t="swap" onclick="pickType(this)">⇄ تبديل الدوام<small>مع دكتور ثاني، أو نقل للفترة الثانية</small></button></div>' +
+    '<button class="opt st-swap wide" data-t="swap" onclick="pickType(this)">⇄ تبديل الدوام<small>مع طبيب آخر، أو النقل إلى الفترة الأخرى</small></button></div>' +
     '<div id="chk"></div><div class="actions"><button class="btn ghost" id="back" onclick="closeLayer()">رجوع</button><button class="btn pri" id="go" disabled>تأكيد</button></div></div></div>';
   $('layer').innerHTML = h;
   S.act = { id: id, date: date, sh: sh, type: null, force: false, partner: null };
@@ -812,18 +812,18 @@ function pickType(el) {
   call('check', { doctor_id: a.id, date: a.date, type: a.type }).then(function (c) {
     if (a.type !== S.act.type) return;
     if (a.type === 'sick' && c.ok && c.sick && c.sick.days && c.sick.days.length) { a.chk = c; a.days = 1; return sickBox(); }
-    var notes = (c.notes || []).filter(function (n) { return !/^بينلغي تلقائياً/.test(n); });
-    var head = !c.ok ? '⛔ <b>' + esc(c.reason) + '</b>' : c.needsApproval ? '⏳ <b>الاستئذان ينقبل عند موافقة المسؤول</b>' : '✅ <b>تقدر تسجل</b>';
+    var notes = (c.notes || []).filter(function (n) { return !/^سيُلغى تلقائياً/.test(n); });
+    var head = !c.ok ? '⛔ <b>' + esc(c.reason) + '</b>' : c.needsApproval ? '⏳ <b>يُقبل الاستئذان عند موافقة المسؤول</b>' : '✅ <b>يمكنك التسجيل</b>';
     var h = '<div class="res ' + (!c.ok ? 'bad' : c.needsApproval ? 'warn' : 'ok') + '">' + head + (notes.length ? '<br>' + notes.map(esc).join('<br>') : '') + '</div>';
     if (c.ok && c.cancels && c.cancels.length) {
-      h += '<div class="res cx" style="margin-top:8px">⚠️ <b>إذا سجلت ال' + esc(TYPE_AR[a.type]) + ' بيتم رفض ' + (c.cancels.length === 1 ? 'هالاستئذان' : 'هالاستئذانات (' + c.cancels.length + ')') + '</b> علشان الشفت ما ينزل عن ' + S.st.limits.min + ' أطباء:<br>' +
-        c.cancels.map(function (x) { return '• د. ' + esc(x.name) + ' — ' + esc(TYPE_AR[x.type]); }).join('<br>') + '<br><small>ويوصلهم إيميل بالإلغاء</small></div>';
+      h += '<div class="res cx" style="margin-top:8px">⚠️ <b>إذا سجّلت ال' + esc(TYPE_AR[a.type]) + ' سيُرفض ' + (c.cancels.length === 1 ? 'هذا الاستئذان' : 'هذه الاستئذانات (' + c.cancels.length + ')') + '</b> حتى لا يقل عدد الأطباء في الفترة عن ' + S.st.limits.min + ' أطباء:<br>' +
+        c.cancels.map(function (x) { return '• د. ' + esc(x.name) + ' — ' + esc(TYPE_AR[x.type]); }).join('<br>') + '<br><small>وسيصلهم بريد إلكتروني بالإلغاء</small></div>';
     }
     if (!c.ok && !c.hard && S.st.me.admin) h += '<label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:14px;font-weight:700"><input type="checkbox" id="force"> فرض الطلب رغم القاعدة (صلاحية المسؤول)</label>';
     $('chk').innerHTML = h;
     $('go').disabled = !c.ok;
     var cx = c.ok && c.cancels && c.cancels.length;
-    $('go').textContent = cx ? 'قبول' : (c.ok && c.needsApproval ? 'إرسال للمسؤول' : 'تأكيد');
+    $('go').textContent = cx ? 'قبول' : (c.ok && c.needsApproval ? 'إرسال إلى المسؤول' : 'تأكيد');
     $('back').textContent = cx ? 'رفض' : 'رجوع';
     if ($('force')) $('force').onchange = function () { a.force = this.checked; $('go').disabled = !this.checked; };
   }).catch(function (e) { $('chk').innerHTML = '<div class="res bad">' + esc(e.message) + '</div>'; });
@@ -839,16 +839,16 @@ function sickBox() {
   var cx = [].concat.apply([], sel.map(function (x) { return (x.cancels || []).map(function (c) { c.day = x.label; return c; }); }));
   var sh = sel.filter(function (x) { return x.short !== null && x.short !== undefined; });
   var rep = sel.filter(function (x) { return x.replaces; });
-  var h = '<div class="res ok">✅ <b>تقدر تسجل</b></div><div class="sdays" style="margin-top:10px"><b>كم يوم مرضي؟</b><div class="seg">' + btns + '</div>' +
-    (days.length < 3 ? '<small class="shint">بعد ' + esc(days[days.length - 1].label) + ' ويكند أو عطلة أو مو يوم دوامك — إذا احتجت يوم بعده سجّله يومه، وينضم لنفس المرضي بمباشرة وحدة.</small>' : '') + '</div>' +
+  var h = '<div class="res ok">✅ <b>يمكنك التسجيل</b></div><div class="sdays" style="margin-top:10px"><b>عدد أيام المرضي:</b><div class="seg">' + btns + '</div>' +
+    (days.length < 3 ? '<small class="shint">بعد ' + esc(days[days.length - 1].label) + ' عطلة نهاية أسبوع أو عطلة رسمية أو ليس من أيام دوامك — إذا احتجت يوماً بعده فسجّله في يومه، وسيُضم إلى المرضي نفسه بمباشرة واحدة.</small>' : '') + '</div>' +
     '<div class="ssum">🤒 <b>المرضي:</b> ' + (n === 1 ? esc(days[0].label) : 'من ' + esc(days[0].label) + ' إلى ' + esc(last.label)) +
     '<br><b>المدة:</b> ' + esc(last.dur) + '<br><b>المباشرة:</b> ' + esc(last.retLabel) +
-    '<br><small>رصيد المرضي بعد هالطلب: ' + (sk.used + n) + ' من ' + sk.max + '</small></div>';
-  if (rep.length) h += '<div class="res warn" style="margin-top:8px">بينلغي المسجل لك: ' + rep.map(function (x) { return esc(x.replaces) + ' (' + esc(x.label) + ')'; }).join('، ') + '</div>';
-  if (cx.length) h += '<div class="res cx" style="margin-top:8px">⚠️ <b>إذا سجلت المرضي بيتم رفض ' + (cx.length === 1 ? 'هالاستئذان' : 'هالاستئذانات (' + cx.length + ')') + '</b> علشان الشفت ما ينزل عن ' + S.st.limits.min + ' أطباء:<br>' +
-    cx.map(function (x) { return '• د. ' + esc(x.name) + ' — ' + esc(TYPE_AR[x.type]) + ' (' + esc(x.day) + ')'; }).join('<br>') + '<br><small>ويوصلهم إيميل بالإلغاء</small></div>';
-  if (sh.length) h += '<div class="res warn" style="margin-top:8px">⚠️ بيصير نقص بالشفت: ' + sh.map(function (x) { return esc(x.label) + ' (' + x.short + ')'; }).join('، ') +
-    '<br><small>المرضي ينسجل عادي، ويوصل تنبيه للمسؤول علشان يرتب التغطية.</small></div>';
+    '<br><small>رصيد المرضي بعد هذا الطلب: ' + (sk.used + n) + ' من ' + sk.max + '</small></div>';
+  if (rep.length) h += '<div class="res warn" style="margin-top:8px">سيُلغى المسجل لك: ' + rep.map(function (x) { return esc(x.replaces) + ' (' + esc(x.label) + ')'; }).join('، ') + '</div>';
+  if (cx.length) h += '<div class="res cx" style="margin-top:8px">⚠️ <b>إذا سجّلت المرضي سيُرفض ' + (cx.length === 1 ? 'هذا الاستئذان' : 'هذه الاستئذانات (' + cx.length + ')') + '</b> حتى لا يقل عدد الأطباء في الفترة عن ' + S.st.limits.min + ' أطباء:<br>' +
+    cx.map(function (x) { return '• د. ' + esc(x.name) + ' — ' + esc(TYPE_AR[x.type]) + ' (' + esc(x.day) + ')'; }).join('<br>') + '<br><small>وسيصلهم بريد إلكتروني بالإلغاء</small></div>';
+  if (sh.length) h += '<div class="res warn" style="margin-top:8px">⚠️ سيحدث نقص في الفترة: ' + sh.map(function (x) { return esc(x.label) + ' (' + x.short + ')'; }).join('، ') +
+    '<br><small>يُسجَّل المرضي بشكل عادي، ويصل تنبيه إلى المسؤول لترتيب التغطية.</small></div>';
   $('chk').innerHTML = h;
   $('go').disabled = false;
   $('go').textContent = cx.length ? 'قبول' : 'تأكيد';
@@ -860,9 +860,9 @@ function swapChooser() {
   var a = S.act, other = a.sh === 'AM' ? 'PM' : 'AM';
   var d = S.st.days.filter(function (x) { return x.date === a.date; })[0];
   var list = d.shifts[other] ? [].concat.apply([], d.shifts[other].clinics) : [];
-  var h = '<div class="res" style="background:#f8fafc;border:1px solid var(--line)"><b>تبدل مع منو؟</b> (الموجودين ب' + WINLBL[other].name + ')<div class="plist">' +
+  var h = '<div class="res" style="background:#f8fafc;border:1px solid var(--line)"><b>التبديل مع من؟</b> (الموجودون في ' + WINLBL[other].name + ')<div class="plist">' +
     list.filter(function (p) { return p.id !== a.id; }).map(function (p) { return '<button data-p="' + esc(p.id) + '" onclick="pickPartner(this)">د. ' + esc(p.name) + '</button>'; }).join('') +
-    '</div><div class="plist"><button data-p="" onclick="pickPartner(this)">بدون أحد — انقلني ل' + WINLBL[other].name + ' (بموافقة المسؤول)</button></div></div><div id="chk2"></div>';
+    '</div><div class="plist"><button data-p="" onclick="pickPartner(this)">دون أحد — انقلني إلى ' + WINLBL[other].name + ' (بموافقة المسؤول)</button></div></div><div id="chk2"></div>';
   $('chk').innerHTML = h;
 }
 
@@ -874,7 +874,7 @@ function pickPartner(el) {
   $('go').disabled = true;
   $('chk2').innerHTML = '<div class="res" style="background:#f8fafc;border:1px solid var(--line)">جاري الفحص…</div>';
   call('check', { doctor_id: a.id, date: a.date, type: a.kind, partner: a.partner }).then(function (c) {
-    var h = '<div class="res ' + (c.ok ? 'ok' : 'bad') + '">' + (c.ok ? '✅ <b>تقدر تطلب</b>' : '⛔ <b>' + esc(c.reason) + '</b>') +
+    var h = '<div class="res ' + (c.ok ? 'ok' : 'bad') + '">' + (c.ok ? '✅ <b>يمكنك الطلب</b>' : '⛔ <b>' + esc(c.reason) + '</b>') +
       (c.notes && c.notes.length ? '<br>' + c.notes.map(esc).join('<br>') : '') + '</div>';
     if (!c.ok && !c.hard && S.st.me.admin) h += '<label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:14px;font-weight:700"><input type="checkbox" id="force"> فرض رغم القاعدة (صلاحية المسؤول)</label>';
     $('chk2').innerHTML = h;
@@ -894,15 +894,15 @@ function doSubmit() {
   if (!t) return;
   call('submit', { doctor_id: a.id, date: a.date, type: t, partner: a.partner, force: a.force, days: t === 'sick' ? (a.days || 1) : undefined }).then(function (r) {
     closeLayer();
-    var msg = t === 'sick' && r.days > 1 ? 'تسجّل المرضي ' + (r.days === 2 ? 'يومين' : r.days + ' أيام') + ' ✅' : r.request.status === 'pending' ? (t === 'swap' ? 'انرسل طلب التبديل للدكتور' : t === 'move' ? 'انرسل طلب النقل للمسؤول' : t === 'casual' ? 'انرسل طلب العرضي للمسؤول' : '⏳ انرسل طلب الاستئذان للمسؤول — ينقبل عند موافقته') : 'تم التسجيل ✅';
-    if (r.cancels) msg += ' — انلغى تلقائياً ' + r.cancels + ' استئذان';
+    var msg = t === 'sick' && r.days > 1 ? 'سُجِّل المرضي ' + (r.days === 2 ? 'يومين' : r.days + ' أيام') + ' ✅' : r.request.status === 'pending' ? (t === 'swap' ? 'أُرسل طلب التبديل إلى الطبيب' : t === 'move' ? 'أُرسل طلب النقل إلى المسؤول' : t === 'casual' ? 'أُرسل طلب العرضي إلى المسؤول' : '⏳ أُرسل طلب الاستئذان إلى المسؤول — يُقبل عند موافقته') : 'تم التسجيل ✅';
+    if (r.cancels) msg += ' — أُلغي تلقائياً ' + r.cancels + ' استئذان';
     toast(msg); load();
     if (S.st && S.st.forms && S.auth && r.request.doctor_id === S.auth.id && (t === 'sick' || (t === 'casual' && r.request.status === 'approved'))) setTimeout(function () { openForms(r.formKey || (t + '|' + r.request.id)); }, 350);
   }).catch(function (e) { $('go').textContent = 'تأكيد'; $('chk').innerHTML = '<div class="res bad">⛔ ' + esc(e.message) + '</div>'; });
 }
 
 function doCancel(id) {
-  if (!confirm('أكيد تبي تلغي؟')) return;
+  if (!confirm('هل أنت متأكد من الإلغاء؟')) return;
   call('cancel', { id: id }).then(function () { closeLayer(); toast('تم الإلغاء'); load(); }).catch(function (e) { toast(e.message); });
 }
 
@@ -927,19 +927,19 @@ function openForms(focus, kind) {
 }
 function drawForms() {
   var r = FM, ic = { sick: '🤒', casual: '📌', periodic: '✈️' };
-  var h = '<h2>📄 نماذج الإجازات</h2><div class="sub">اضغط على النموذج وينطلع معبّى — تقدر تطبعه أو ترسله</div>';
+  var h = '<h2>📄 نماذج الإجازات</h2><div class="sub">اضغط على النموذج ليظهر معبّأً — يمكنك طباعته أو إرساله</div>';
   if (r.consent === 'yes') {
     var e = r.emp || {}, miss = e.notFound ? [] : EMP_F.filter(function (f) { return !e[f[0]]; }).map(function (f) { return f[1]; });
     h += '<div class="res ok" style="font-size:13px;line-height:1.8">✅ موافق على طباعة بياناتك الوظيفية · <a href="#" onclick="askConsent();return false">تغيير</a>' +
-      (e.notFound ? '<br>⚠️ اسمك مو موجود بشيت معلومات الأطباء — بينطبع اسمك بس، كلّم المسؤول' : miss.length ? '<br>⚠️ ناقص بشيت المعلومات: ' + miss.map(esc).join('، ') + ' — بتطلع فاضية' : '') + '</div>';
-  } else if (r.consent === 'no') h += '<div class="res warn" style="font-size:13px">بياناتك الوظيفية ما راح تنطبع (تكتبها بيدك) · <a href="#" onclick="askConsent();return false">تغيير</a></div>';
-  if (!r.items.length) h += '<div class="empty">ما عندك إجازات مرضية أو عرضية أو دورية بآخر ٤ شهور</div>';
+      (e.notFound ? '<br>⚠️ اسمك غير موجود في جدول معلومات الأطباء — سيُطبع اسمك فقط، تواصل مع المسؤول' : miss.length ? '<br>⚠️ ناقص في جدول المعلومات: ' + miss.map(esc).join('، ') + ' — ستظهر فارغة' : '') + '</div>';
+  } else if (r.consent === 'no') h += '<div class="res warn" style="font-size:13px">لن تُطبع بياناتك الوظيفية (تكتبها بيدك) · <a href="#" onclick="askConsent();return false">تغيير</a></div>';
+  if (!r.items.length) h += '<div class="empty">لا توجد لديك إجازات مرضية أو عرضية أو دورية في آخر ٤ أشهر</div>';
   h += r.items.map(function (x, i) {
     return '<div class="fitem"><div class="ft"><b>' + ic[x.type] + ' ' + esc(x.typeAr) + '</b> · ' + esc(x.label) + ' <span class="fd">(' + esc(x.dur) + ')</span></div>' +
-      (x.pending ? '<div class="fs warn">⏳ النماذج تطلع بعد موافقة المسؤول</div>' :
+      (x.pending ? '<div class="fs warn">⏳ تظهر النماذج بعد موافقة المسؤول</div>' :
         '<div class="fs">المباشرة: ' + esc(x.retLabel) + '</div><div class="fb"><button class="btn pri" onclick="formGo(' + i + ',\'req\')">📝 طلب الإجازة</button>' +
         '<button class="btn ' + (x.retReady ? 'pri' : 'ghost') + '"' + (x.retReady ? '' : ' disabled') + ' onclick="formGo(' + i + ',\'ret\')">↩️ إعلام العودة</button></div>' +
-        (x.retReady ? '' : '<div class="fs">إعلام العودة يفتح من ' + esc(x.retOpen) + '</div>')) + '</div>';
+        (x.retReady ? '' : '<div class="fs">يُفتح إعلام العودة من ' + esc(x.retOpen) + '</div>')) + '</div>';
   }).join('');
   h += '<div class="actions"><button class="btn ghost" onclick="closeLayer()">إغلاق</button></div>';
   $('layer').innerHTML = fmMask(h);
@@ -949,7 +949,7 @@ function askConsent(next) {
   $('layer').innerHTML = fmMask('<h2>🔐 طباعة بياناتك بالنماذج</h2>' +
     '<div class="res ok" style="line-height:1.9">هل توافق على طباعة معلوماتك في <b>طلب الإجازة</b> و<b>إعلام العودة</b>؟' +
     '<div style="font-size:12.5px;color:var(--muted);margin-top:4px">الاسم، رقم الملف، الرقم المدني، الجنسية، الدرجة/العقد، المسمى الوظيفي، الهاتف، مركز العمل، تاريخ التعيين</div></div>' +
-    '<div class="sub" style="margin-top:8px">إذا ما وافقت، تطلع النماذج بالتواريخ بس وتكتب بياناتك بيدك. وتقدر تغيّر رأيك بأي وقت.</div>' +
+    '<div class="sub" style="margin-top:8px">إذا لم توافق، تظهر النماذج بالتواريخ فقط وتكتب بياناتك بيدك. ويمكنك تغيير رأيك في أي وقت.</div>' +
     '<div class="actions"><button class="btn ghost" onclick="setConsent(false)">لا، أكتبها بيدي</button><button class="btn pri" onclick="setConsent(true)">✅ أوافق</button></div>');
 }
 function setConsent(yes) {
@@ -988,7 +988,7 @@ function renderForm(x, kind) {
     if (kind === 'ret') put(x.retL, P.ret[0], P.ret[1], 'right', 0, 24);
     showForm(cv, x, kind);
   };
-  img.onerror = function () { toast('ما قدرت أحمّل صورة النموذج — تأكد من النت وجرب مرة ثانية'); drawForms(); };
+  img.onerror = function () { toast('تعذّر تحميل صورة النموذج — تأكد من الاتصال بالإنترنت وحاول مرة أخرى'); drawForms(); };
   img.src = FM.base + kind + '_' + x.type + '.jpg';
 }
 function showForm(cv, x, kind) {
@@ -1027,13 +1027,13 @@ function checkFormAlerts() {
       var fkk = 'hs_fa_req_' + a.key + (a.upd ? '|' + a.upd : '');
       if (store(fkk)) continue;
       FA_SEEN[id] = 1; store(fkk, 1);
-      toast('✅ انقبلت إجازتك — هذا نموذج طلب الإجازة'); openForms(a.key, 'req'); return;
+      toast('✅ قُبلت إجازتك — هذا نموذج طلب الإجازة'); openForms(a.key, 'req'); return;
     }
     if (store('hs_fo_ret_' + a.key) || store('hs_fd_' + a.key) === today) continue;
     FA_SEEN[id] = 1;
-    $('layer').innerHTML = '<div class="mask" onclick="if(event.target===this)retLater(\'' + esc(a.key) + '\')"><div class="sheet"><div class="happy"><div class="big">👋</div><h2>أهلاً برجعتك</h2>' +
+    $('layer').innerHTML = '<div class="mask" onclick="if(event.target===this)retLater(\'' + esc(a.key) + '\')"><div class="sheet"><div class="happy"><div class="big">👋</div><h2>مرحباً بعودتك</h2>' +
       '<p><b>نموذج إعلام العودة جاهز</b></p><p>' + esc(a.typeAr) + ' · ' + esc(a.label) + '</p><p>المباشرة: ' + esc(a.retLabel) + '</p></div>' +
-      '<div class="actions"><button class="btn ghost" onclick="retLater(\'' + esc(a.key) + '\')">بعدين</button><button class="btn pri" onclick="openForms(\'' + esc(a.key) + '\',\'ret\')">📄 افتح النموذج</button></div></div></div>';
+      '<div class="actions"><button class="btn ghost" onclick="retLater(\'' + esc(a.key) + '\')">لاحقاً</button><button class="btn pri" onclick="openForms(\'' + esc(a.key) + '\',\'ret\')">📄 افتح النموذج</button></div></div></div>';
     return;
   }
 }
@@ -1043,7 +1043,7 @@ function retLater(key) { store('hs_fd_' + key, localDate()); closeLayer(); }
 function openNotifs() {
   var n = S.st.notifs;
   $('layer').innerHTML = '<div class="mask" onclick="if(event.target===this)closeLayer()"><div class="sheet"><h2>الإشعارات</h2><div class="sub">آخر التحديثات</div>' +
-    (n.length ? n.map(function (x) { return '<div class="notif' + (x.unread ? ' un' : '') + '">' + esc(x.text) + '<small>' + esc(x.time) + '</small></div>'; }).join('') : '<div class="empty">ما فيه إشعارات</div>') +
+    (n.length ? n.map(function (x) { return '<div class="notif' + (x.unread ? ' un' : '') + '">' + esc(x.text) + '<small>' + esc(x.time) + '</small></div>'; }).join('') : '<div class="empty">لا توجد إشعارات</div>') +
     '<div class="actions"><button class="btn ghost" onclick="closeLayer()">إغلاق</button></div></div></div>';
   if (n.some(function (x) { return x.unread; })) call('readNotifs').then(function () { S.st.notifs.forEach(function (x) { x.unread = false; }); render(); });
 }
@@ -1051,27 +1051,27 @@ function openNotifs() {
 /* ---------- admin: pending ---------- */
 function pendingView() {
   var p = S.st.pending;
-  if (!p.length) return '<div class="panel empty">ما فيه طلبات بانتظار الموافقة 👍</div>';
+  if (!p.length) return '<div class="panel empty">لا توجد طلبات بانتظار الموافقة 👍</div>';
   return '<div class="panel"><h3>الطلبات المعلّقة</h3>' + p.map(function (r) {
     if (r.type === 'leave') return leavePendHtml(r);
     if (r.type === 'swap' || r.type === 'move') {
       return '<div class="pend"><b>⇄ ' + (r.type === 'swap' ? 'تبديل' : 'نقل') + ' — د. ' + esc(r.name) + '</b> — ' + esc(r.label) + '<div style="font-size:13px;color:var(--muted);margin:4px 0">' +
-        (r.type === 'swap' ? esc(r.shift) + ' ⇄ د. ' + esc(r.partner) + ' (' + esc(r.other) + ') · بانتظار موافقة د. ' + esc(r.partner) : 'من ' + esc(r.shift) + ' إلى ' + esc(r.other)) + ' · انطلب: ' + esc(r.created) + '</div>' +
+        (r.type === 'swap' ? esc(r.shift) + ' ⇄ د. ' + esc(r.partner) + ' (' + esc(r.other) + ') · بانتظار موافقة د. ' + esc(r.partner) : 'من ' + esc(r.shift) + ' إلى ' + esc(r.other)) + ' · وقت الطلب: ' + esc(r.created) + '</div>' +
         (r.warn.length ? '<div class="res bad" style="margin:6px 0">⚠️ بعد التنفيذ: ' + r.warn.map(esc).join('، ') + '</div>' : '') +
         '<div class="actions" style="margin-top:6px"><button class="btn green" onclick="decide(\'' + r.id + '\',true)">موافقة</button><button class="btn red" onclick="decide(\'' + r.id + '\',false)">رفض</button></div></div>';
     }
     if (r.type === 'start' || r.type === 'end') {
-      return '<div class="pend"><b>' + esc(TYPE_AR[r.type]) + ' — د. ' + esc(r.name) + '</b> — ' + esc(r.label) + ' (' + esc(r.shift) + ')<div style="font-size:13px;color:var(--muted);margin:4px 0">انطلب: ' + esc(r.created) + ' · استئذاناته هالشهر: ' + r.perm.used + '/' + r.perm.max + '</div>' +
-        '<div class="res warn" style="margin:6px 0">⚠️ المتواجدين بعد الاستئذان: ' + r.after + ' (الحد ' + r.min + ')</div>' +
+      return '<div class="pend"><b>' + esc(TYPE_AR[r.type]) + ' — د. ' + esc(r.name) + '</b> — ' + esc(r.label) + ' (' + esc(r.shift) + ')<div style="font-size:13px;color:var(--muted);margin:4px 0">وقت الطلب: ' + esc(r.created) + ' · استئذاناته هذا الشهر: ' + r.perm.used + '/' + r.perm.max + '</div>' +
+        '<div class="res warn" style="margin:6px 0">⚠️ المتواجدون بعد الاستئذان: ' + r.after + ' (الحد ' + r.min + ')</div>' +
         '<div class="actions" style="margin-top:6px"><button class="btn green" onclick="decide(\'' + r.id + '\',true)">موافقة</button><button class="btn red" onclick="decide(\'' + r.id + '\',false)">رفض</button></div></div>';
     }
-    return '<div class="pend"><b>عرضي — د. ' + esc(r.name) + '</b> — ' + esc(r.label) + ' (' + esc(r.shift) + ')<div style="font-size:13px;color:var(--muted);margin:4px 0">انطلب: ' + esc(r.created) + ' · رصيد العرضي: ' + r.casual.used + '/' + r.casual.max + '</div>' +
-      (r.cancels.length ? '<div class="res bad" style="margin:6px 0">إذا وافقت بينلغي تلقائياً: ' + r.cancels.map(esc).join('، ') + '</div>' : '') +
+    return '<div class="pend"><b>عرضي — د. ' + esc(r.name) + '</b> — ' + esc(r.label) + ' (' + esc(r.shift) + ')<div style="font-size:13px;color:var(--muted);margin:4px 0">وقت الطلب: ' + esc(r.created) + ' · رصيد العرضي: ' + r.casual.used + '/' + r.casual.max + '</div>' +
+      (r.cancels.length ? '<div class="res bad" style="margin:6px 0">إذا وافقت سيُلغى تلقائياً: ' + r.cancels.map(esc).join('، ') + '</div>' : '') +
       '<div class="actions" style="margin-top:6px"><button class="btn green" onclick="decide(\'' + r.id + '\',true)">موافقة</button><button class="btn red" onclick="decide(\'' + r.id + '\',false)">رفض</button></div></div>';
   }).join('') + '</div>';
 }
 function decide(id, ok) {
-  call('decide', { id: id, approve: ok }).then(function (r) { toast(ok ? 'تمت الموافقة' + (r.cancels ? ' — انلغى ' + r.cancels + ' استئذان' : '') : 'تم الرفض'); load(); })
+  call('decide', { id: id, approve: ok }).then(function (r) { toast(ok ? 'تمت الموافقة' + (r.cancels ? ' — أُلغي ' + r.cancels + ' استئذان' : '') : 'تم الرفض'); load(); })
     .catch(function (e) { toast(e.message); });
 }
 
@@ -1085,14 +1085,14 @@ function reportView() {
   var h = '<div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3>التقرير الشهري — ' + esc(r.month) + '</h3><div class="noprint" style="display:flex;gap:6px">' +
     '<select onchange="loadReport(this.value)" style="border:1px solid #c8d3e6;border-radius:10px;padding:6px">' + months.map(function (m) { return '<option' + (m === r.month ? ' selected' : '') + '>' + m + '</option>'; }).join('') + '</select>' +
     '<button class="btn ghost" style="padding:6px 12px" onclick="window.print()">طباعة / PDF</button><button class="btn ghost" style="padding:6px 12px" onclick="csv()">Excel</button></div></div>' +
-    '<div class="scroll" style="margin-top:8px"><table class="t"><tr><th>الطبيب</th><th>بداية</th><th>نهاية</th><th>الاستئذانات</th><th>مرضي (الشهر)</th><th>عرضي (الشهر)</th><th>مرضي (السنة)</th><th>عرضي (السنة)</th><th>انلغت تلقائياً</th></tr>' +
+    '<div class="scroll" style="margin-top:8px"><table class="t"><tr><th>الطبيب</th><th>بداية</th><th>نهاية</th><th>الاستئذانات</th><th>مرضي (الشهر)</th><th>عرضي (الشهر)</th><th>مرضي (السنة)</th><th>عرضي (السنة)</th><th>أُلغيت تلقائياً</th></tr>' +
     r.rows.map(function (x) {
       return '<tr><td>د. ' + esc(x.name) + '</td><td>' + x.start + '</td><td>' + x.end + '</td><td class="' + (x.perm > x.permMax ? 'over' : '') + '">' + x.perm + '/' + x.permMax + '</td><td>' + x.sick + '</td><td>' + x.casual + '</td><td class="' + (x.sickYear > x.sickMax ? 'over' : '') + '">' + x.sickYear + '/' + x.sickMax + '</td><td class="' + (x.casualYear > x.casualMax ? 'over' : '') + '">' + x.casualYear + '/' + x.casualMax + '</td><td>' + x.autoCancelled + '</td></tr>';
     }).join('') + '</table></div></div>';
   return h;
 }
 function csv() {
-  var r = S.report, rows = [['الطبيب', 'بداية', 'نهاية', 'الاستئذانات', 'مرضي الشهر', 'عرضي الشهر', 'مرضي السنة', 'عرضي السنة', 'انلغت تلقائياً']];
+  var r = S.report, rows = [['الطبيب', 'بداية', 'نهاية', 'الاستئذانات', 'مرضي الشهر', 'عرضي الشهر', 'مرضي السنة', 'عرضي السنة', 'أُلغيت تلقائياً']];
   r.rows.forEach(function (x) { rows.push(['د. ' + x.name, x.start, x.end, x.perm + '/' + x.permMax, x.sick, x.casual, x.sickYear + '/' + x.sickMax, x.casualYear + '/' + x.casualMax, x.autoCancelled]); });
   var text = '\ufeff' + rows.map(function (r) { return r.map(function (c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(','); }).join('\r\n');
   var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' }));
@@ -1122,7 +1122,7 @@ function linksView() {
   return '<div class="panel"><h3>الروابط والباركود</h3><div class="qr">' +
     '<div class="qrbox"><b>رابط الأطباء (تسجيل الاستئذانات)</b>' + qrSvg(l.app) + '<a href="' + esc(l.app) + '">' + esc(l.app) + '</a><button class="btn ghost" style="margin-top:8px;padding:6px 12px" onclick="copyTxt(\'' + esc(l.app) + '\')">نسخ الرابط</button></div>' +
     '<div class="qrbox"><b>رابط المرضى (عرض فقط)</b>' + qrSvg(l.pub) + '<a href="' + esc(l.pub) + '">' + esc(l.pub) + '</a><button class="btn ghost" style="margin-top:8px;padding:6px 12px" onclick="copyTxt(\'' + esc(l.pub) + '\')">نسخ الرابط</button> <button class="btn ghost" style="margin-top:8px;padding:6px 12px" onclick="printPoster()">طباعة ملصق</button></div>' +
-    '</div>' + (l.push ? '<div class="pushbox" style="margin-top:14px">🔔 مفعّلين تنبيهات الجوال (' + l.push.length + '): ' + (l.push.length ? l.push.map(function (n) { return 'د. ' + esc(n); }).join('، ') : 'ولا أحد للحين') + '</div>' : '') + '</div>';
+    '</div>' + (l.push ? '<div class="pushbox" style="margin-top:14px">🔔 المفعّلون لتنبيهات الجوال (' + l.push.length + '): ' + (l.push.length ? l.push.map(function (n) { return 'د. ' + esc(n); }).join('، ') : 'لا أحد حتى الآن') + '</div>' : '') + '</div>';
 }
 function copyTxt(t) { try { navigator.clipboard.writeText(t).then(function () { toast('انسخ الرابط'); }); } catch (e) { prompt('انسخ الرابط:', t); } }
 function printPoster() {
@@ -1150,13 +1150,13 @@ function drawEdit(d) {
     }).join('') +
     '<div class="field"><label>إضافة طبيب</label><select onchange="if(this.value){S.ed.ids.push(this.value);drawEdit()}"><option value="">اختر…</option>' +
     S.st.doctors.filter(function (x) { return e.ids.indexOf(x.id) < 0; }).map(function (x) { return '<option value="' + esc(x.id) + '">د. ' + esc(x.name) + '</option>'; }).join('') + '</select></div>' +
-    '<div style="font-size:12px;color:var(--muted)">الدائرة = دكتور الفحص</div>' +
+    '<div style="font-size:12px;color:var(--muted)">الدائرة = طبيب الفحص</div>' +
     '<div class="actions"><button class="btn ghost" onclick="closeLayer()">رجوع</button><button class="btn pri" onclick="saveEdit()">حفظ</button></div></div></div>';
   $('layer').innerHTML = h;
 }
 function saveEdit() {
   var e = S.ed;
-  call('setShift', { date: e.date, shift: e.sh, ids: e.ids, screening: e.scr }).then(function () { closeLayer(); toast('انحفظ الجدول'); load(); }).catch(function (er) { toast(er.message); });
+  call('setShift', { date: e.date, shift: e.sh, ids: e.ids, screening: e.scr }).then(function () { closeLayer(); toast('تم حفظ الجدول'); load(); }).catch(function (er) { toast(er.message); });
 }
 
 /* ---------- decision page (email link) ---------- */
@@ -1165,14 +1165,14 @@ function bootAct() {
   var top = '<div class="top"><div class="row"><div><h1>طلب ' + esc(b.typeAr || 'تبديل دوام') + '</h1><small>' + esc(b.center || 'مركز حمد الصقر الصحي (العديلية)') + '</small></div></div></div><div class="wrap"><div class="login">';
   if (b.error || !b.token) { $('app').innerHTML = top + '<h2>الرابط غير صالح</h2><p>' + esc(b.error || '') + '</p></div></div>'; return; }
   var body = b.lines ? '<div style="font-size:16px;color:var(--ink);margin:12px 0;line-height:1.9">' + b.lines.map(esc).join('<br>') + '</div>' : b.type === 'swap'
-    ? '<p style="font-size:16px;color:var(--ink);margin:12px 0">د. <b>' + esc(b.from) + '</b> يبي يبدل الدوام مع د. <b>' + esc(b.partner) + '</b> يوم <b>' + esc(b.date) + '</b></p><p>د. ' + esc(b.from) + ' ← ' + esc(b.other) + '<br>د. ' + esc(b.partner) + ' ← ' + esc(b.shift) + '</p>'
-    : '<p style="font-size:16px;color:var(--ink);margin:12px 0">د. <b>' + esc(b.from) + '</b> يطلب ينتقل يوم <b>' + esc(b.date) + '</b> من ' + esc(b.shift) + ' إلى ' + esc(b.other) + '</p>';
-  if (b.status !== 'pending') { $('app').innerHTML = top + body + '<div class="res ok">هالطلب انرد عليه قبل.</div></div></div>'; return; }
+    ? '<p style="font-size:16px;color:var(--ink);margin:12px 0">د. <b>' + esc(b.from) + '</b> يريد تبديل الدوام مع د. <b>' + esc(b.partner) + '</b> يوم <b>' + esc(b.date) + '</b></p><p>د. ' + esc(b.from) + ' ← ' + esc(b.other) + '<br>د. ' + esc(b.partner) + ' ← ' + esc(b.shift) + '</p>'
+    : '<p style="font-size:16px;color:var(--ink);margin:12px 0">د. <b>' + esc(b.from) + '</b> يطلب الانتقال يوم <b>' + esc(b.date) + '</b> من ' + esc(b.shift) + ' إلى ' + esc(b.other) + '</p>';
+  if (b.status !== 'pending') { $('app').innerHTML = top + body + '<div class="res ok">تم الرد على هذا الطلب مسبقاً.</div></div></div>'; return; }
   $('app').innerHTML = top + body + '<p>الموافقة من: ' + esc(b.approver) + '</p><div class="actions"><button class="btn green" id="ya">موافق</button><button class="btn red" id="na">رفض</button></div><div id="ares"></div></div></div>';
   var go = function (ok) {
     $('ya').disabled = $('na').disabled = true;
     call('tokenDecide', { token: b.token, approve: ok }).then(function (r) {
-      $('ares').innerHTML = '<div class="res ok">' + (r.status === 'approved' || r.status === 'active' ? '✅ تمت الموافقة' + (b.type === 'swap' || b.type === 'move' ? ' وانعدل الجدول' : '') + ' — ويوصل الدكتور إيميل' : 'تم الرفض — ويوصل الدكتور إيميل') + '</div>';
+      $('ares').innerHTML = '<div class="res ok">' + (r.status === 'approved' || r.status === 'active' ? '✅ تمت الموافقة' + (b.type === 'swap' || b.type === 'move' ? ' وعُدّل الجدول' : '') + ' — وسيصل إلى الطبيب بريد إلكتروني' : 'تم الرفض — وسيصل إلى الطبيب بريد إلكتروني') + '</div>';
     }).catch(function (e) { $('ya').disabled = $('na').disabled = false; $('ares').innerHTML = '<div class="res bad">' + esc(e.message) + '</div>'; });
   };
   $('ya').onclick = function () { go(true); };
@@ -1219,7 +1219,7 @@ function dW(s) { return new Date(dP(s)).getUTCDay(); }
 function dS(s) { var a = s.split('-'); return (+a[2]) + '/' + (+a[1]); }
 function dL(s) { return DAYS_S[dW(s)] + ' ' + dS(s); }
 function nDays(a, b) { return Math.round((dP(b) - dP(a)) / 86400000) + 1; }
-function daysTxt(n) { return n === 1 ? 'يوم واحد' : n === 2 ? 'يومين' : (n <= 10 ? n + ' أيام' : n + ' يوم'); }
+function daysTxt(n) { return n === 1 ? 'يوم واحد' : n === 2 ? 'يومين' : (n <= 10 ? n + ' أيام' : n + ' يوماً'); }
 function loadLeaves(year, silent) {
   S.lvBusy = true;
   if (!silent && $('lvv')) $('lvv').innerHTML = '<div class="panel empty">جاري تحميل الإجازات…</div>';
@@ -1262,35 +1262,35 @@ function leavesView() {
   h += '<div class="panel lvtop"><h3>✈️ إجازاتي الدورية ' + lv.year + '</h3>';
   h += '<div class="lv-stats sm"><div><b>' + st.count + '</b><span>عدد الإجازات</span></div><div><b>' + st.days + '</b><span>أيام معتمدة</span></div>' +
     '<div><b>' + st.pending + '</b><span>بانتظار</span></div>' +
-    (st.balance !== null ? '<div><b>' + Math.max(0, st.balance - st.days - st.pendingDays) + '</b><span>باقي من ' + st.balance + '</span></div>' : '') + '</div>';
+    (st.balance !== null ? '<div><b>' + Math.max(0, st.balance - st.days - st.pendingDays) + '</b><span>المتبقي من ' + st.balance + '</span></div>' : '') + '</div>';
   h += '<div class="lvbtns' + (S.st && S.st.forms ? '' : ' one') + '"><button class="btn pri" onclick="openLeaveForm()">+ إجازة جديدة</button>' + (S.st && S.st.forms ? '<button class="btn ghost" onclick="openForms()">📄 النماذج</button>' : '') + '</div>';
   if (lv.mine.length) h += lv.mine.map(function (l) { return leaveItemHtml(l, false); }).join('');
-  else h += '<div class="empty lvempty">ما عندك إجازات دورية مسجلة بـ ' + lv.year + '</div>';
+  else h += '<div class="empty lvempty">لا توجد لديك إجازات دورية مسجلة في ' + lv.year + '</div>';
   h += '</div>';
   // التقويم السنوي
   h += '<div class="panel"><div class="yhead"><h3>📅 تقويم الإجازات</h3><div class="ysw">' + lv.years.map(function (y) { return '<button class="' + (y === lv.year ? 'on' : '') + '" onclick="loadLeaves(' + y + ')">' + y + '</button>'; }).join('') + '</div></div>' +
-    '<div class="lgd"><span><i style="background:#22c55e"></i>إجازتك</span><span><i style="background:#dbeafe"></i>دكتور</span><span><i style="background:#93c5fd"></i>اثنين</span><span><i style="background:#3b82f6"></i>3 أو أكثر</span><span><i style="background:#fff;position:relative"><b style="position:absolute;top:2px;left:2px;width:6px;height:6px;border-radius:50%;background:#ef4444"></b></i>ما في مكان (تحتاج موافقة)</span></div>' +
+    '<div class="lgd"><span><i style="background:#22c55e"></i>إجازتك</span><span><i style="background:#dbeafe"></i>طبيب</span><span><i style="background:#93c5fd"></i>طبيبان</span><span><i style="background:#3b82f6"></i>3 أو أكثر</span><span><i style="background:#fff;position:relative"><b style="position:absolute;top:2px;left:2px;width:6px;height:6px;border-radius:50%;background:#ef4444"></b></i>لا يوجد مكان (تحتاج موافقة)</span></div>' +
     '<div class="ycal">';
   for (var mo = 0; mo < 12; mo++) h += monthGrid(lv.year, mo, function (t) { var w = dW(t); return '<div class="' + dayCls(t) + '"' + (w > 4 ? '' : ' onclick="openLeaveDay(\'' + t + '\')"') + '>' + (+t.slice(8)) + '</div>'; });
-  h += '</div><div style="font-size:12px;color:var(--muted);margin-top:8px">اضغط على أي يوم تشوف منو ماخذ إجازة فيه. الحد الأدنى ' + lv.need + ' أطباء باليوم (بدون المسؤول والمتدربين).</div></div>';
+  h += '</div><div style="font-size:12px;color:var(--muted);margin-top:8px">اضغط على أي يوم لترى من لديه إجازة فيه. الحد الأدنى ' + lv.need + ' أطباء في اليوم (دون المسؤول والمتدربين).</div></div>';
   // منو ماخذ إجازات
   var byM = {};
   lv.all.forEach(function (l) { var k = l.from.slice(0, 4) < String(lv.year) ? 0 : +l.from.slice(5, 7) - 1; (byM[k] = byM[k] || []).push(l); });
-  h += '<div class="panel mlist"><h3>👥 منو ماخذ إجازة دورية بـ ' + lv.year + '</h3>' + (lv.all.length ? Object.keys(byM).sort(function (a, b) { return a - b; }).map(function (k) {
+  h += '<div class="panel mlist"><h3>👥 الإجازات الدورية في ' + lv.year + '</h3>' + (lv.all.length ? Object.keys(byM).sort(function (a, b) { return a - b; }).map(function (k) {
     return '<h5>' + MONTHS_AR[k] + '</h5>' + byM[k].map(function (l) {
       var tap = l.canEdit || l.canCancel;
       return '<div' + (tap ? ' class="tap" onclick="openLeaveAct(\'' + l.id + '\')"' : '') + '>' + (l.mine ? '🟢 ' : '• ') + 'د. ' + esc(l.name) + ' — ' + dS(l.from) + ' إلى ' + dS(l.to) + ' (' + daysTxt(l.days) + ')' + (l.status === 'pending' ? ' <span class="lb pending">بانتظار</span>' : '') +
         (tap ? '<span class="edh">✏️ تعديل / إلغاء</span>' : '') + '</div>';
     }).join('');
-  }).join('') : '<div class="empty">ما في إجازات مسجلة للحين</div>') + '</div>';
+  }).join('') : '<div class="empty">لا توجد إجازات مسجلة حتى الآن</div>') + '</div>';
   return h;
 }
 function canTouch(l) { return l.canEdit || l.canCancel || l.status === 'rejected'; }
 function leaveItemHtml(l, showName) {
   return '<div class="lv-item' + (canTouch(l) ? ' tap" onclick="openLeaveAct(\'' + l.id + '\')' : '') + '"><div><div class="t">' + (l.ext ? '⏩ تمديد: ' : '✈️ ') + (showName ? 'د. ' + esc(l.name) + ' — ' : '') + esc(l.fromLabel) + ' ← ' + esc(l.toLabel) + '</div><div class="s">' + daysTxt(l.days) +
-    (l.ext && l.status === 'pending' ? ' · طلب تمديد — ينضم لإجازتك بعد موافقة المسؤول' : '') +
+    (l.ext && l.status === 'pending' ? ' · طلب تمديد — يُضم إلى إجازتك بعد موافقة المسؤول' : '') +
     (l.status === 'pending' && /long/.test(l.reason || '') ? ' · أكثر من 3 أسابيع — مراجعة مع المسؤول المباشر' : '') + (l.status === 'pending' && /shortage/.test(l.reason || '') ? ' · بسبب نقص بالأطباء' : '') +
-    (l.status === 'rejected' ? ' · عدّل التواريخ وأرسلها مرة ثانية' : '') + (l.note ? ' · ' + esc(l.note) : '') + '</div></div>' +
+    (l.status === 'rejected' ? ' · عدّل التواريخ وأرسلها مرة أخرى' : '') + (l.note ? ' · ' + esc(l.note) : '') + '</div></div>' +
     '<div class="b"><span class="lb ' + esc(l.status) + '">' + esc(l.statusAr) + '</span>' + (canTouch(l) ? '<span class="go">‹</span>' : '') + '</div></div>';
 }
 /** لما تضغط على إجازة: تفاصيلها + تعديل / إلغاء */
@@ -1300,11 +1300,11 @@ function openLeaveAct(id) {
   var admin = lv.me.admin, h = '<div class="mask" onclick="if(event.target===this)closeLayer()"><div class="sheet"><h2>' + (l.mine ? '✈️ إجازتك الدورية' : '✈️ إجازة د. ' + esc(l.name)) + '</h2>' +
     '<div class="sub">' + esc(l.fromLabel) + ' ← ' + esc(l.toLabel) + ' · ' + daysTxt(l.days) + '</div>' +
     '<div style="margin:10px 0"><span class="lb ' + esc(l.status) + '">' + esc(l.statusAr) + '</span>' + (l.note ? ' <small style="color:var(--muted)">' + esc(l.note) + '</small>' : '') + '</div>';
-  if (l.status === 'pending') h += '<div class="res warn">⏳ ' + (l.ext ? 'طلب تمديد — بانتظار موافقة المسؤول، وبعدها ينضم لإجازتك ويطلع لك نموذج واحد' : 'بانتظار موافقة المسؤول') + (/long/.test(l.reason || '') ? ' — أكثر من 3 أسابيع متصلة' : '') + (/shortage/.test(l.reason || '') ? ' — بسبب نقص بالأطباء' : '') + '</div>';
-  if (l.status === 'rejected') h += '<div class="res bad">❌ انرفضت — عدّل التواريخ وأرسلها مرة ثانية</div>';
-  if (l.started && !l.canCancel && l.canEdit) h += '<div class="res warn">إجازتك بدت — تقدر تغيّر تاريخ النهاية بس (تمددها أو تقصّرها).</div>';
-  if (!admin && l.mine && l.canEdit) h += '<div style="font-size:12.5px;color:var(--muted);margin-top:8px">أي تعديل أو إلغاء يوصل للمسؤول على طول.</div>';
-  if (l.canExtend) h += '<button class="btn extbtn" onclick="openLeaveForm(\'' + l.id + '\',null,true)">⏩ تمديد الإجازة<small>يوصل للمسؤول للموافقة</small></button>';
+  if (l.status === 'pending') h += '<div class="res warn">⏳ ' + (l.ext ? 'طلب تمديد — بانتظار موافقة المسؤول، وبعدها يُضم إلى إجازتك ويظهر لك نموذج واحد' : 'بانتظار موافقة المسؤول') + (/long/.test(l.reason || '') ? ' — أكثر من 3 أسابيع متصلة' : '') + (/shortage/.test(l.reason || '') ? ' — بسبب نقص بالأطباء' : '') + '</div>';
+  if (l.status === 'rejected') h += '<div class="res bad">❌ رُفضت — عدّل التواريخ وأرسلها مرة أخرى</div>';
+  if (l.started && !l.canCancel && l.canEdit) h += '<div class="res warn">بدأت إجازتك — يمكنك تغيير تاريخ النهاية فقط (تمديدها أو تقصيرها).</div>';
+  if (!admin && l.mine && l.canEdit) h += '<div style="font-size:12.5px;color:var(--muted);margin-top:8px">أي تعديل أو إلغاء يصل إلى المسؤول فوراً.</div>';
+  if (l.canExtend) h += '<button class="btn extbtn" onclick="openLeaveForm(\'' + l.id + '\',null,true)">⏩ تمديد الإجازة<small>يُرسل إلى المسؤول للموافقة</small></button>';
   h += '<div class="actions"><button class="btn ghost" onclick="closeLayer()">رجوع</button>' +
     (l.canCancel ? '<button class="btn red" onclick="cancelLeave(\'' + l.id + '\')">🗑️ ' + (l.ext ? 'إلغاء طلب التمديد' : 'إلغاء الإجازة') + '</button>' : '') +
     (l.canEdit || l.status === 'rejected' ? '<button class="btn pri" onclick="openLeaveForm(\'' + l.id + '\')">' + (l.status === 'rejected' ? '✏️ عدّل وأرسل' : '✏️ تعديل') + '</button>' : '') + '</div></div></div>';
@@ -1312,31 +1312,31 @@ function openLeaveAct(id) {
 }
 function leavePendHtml(r) {
   return '<div class="pend"><b>✈️ إجازة دورية — د. ' + esc(r.name) + '</b><div style="font-size:13.5px;margin:4px 0">' + esc(r.label) + '</div>' +
-    '<div style="font-size:12.5px;color:var(--muted)">انطلب: ' + esc(r.created) + (r.note ? ' · ' + esc(r.note) : '') + '</div>' +
+    '<div style="font-size:12.5px;color:var(--muted)">وقت الطلب: ' + esc(r.created) + (r.note ? ' · ' + esc(r.note) : '') + '</div>' +
     (r.lines && r.lines.length ? '<div class="res warn" style="margin:6px 0">' + r.lines.map(esc).join('<br>') + '</div>' : '') +
     '<div class="actions" style="margin-top:6px"><button class="btn green" onclick="decideLeave(\'' + r.id + '\',true)">موافقة</button><button class="btn red" onclick="decideLeave(\'' + r.id + '\',false)">رفض</button></div></div>';
 }
 function decideLeave(id, ok) {
-  call('leaveDecide', { id: id, approve: ok }).then(function () { toast(ok ? '✅ تمت الموافقة — ويوصل الدكتور إشعار' : 'تم الرفض — ويوصل الدكتور إشعار'); S.lv = null; load(); if (S.tab === 'leaves') loadLeaves(); })
+  call('leaveDecide', { id: id, approve: ok }).then(function () { toast(ok ? '✅ تمت الموافقة — وسيصل إلى الطبيب إشعار' : 'تم الرفض — وسيصل إلى الطبيب إشعار'); S.lv = null; load(); if (S.tab === 'leaves') loadLeaves(); })
     .catch(function (e) { toast(e.message); });
 }
 function cancelLeave(id) {
   var l = (S.lv.mine.concat(S.lv.all)).filter(function (x) { return x.id === id; })[0];
   $('layer').innerHTML = '<div class="mask" onclick="if(event.target===this)closeLayer()"><div class="sheet"><h2>إلغاء الإجازة الدورية؟</h2>' +
     (l ? '<div class="sub">' + (l.mine ? '' : 'د. ' + esc(l.name) + ' — ') + esc(l.fromLabel) + ' ← ' + esc(l.toLabel) + ' (' + daysTxt(l.days) + ')</div>' : '') +
-    '<div class="actions"><button class="btn ghost" onclick="closeLayer()">لا، رجوع</button><button class="btn red" id="lc_go" onclick="doCancelLeave(\'' + id + '\')">إي، ألغها</button></div></div></div>';
+    '<div class="actions"><button class="btn ghost" onclick="closeLayer()">لا، رجوع</button><button class="btn red" id="lc_go" onclick="doCancelLeave(\'' + id + '\')">نعم، ألغِها</button></div></div></div>';
 }
 function doCancelLeave(id) {
   var b = $('lc_go'); if (b) b.disabled = true;
-  call('leaveCancel', { id: id }).then(function () { toast('انلغت الإجازة'); closeLayer(); S.lv = null; loadLeaves(); load(); }).catch(function (e) { toast(e.message); if (b) b.disabled = false; });
+  call('leaveCancel', { id: id }).then(function () { toast('أُلغيت الإجازة'); closeLayer(); S.lv = null; loadLeaves(); load(); }).catch(function (e) { toast(e.message); if (b) b.disabled = false; });
 }
 function openLeaveDay(t) {
   var lv = S.lv, list = lvMap()[t] || [], cap = lv.cap[t];
   var h = '<div class="mask" onclick="if(event.target===this)closeLayer()"><div class="sheet"><h2>' + esc(dL(t)) + '/' + t.slice(0, 4) + '</h2>' +
-    '<div class="sub">' + (list.length ? 'ماخذين إجازة دورية: ' + list.length : 'ما في أحد ماخذ إجازة دورية بهاليوم') + '</div>' +
+    '<div class="sub">' + (list.length ? 'في إجازة دورية: ' + list.length : 'لا أحد في إجازة دورية في هذا اليوم') + '</div>' +
     list.map(function (l) { var tap = l.canEdit || l.canCancel; return '<div class="who' + (tap ? ' tap" onclick="openLeaveAct(\'' + l.id + '\')' : '') + '">' + (l.mine ? '🟢 ' : '✈️ ') + 'د. ' + esc(l.name) + ' <small style="color:var(--muted)">(' + dS(l.from) + ' – ' + dS(l.to) + ')</small>' + (l.status === 'pending' ? ' <span class="lb pending">بانتظار</span>' : '') + (tap ? '<span class="edh">✏️ تعديل / إلغاء</span>' : '') + '</div>'; }).join('') +
-    (cap !== undefined ? '<div class="res ' + (cap > 0 ? 'ok' : 'bad') + '" style="margin-top:10px">' + (cap > 0 ? '✅ باقي مكان لـ ' + cap + (cap === 1 ? ' دكتور' : ' دكاترة') + ' ياخذون إجازة بهاليوم' : '⚠️ ما في مكان — أي إجازة جديدة بهاليوم تحتاج موافقة المسؤول') + '</div>' : '') +
-    '<div class="actions"><button class="btn ghost" onclick="closeLayer()">رجوع</button>' + (t >= lv.today ? '<button class="btn pri" onclick="openLeaveForm(null,\'' + t + '\')">+ إجازة تبدأ بهاليوم</button>' : '') + '</div></div></div>';
+    (cap !== undefined ? '<div class="res ' + (cap > 0 ? 'ok' : 'bad') + '" style="margin-top:10px">' + (cap > 0 ? '✅ يتسع المكان لـ ' + cap + (cap === 1 ? ' طبيب' : ' أطباء') + ' لأخذ إجازة في هذا اليوم' : '⚠️ لا يوجد مكان — أي إجازة جديدة في هذا اليوم تحتاج موافقة المسؤول') + '</div>' : '') +
+    '<div class="actions"><button class="btn ghost" onclick="closeLayer()">رجوع</button>' + (t >= lv.today ? '<button class="btn pri" onclick="openLeaveForm(null,\'' + t + '\')">+ إجازة تبدأ في هذا اليوم</button>' : '') + '</div></div></div>';
   $('layer').innerHTML = h;
 }
 function openLeaveForm(id, start, ext) {
@@ -1368,19 +1368,19 @@ function drawLeaveForm() {
   var f = S.lf, lv = S.lv, y = +f.month.slice(0, 4), mo = +f.month.slice(5, 7) - 1;
   var n = f.from && f.to ? nDays(f.from, f.to) : 0;
   var h = '<h2>' + (f.ext ? 'تمديد الإجازة الدورية ⏩' : f.id ? 'تعديل الإجازة الدورية ✈️' : 'إجازة دورية جديدة ✈️') + '</h2>' +
-    '<div class="sub">' + (f.ext ? 'اضغط على آخر يوم بالتمديد' : f.lockFrom ? 'إجازتك بدت — اضغط على يوم النهاية الجديد' : 'اضغط على يوم البداية وبعدين يوم النهاية') + '</div>';
+    '<div class="sub">' + (f.ext ? 'اضغط على آخر يوم في التمديد' : f.lockFrom ? 'بدأت إجازتك — اضغط على يوم النهاية الجديد' : 'اضغط على يوم البداية ثم يوم النهاية') + '</div>';
   if (f.ext) h += '<div class="extbase">✈️ إجازتك الحالية: <b>' + esc(f.extBase.fromLabel) + ' ← ' + esc(f.extBase.toLabel) + '</b> (' + daysTxt(f.extBase.days) + ')<br>⏩ التمديد يبدأ ' + esc(dL(f.from)) + '</div>';
   if (lv.me.admin) h += '<div class="field" style="margin-top:8px"><label>الطبيب</label><select onchange="S.lf.doctor_id=this.value;S.lf.checked=null;drawLeaveForm()"' + (f.id ? ' disabled' : '') + '>' +
     [{ id: lv.me.id, name: 'أنا' }].concat(lv.doctors || []).map(function (d) { return '<option value="' + esc(d.id) + '"' + (d.id === f.doctor_id ? ' selected' : '') + '>' + (d.name === 'أنا' ? 'أنا' : 'د. ' + esc(d.name)) + '</option>'; }).join('') + '</select></div>';
   h += '<div class="mnav"><button onclick="lfMonth(-1)">›</button><b style="color:var(--navy)">' + MONTHS_AR[mo] + ' ' + y + '</b><button onclick="lfMonth(1)">‹</button></div>';
   h += monthGrid(y, mo, lfCell).replace('<h4>' + MONTHS_AR[mo] + ' ' + y + '</h4>', '');
-  h += '<div class="lgd"><span><i style="background:#f59e0b"></i>إجازتك الجديدة</span><span><i style="background:#93c5fd"></i>دكاترة ماخذين إجازة</span><span><i style="background:#fff;position:relative"><b style="position:absolute;top:2px;left:2px;width:6px;height:6px;border-radius:50%;background:#ef4444"></b></i>ما في مكان</span></div>';
+  h += '<div class="lgd"><span><i style="background:#f59e0b"></i>إجازتك الجديدة</span><span><i style="background:#93c5fd"></i>أطباء في إجازة</span><span><i style="background:#fff;position:relative"><b style="position:absolute;top:2px;left:2px;width:6px;height:6px;border-radius:50%;background:#ef4444"></b></i>لا يوجد مكان</span></div>';
   h += '<div class="dates"><div class="field"><label>من</label><input type="date" id="lf_from" value="' + esc(f.from) + '"' + (f.lockFrom ? ' disabled' : '') + ' onchange="lfSet(\'from\',this.value)"></div><div class="field"><label>إلى</label><input type="date" id="lf_to" value="' + esc(f.to) + '" onchange="lfSet(\'to\',this.value)"></div></div>';
-  if (n > 0 && f.ext) h += '<div class="dur">⏱️ التمديد: ' + daysTxt(n) + '<small>إجازتك كلها بتصير من ' + esc(f.extBase.fromLabel) + ' إلى ' + esc(dL(f.to)) + ' (' + daysTxt(nDays(f.extBase.from, f.to)) + ')</small></div>';
+  if (n > 0 && f.ext) h += '<div class="dur">⏱️ التمديد: ' + daysTxt(n) + '<small>ستصبح إجازتك كلها من ' + esc(f.extBase.fromLabel) + ' إلى ' + esc(dL(f.to)) + ' (' + daysTxt(nDays(f.extBase.from, f.to)) + ')</small></div>';
   else if (n > 0) h += '<div class="dur">⏱️ مدة إجازتك: ' + daysTxt(n) + '<small>من ' + esc(dL(f.from)) + ' إلى ' + esc(dL(f.to)) + '</small>' + (n > lv.maxRun ? '<small style="color:#7a5200">أكثر من 3 أسابيع متصلة — سيتم مراجعة الإجازة مع المسؤول المباشر</small>' : '') + '</div>';
   h += '<div class="field" style="margin-top:8px"><label>ملاحظة (اختياري)</label><input id="lf_note" maxlength="200" value="' + esc(f.note) + '" oninput="S.lf.note=this.value" style="width:100%;border:1px solid var(--line);border-radius:12px;padding:9px;font-size:15px;font-family:inherit"></div>';
   h += '<div id="lres">' + lfResHtml() + '</div><div class="actions"><button class="btn ghost" onclick="closeLayer()">رجوع</button>' + lfButtons() + '</div>' +
-    (f.id ? '<div style="text-align:center;margin-top:10px"><button class="btn red" style="padding:6px 14px;font-size:13px" onclick="cancelLeave(\'' + f.id + '\')">إلغاء هالإجازة</button></div>' : '');
+    (f.id ? '<div style="text-align:center;margin-top:10px"><button class="btn red" style="padding:6px 14px;font-size:13px" onclick="cancelLeave(\'' + f.id + '\')">إلغاء هذه الإجازة</button></div>' : '');
   var sc = document.querySelector('.sheet.lf');
   if (sc) { var top = sc.scrollTop; sc.innerHTML = h; sc.scrollTop = top; }   // بدون ما تعيد الحركة كل ضغطة
   else $('layer').innerHTML = '<div class="mask" onclick="if(event.target===this)closeLayer()"><div class="sheet lf">' + h + '</div></div>';
@@ -1402,13 +1402,13 @@ function lfResHtml() {
   if (!c) return '';
   if (c.hard) return '<div class="res bad">⛔ ' + esc(c.hard) + '</div>';
   var h = '';
-  if (c.shortage.length) h += '<div class="res cx"><b>⚠️ ما يصير — في أطباء ماخذين إجازة بنفس هالتاريخ وراح يكون نقص بالشفت</b> (الحد ' + c.need + ' أطباء باليوم):<br>' +
-    c.shortage.slice(0, 8).map(function (s) { return '• ' + esc(s.label) + ': يبقى ' + s.have + (s.shift ? ' بالشفت' : '') + (s.off.length ? ' — ماخذين إجازة: ' + s.off.map(function (n) { return 'د. ' + esc(n); }).join('، ') : ''); }).join('<br>') +
-    (c.shortage.length > 8 ? '<br>• و' + (c.shortage.length - 8) + ' أيام ثانية' : '') + '<br><small>عدّل التواريخ، أو أرسلها للمسؤول — ما تنحسب إلا بعد موافقته.</small></div>';
+  if (c.shortage.length) h += '<div class="res cx"><b>⚠️ لا يمكن — هناك أطباء في إجازة في التاريخ نفسه وسيحدث نقص في الفترة</b> (الحد ' + c.need + ' أطباء في اليوم):<br>' +
+    c.shortage.slice(0, 8).map(function (s) { return '• ' + esc(s.label) + ': يبقى ' + s.have + (s.shift ? ' في الفترة' : '') + (s.off.length ? ' — في إجازة: ' + s.off.map(function (n) { return 'د. ' + esc(n); }).join('، ') : ''); }).join('<br>') +
+    (c.shortage.length > 8 ? '<br>• و' + (c.shortage.length - 8) + ' أيام أخرى' : '') + '<br><small>عدّل التواريخ، أو أرسلها إلى المسؤول — لا تُحتسب إلا بعد موافقته.</small></div>';
   if (c.long) h += '<div class="res warn">📋 إجازتك متصلة ' + c.run + ' يوم (أكثر من 3 أسابيع) — <b>سيتم مراجعة الإجازة مع المسؤول المباشر</b>، وتنحسب بعد موافقته.</div>';
-  if (c.ext) h += '<div class="ssum ext">⏩ <b>بعد التمديد:</b> ' + esc(c.ext.allRange) + '<br><b>المباشرة:</b> ' + esc(c.ext.ret) + '<br><small>' + (S.lv.me.admin ? 'بصفتك المسؤول ينضم التمديد للإجازة على طول.' : 'التمديد يحتاج موافقة المسؤول، وبعد موافقته يطلع لك نموذج واحد بالإجازة كلها.') + '</small></div>';
-  if (!c.shortage.length && !c.long) h += '<div class="res ok">✅ ما في تعارض — الأطباء مكتملين بالشفتات طول إجازتك.' + (c.balance ? '<br>رصيدك بعد الإجازة: ' + c.balance.after + ' من ' + c.balance.max : '') + '</div>';
-  else if (S.lv.me.admin) h += '<div class="res warn">بصفتك المسؤول تنحفظ معتمدة مباشرة.</div>';
+  if (c.ext) h += '<div class="ssum ext">⏩ <b>بعد التمديد:</b> ' + esc(c.ext.allRange) + '<br><b>المباشرة:</b> ' + esc(c.ext.ret) + '<br><small>' + (S.lv.me.admin ? 'بصفتك المسؤول يُضم التمديد إلى الإجازة فوراً.' : 'التمديد يحتاج موافقة المسؤول، وبعد موافقته يظهر لك نموذج واحد بالإجازة كلها.') + '</small></div>';
+  if (!c.shortage.length && !c.long) h += '<div class="res ok">✅ لا يوجد تعارض — عدد الأطباء مكتمل في الفترات طوال إجازتك.' + (c.balance ? '<br>رصيدك بعد الإجازة: ' + c.balance.after + ' من ' + c.balance.max : '') + '</div>';
+  else if (S.lv.me.admin) h += '<div class="res warn">بصفتك المسؤول تُحفظ معتمدة مباشرة.</div>';
   return h;
 }
 function lfButtons() {
@@ -1416,7 +1416,7 @@ function lfButtons() {
   if (!f.from || !f.to) return '<button class="btn pri" disabled>تحقق</button>';
   if (!c) return '<button class="btn pri" id="lf_go" onclick="lfCheck()">تحقق</button>';
   if (c.hard) return '<button class="btn pri" disabled>تحقق</button>';
-  if (c.needsApproval) return '<button class="btn pri" id="lf_go" onclick="lfSave(true)">📨 ' + (c.ext ? 'إرسال طلب التمديد للمسؤول' : 'إرسال إلى المسؤول') + '</button>';
+  if (c.needsApproval) return '<button class="btn pri" id="lf_go" onclick="lfSave(true)">📨 ' + (c.ext ? 'إرسال طلب التمديد إلى المسؤول' : 'إرسال إلى المسؤول') + '</button>';
   return '<button class="btn pri" id="lf_go" onclick="lfSave(false)">' + (admin && (c.shortage.length || c.long) ? 'حفظ (معتمدة)' : 'تأكيد الإجازة ✈️') + '</button>';
 }
 function lfPayload() { var f = S.lf; return { id: f.id, doctor_id: f.doctor_id, from: f.from, to: f.to, note: f.note, ext: f.ext || undefined }; }
@@ -1432,18 +1432,18 @@ function lfSave(send) {
     var mine = !S.st.me.admin || S.lf.doctor_id === S.st.me.id;
     if (r.status === 'approved') {
       var fk = mine && S.st.forms && r.id ? 'periodic|' + r.id : '';
-      $('layer').innerHTML = '<div class="mask" onclick="if(event.target===this)closeLayer()"><div class="sheet"><div class="happy"><div class="big">✈️</div><h2>' + (r.ext ? (mine ? 'انمدّت إجازتك ✅' : 'انمدّت الإجازة ✅') : r.edit ? (mine ? 'انعدلت إجازتك ✅' : 'انعدلت الإجازة ✅') : (mine ? 'انحفظت إجازتك 🎉' : 'انحفظت الإجازة 🎉')) + '</h2>' +
-        '<p><b>' + esc(r.range) + '</b></p>' + (mine ? (r.edit ? '<p>لا تنسى تعدّل طلب الإجازة بالموقع بعد 📝</p>' : '<p>لا تنسى ترفع طلب الإجازة بالموقع 📝</p>') + '<p>ونتمنى لك إجازة سعيدة يا أقوى طبيب 💪</p>' : '<p>ويوصل الدكتور إشعار.</p>') +
-        '</div><div class="actions"><button class="btn pri" style="width:100%" onclick="' + (fk ? 'openForms(\'' + fk + '\',\'req\')' : 'closeLayer()') + '">' + (fk ? '📝 تمام — نموذج طلب الإجازة' : 'تمام') + '</button></div></div></div>';
+      $('layer').innerHTML = '<div class="mask" onclick="if(event.target===this)closeLayer()"><div class="sheet"><div class="happy"><div class="big">✈️</div><h2>' + (r.ext ? (mine ? 'مُدّدت إجازتك ✅' : 'مُدّدت الإجازة ✅') : r.edit ? (mine ? 'عُدّلت إجازتك ✅' : 'عُدّلت الإجازة ✅') : (mine ? 'حُفظت إجازتك 🎉' : 'حُفظت الإجازة 🎉')) + '</h2>' +
+        '<p><b>' + esc(r.range) + '</b></p>' + (mine ? (r.edit ? '<p>لا تنسَ تعديل طلب الإجازة في الموقع أيضاً 📝</p>' : '<p>لا تنسَ رفع طلب الإجازة في الموقع 📝</p>') + '<p>ونتمنى لك إجازة سعيدة يا أقوى طبيب 💪</p>' : '<p>وسيصل إلى الطبيب إشعار.</p>') +
+        '</div><div class="actions"><button class="btn pri" style="width:100%" onclick="' + (fk ? 'openForms(\'' + fk + '\',\'req\')' : 'closeLayer()') + '">' + (fk ? '📝 حسناً — نموذج طلب الإجازة' : 'حسناً') + '</button></div></div></div>';
       if (fk) {
         store('hs_fa_req_' + fk + '|' + localDate(), 1);
         setTimeout(function () { if ($('layer').querySelector('.happy')) openForms(fk, 'req'); }, 2200);
       }
     } else {
-      $('layer').innerHTML = '<div class="mask" onclick="if(event.target===this)closeLayer()"><div class="sheet"><div class="happy"><div class="big">📨</div><h2>' + (r.ext ? 'انرسل طلب التمديد للمسؤول' : r.edit ? 'انرسل التعديل للمسؤول' : 'انرسل طلبك للمسؤول') + '</h2>' +
+      $('layer').innerHTML = '<div class="mask" onclick="if(event.target===this)closeLayer()"><div class="sheet"><div class="happy"><div class="big">📨</div><h2>' + (r.ext ? 'أُرسل طلب التمديد إلى المسؤول' : r.edit ? 'أُرسل التعديل إلى المسؤول' : 'أُرسل طلبك إلى المسؤول') + '</h2>' +
         '<p><b>' + esc(r.range) + '</b></p>' + (r.long ? '<p>سيتم مراجعة الإجازة مع المسؤول المباشر لأنها أكثر من 3 أسابيع متصلة.</p>' : '') +
-        (r.shortage ? '<p>لأن بيصير نقص بالأطباء في ' + r.shortage + (r.shortage === 1 ? ' يوم' : ' أيام') + '.</p>' : '') +
-        '<p>الإجازة ما تنحسب إلا بعد موافقته، وبيوصلك إشعار لما يرد.</p></div><div class="actions"><button class="btn pri" style="width:100%" onclick="closeLayer()">تمام</button></div></div></div>';
+        (r.shortage ? '<p>لأنه سيحدث نقص في الأطباء في ' + r.shortage + (r.shortage === 1 ? ' يوم' : ' أيام') + '.</p>' : '') +
+        '<p>لا تُحتسب الإجازة إلا بعد موافقته، وسيصلك إشعار عند الرد.</p></div><div class="actions"><button class="btn pri" style="width:100%" onclick="closeLayer()">حسناً</button></div></div></div>';
     }
   }).catch(function (e) { toast(e.message); if (b) { b.disabled = false; } S.lf.checked = null; drawLeaveForm(); });
 }
@@ -1490,49 +1490,49 @@ function pushNudge() {
   if (st === 'off' && !S.pushChecked) { if (++PN_TRIES < 8) setTimeout(pushNudge, 1500); return; }
   if (store('hs_pn_day') === localDate()) return;
   if ($('layer').innerHTML) { if (++PN_TRIES < 8) setTimeout(pushNudge, 4000); return; }
-  var why = '<p>يوصلك تنبيه على شاشة جوالك <b>حتى لو التطبيق مسكّر</b>: المرضى الجدد بعيادة الفحص، الموافقات، ونماذج الإجازات.</p>';
+  var why = '<p>يصلك تنبيه على شاشة جوالك <b>حتى لو كان التطبيق مغلقاً</b>: المرضى الجدد في عيادة الفحص، والموافقات، ونماذج الإجازات.</p>';
   var steps, act;
   if (st === 'off') {
     steps = why;
     act = '<button class="btn pri" onclick="closeLayer();pushOn(null)">🔔 فعّل التنبيهات</button>';
   } else if (st === 'install') {
-    steps = why + '<ol class="pnsteps"><li>اضغط زر <b>المشاركة</b> بـ Safari (أو ⋯ ثم «مشاركة»)</li><li>اختر <b>«إضافة إلى الشاشة الرئيسية»</b> ثم «إضافة»</li><li>افتح التطبيق من أيقونة <b>AlSager</b> وسجّل دخولك</li><li>اضغط <b>«فعّل التنبيهات»</b> ثم «السماح»</li></ol>';
-    act = '<button class="btn pri" onclick="pnLater()">تمام</button>';
+    steps = why + '<ol class="pnsteps"><li>اضغط زر <b>المشاركة</b> في Safari (أو ⋯ ثم «مشاركة»)</li><li>اختر <b>«إضافة إلى الشاشة الرئيسية»</b> ثم «إضافة»</li><li>افتح التطبيق من أيقونة <b>AlSager</b> وسجّل دخولك</li><li>اضغط <b>«فعّل التنبيهات»</b> ثم «السماح»</li></ol>';
+    act = '<button class="btn pri" onclick="pnLater()">حسناً</button>';
   } else if (st === 'denied') {
-    steps = '<p>التنبيهات <b>مقفلة</b> لهالتطبيق على جوالك، فما يوصلك شي.</p><ol class="pnsteps">' +
+    steps = '<p>التنبيهات <b>مغلقة</b> لهذا التطبيق على جوالك، فلن يصلك شيء.</p><ol class="pnsteps">' +
       (isIOS() ? '<li>افتح <b>الإعدادات</b> ← <b>الإشعارات</b></li><li>اختر <b>AlSager</b></li><li>فعّل <b>«السماح بالإشعارات»</b></li>'
                : '<li>افتح <b>إعدادات الجوال</b> ← <b>الإشعارات</b> (أو إعدادات Chrome ← الإشعارات)</li><li>اسمح بالإشعارات لـ <b>AlSager</b></li>') +
       '<li>ارجع للتطبيق</li></ol>';
-    act = '<button class="btn pri" onclick="pnLater()">تمام</button>';
+    act = '<button class="btn pri" onclick="pnLater()">حسناً</button>';
   } else {   // فاتح الرابط القديم مو التطبيق
-    steps = '<p>التنبيهات تشتغل بس من <b>تطبيق AlSager</b>. افتحه من الزر تحت وثبّته على الشاشة الرئيسية، وبعدين فعّل التنبيهات.</p>';
+    steps = '<p>تعمل التنبيهات فقط من <b>تطبيق AlSager</b>. افتحه من الزر أدناه وثبّته على الشاشة الرئيسية، ثم فعّل التنبيهات.</p>';
     act = '<a class="btn pri" href="' + APP_URL + '" target="_blank" onclick="pnLater()">افتح تطبيق AlSager</a>';
   }
   store('hs_pn_day', localDate());
   $('layer').innerHTML = '<div class="mask" onclick="if(event.target===this)pnLater()"><div class="sheet"><div class="happy"><div class="big">🔔</div><h2>فعّل التنبيهات</h2></div>' +
-    '<div class="pnbody">' + steps + '</div><div class="actions"><button class="btn ghost" onclick="pnLater()">بعدين</button>' + act + '</div></div></div>';
+    '<div class="pnbody">' + steps + '</div><div class="actions"><button class="btn ghost" onclick="pnLater()">لاحقاً</button>' + act + '</div></div></div>';
 }
 function pnLater() { store('hs_pn_day', localDate()); closeLayer(); }
 function pushPaint() { if ($('pushbox')) $('pushbox').innerHTML = pushBoxHtml(); var b = $('pushbarw'); if (b) b.outerHTML = pushBar(); }
 function pushBoxHtml() {
   var st = S.push;
-  if (st === 'on') return '<div class="pushbox on"><span>🔔 التنبيهات مفعّلة على هالجهاز</span><span><button class="btn ghost" onclick="pushTest(this)">تجربة</button> <button class="btn ghost" onclick="pushOff(this)">إيقاف</button></span></div>';
-  if (st === 'off') return '<div class="pushbox">🔔 <b>فعّل التنبيهات</b> — يوصلك تنبيه على جوالك حتى لو التطبيق مسكّر: المرضى الجدد، الموافقات، ونماذج الإجازات.<br><button class="btn pri" style="margin-top:6px" onclick="pushOn(this)">تفعيل التنبيهات</button></div>';
-  if (st === 'denied') return '<div class="pushbox warn">🔕 التنبيهات مقفلة لهالتطبيق. فعّلها من <b>إعدادات الجوال ← الإشعارات ← AlSager</b>، وبعدين ارجع هني.</div>';
-  if (st === 'install') return '<div class="pushbox warn">🔔 علشان يوصلك تنبيه المرضى على الآيفون: ثبّت التطبيق على <b>الشاشة الرئيسية</b> وافتحه من الأيقونة، وبعدها فعّل التنبيهات من هني.</div>';
+  if (st === 'on') return '<div class="pushbox on"><span>🔔 التنبيهات مفعّلة على هذا الجهاز</span><span><button class="btn ghost" onclick="pushTest(this)">تجربة</button> <button class="btn ghost" onclick="pushOff(this)">إيقاف</button></span></div>';
+  if (st === 'off') return '<div class="pushbox">🔔 <b>فعّل التنبيهات</b> — يصلك تنبيه على جوالك حتى لو كان التطبيق مغلقاً: المرضى الجدد، والموافقات، ونماذج الإجازات.<br><button class="btn pri" style="margin-top:6px" onclick="pushOn(this)">تفعيل التنبيهات</button></div>';
+  if (st === 'denied') return '<div class="pushbox warn">🔕 التنبيهات مغلقة لهذا التطبيق. فعّلها من <b>إعدادات الجوال ← الإشعارات ← AlSager</b>، ثم ارجع إلى هنا.</div>';
+  if (st === 'install') return '<div class="pushbox warn">🔔 لكي يصلك تنبيه المرضى على الآيفون: ثبّت التطبيق على <b>الشاشة الرئيسية</b> وافتحه من الأيقونة، ثم فعّل التنبيهات من هنا.</div>';
   return '';
 }
 function pushBar() {
   if (S.push !== 'off' || store('hs_push_x') === 1) return '<span id="pushbarw"></span>';
-  return '<div class="pushbar" id="pushbarw"><button class="x" onclick="store(\'hs_push_x\',1);pushPaint()" aria-label="إغلاق">✕</button>🔔 فعّل التنبيهات علشان يوصلك تنبيه على جوالك حتى لو التطبيق مسكّر (المرضى، الموافقات، النماذج)<br><button class="btn" onclick="pushOn(this)">تفعيل التنبيهات</button></div>';
+  return '<div class="pushbar" id="pushbarw"><button class="x" onclick="store(\'hs_push_x\',1);pushPaint()" aria-label="إغلاق">✕</button>🔔 فعّل التنبيهات ليصلك تنبيه على جوالك حتى لو كان التطبيق مغلقاً (المرضى، الموافقات، النماذج)<br><button class="btn" onclick="pushOn(this)">تفعيل التنبيهات</button></div>';
 }
 function pushOn(btn) {
-  if (!pushSupported()) { toast('هالجهاز ما يدعم التنبيهات'); return; }
+  if (!pushSupported()) { toast('هذا الجهاز لا يدعم التنبيهات'); return; }
   if (btn) btn.disabled = true;
   var perm;
   try { perm = Notification.requestPermission(); } catch (e) { perm = Promise.reject(e); }   // لازم تنطلب على طول من الضغطة (آيفون)
   Promise.resolve(perm).then(function (p) {
-    if (p !== 'granted') throw new Error(p === 'denied' ? 'رفضت التنبيهات — تقدر تفعّلها من إعدادات الجوال' : 'ما تفعّلت التنبيهات');
+    if (p !== 'granted') throw new Error(p === 'denied' ? 'رفضت التنبيهات — يمكنك تفعيلها من إعدادات الجوال' : 'لم تُفعَّل التنبيهات');
     return Promise.all([navigator.serviceWorker.ready, call('pushKey')]);
   }).then(function (a) {
     var reg = a[0], key = b64uToU8(a[1].key);
@@ -1546,19 +1546,19 @@ function pushOn(btn) {
     S.pushSub = sub;
     return call('pushSub', { sub: sub.toJSON(), ua: (navigator.userAgent || '').slice(0, 120) });
   }).then(function () {
-    S.push = 'on'; S.pushSynced = S.auth && S.auth.id; pushPaint(); toast('✅ تفعّلت التنبيهات على هالجهاز');
+    S.push = 'on'; S.pushSynced = S.auth && S.auth.id; pushPaint(); toast('✅ فُعّلت التنبيهات على هذا الجهاز');
   }).catch(function (e) { if (btn) btn.disabled = false; toast(e.message || 'تعذر تفعيل التنبيهات'); pushRefresh(); });
 }
 function pushOff(btn) {
   if (btn) btn.disabled = true;
   var sub = S.pushSub;
   (sub ? call('pushUnsub', { endpoint: sub.endpoint }).catch(function () {}).then(function () { return sub.unsubscribe(); }) : Promise.resolve())
-    .then(function () { S.pushSub = null; S.push = 'off'; store('hs_push_x', 1); pushPaint(); toast('انوقفت التنبيهات على هالجهاز'); })
+    .then(function () { S.pushSub = null; S.push = 'off'; store('hs_push_x', 1); pushPaint(); toast('أُوقفت التنبيهات على هذا الجهاز'); })
     .catch(function (e) { toast(e.message); pushRefresh(); });
 }
 function pushTest(btn) {
   if (btn) btn.disabled = true;
-  call('pushTest').then(function (r) { toast(r.sent ? 'انرسل تنبيه تجريبي — يوصلك خلال ثواني' : 'ما وصل التنبيه — جرّب توقف التنبيهات وتفعّلها مرة ثانية'); })
+  call('pushTest').then(function (r) { toast(r.sent ? 'أُرسل تنبيه تجريبي — سيصلك خلال ثوانٍ' : 'لم يصل التنبيه — جرّب إيقاف التنبيهات وتفعيلها مرة أخرى'); })
     .catch(function (e) { toast(e.message); }).then(function () { if (btn) btn.disabled = false; });
 }
 /** عند الخروج: الجهاز ما يستقبل تنبيهات الطبيب اللي طلع */
