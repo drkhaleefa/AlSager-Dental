@@ -58,6 +58,10 @@ input,select{font-family:inherit;font-size:16px}
 .pushbox.on{background:#eefaf1;border-color:#cdebd6;color:#1d6b3a;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .pushbox.warn{background:#fff7e8;border-color:#f3dfb4;color:#7a5410}
 .pushbox .btn{padding:6px 12px;font-size:13px}
+.pnbody{font-size:14.5px;line-height:1.75;color:var(--navy)}
+.pnbody p{margin:0 0 8px}
+.pnsteps{margin:6px 0 0;padding-inline-start:22px}
+.pnsteps li{margin:3px 0}
 .pushbar{position:relative;margin:0 0 12px;padding:12px 14px 12px 40px;border-radius:14px;background:#1f3a6e;color:#fff;font-size:14px;line-height:1.6;font-weight:600}
 .pushbar .x{position:absolute;left:8px;top:8px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(255,255,255,.15);color:#fff;cursor:pointer}
 .pushbar .btn{margin-top:8px;background:#fff;color:#1f3a6e;font-weight:800;border:0}
@@ -400,6 +404,7 @@ function load(week) {
     S.st = st; S.week = st.week; store('hs_state', st); setClock(st.now); render();
     if (!S.prefetched) { S.prefetched = true; setTimeout(prefetch, 150); }
     setTimeout(checkFormAlerts, 600);
+    setTimeout(pushNudge, 2500);
   }).catch(function (e) {
     if (/الرقم السري|الحساب|سجّل/.test(e.message)) { store('hs_auth', null); S.auth = null; showLogin(e.message); }
     else { $('app').innerHTML = '<div class="wrap"><div class="panel empty">' + esc(e.message) + '<br><br><button class="btn ghost" onclick="load()">إعادة المحاولة</button></div></div>'; }
@@ -1416,7 +1421,7 @@ function pushInit() {
 function pushRefresh() {
   if (!pushSupported()) return Promise.resolve();
   return navigator.serviceWorker.ready.then(function (reg) { return reg.pushManager.getSubscription(); }).then(function (sub) {
-    S.pushSub = sub;
+    S.pushSub = sub; S.pushChecked = true;
     S.push = Notification.permission === 'denied' ? 'denied' : (sub && Notification.permission === 'granted') ? 'on' : 'off';
     if (sub && S.push === 'on' && S.auth && S.pushSynced !== S.auth.id) {   // يربط الجهاز بالطبيب اللي داخل (مرة كل فتحة)
       S.pushSynced = S.auth.id;
@@ -1425,18 +1430,51 @@ function pushRefresh() {
     pushPaint();
   }).catch(function () {});
 }
+/* تذكير يومي لأي دكتور التنبيهات مو مفعّلة عنده على هالجهاز */
+var APP_URL = 'https://drkhaleefa.github.io/AlSager-Dental/', PN_TRIES = 0;
+function pushNudge() {
+  if (!S.st || !S.auth) return;
+  if (!(isIOS() || /Android/i.test(navigator.userAgent || ''))) return;   // بس على الجوال
+  var st = !IS_PWA ? 'app' : S.push;
+  if (st === 'on' || st === 'na') return;
+  if (st === 'off' && !S.pushChecked) { if (++PN_TRIES < 8) setTimeout(pushNudge, 1500); return; }
+  if (store('hs_pn_day') === localDate()) return;
+  if ($('layer').innerHTML) { if (++PN_TRIES < 8) setTimeout(pushNudge, 4000); return; }
+  var why = '<p>يوصلك تنبيه على شاشة جوالك <b>حتى لو التطبيق مسكّر</b>: المرضى الجدد بعيادة الفحص، الموافقات، ونماذج الإجازات.</p>';
+  var steps, act;
+  if (st === 'off') {
+    steps = why;
+    act = '<button class="btn pri" onclick="closeLayer();pushOn(null)">🔔 فعّل التنبيهات</button>';
+  } else if (st === 'install') {
+    steps = why + '<ol class="pnsteps"><li>اضغط زر <b>المشاركة</b> بـ Safari (أو ⋯ ثم «مشاركة»)</li><li>اختر <b>«إضافة إلى الشاشة الرئيسية»</b> ثم «إضافة»</li><li>افتح التطبيق من أيقونة <b>AlSager</b> وسجّل دخولك</li><li>اضغط <b>«فعّل التنبيهات»</b> ثم «السماح»</li></ol>';
+    act = '<button class="btn pri" onclick="pnLater()">تمام</button>';
+  } else if (st === 'denied') {
+    steps = '<p>التنبيهات <b>مقفلة</b> لهالتطبيق على جوالك، فما يوصلك شي.</p><ol class="pnsteps">' +
+      (isIOS() ? '<li>افتح <b>الإعدادات</b> ← <b>الإشعارات</b></li><li>اختر <b>AlSager</b></li><li>فعّل <b>«السماح بالإشعارات»</b></li>'
+               : '<li>افتح <b>إعدادات الجوال</b> ← <b>الإشعارات</b> (أو إعدادات Chrome ← الإشعارات)</li><li>اسمح بالإشعارات لـ <b>AlSager</b></li>') +
+      '<li>ارجع للتطبيق</li></ol>';
+    act = '<button class="btn pri" onclick="pnLater()">تمام</button>';
+  } else {   // فاتح الرابط القديم مو التطبيق
+    steps = '<p>التنبيهات تشتغل بس من <b>تطبيق AlSager</b>. افتحه من الزر تحت وثبّته على الشاشة الرئيسية، وبعدين فعّل التنبيهات.</p>';
+    act = '<a class="btn pri" href="' + APP_URL + '" target="_blank" onclick="pnLater()">افتح تطبيق AlSager</a>';
+  }
+  store('hs_pn_day', localDate());
+  $('layer').innerHTML = '<div class="mask" onclick="if(event.target===this)pnLater()"><div class="sheet"><div class="happy"><div class="big">🔔</div><h2>فعّل التنبيهات</h2></div>' +
+    '<div class="pnbody">' + steps + '</div><div class="actions"><button class="btn ghost" onclick="pnLater()">بعدين</button>' + act + '</div></div></div>';
+}
+function pnLater() { store('hs_pn_day', localDate()); closeLayer(); }
 function pushPaint() { if ($('pushbox')) $('pushbox').innerHTML = pushBoxHtml(); var b = $('pushbarw'); if (b) b.outerHTML = pushBar(); }
 function pushBoxHtml() {
   var st = S.push;
-  if (st === 'on') return '<div class="pushbox on"><span>🔔 تنبيه المرضى مفعّل على هالجهاز</span><span><button class="btn ghost" onclick="pushTest(this)">تجربة</button> <button class="btn ghost" onclick="pushOff(this)">إيقاف</button></span></div>';
-  if (st === 'off') return '<div class="pushbox">🔔 <b>فعّل تنبيه المرضى</b> — يوصلك تنبيه على جوالك لما ينحط عليك مريض جديد في عيادة الفحص.<br><button class="btn pri" style="margin-top:6px" onclick="pushOn(this)">تفعيل التنبيهات</button></div>';
-  if (st === 'denied') return '<div class="pushbox warn">🔕 التنبيهات مقفلة لهالتطبيق. فعّلها من <b>إعدادات الجوال ← الإشعارات ← استئذانات الصقر</b>، وبعدين ارجع هني.</div>';
+  if (st === 'on') return '<div class="pushbox on"><span>🔔 التنبيهات مفعّلة على هالجهاز</span><span><button class="btn ghost" onclick="pushTest(this)">تجربة</button> <button class="btn ghost" onclick="pushOff(this)">إيقاف</button></span></div>';
+  if (st === 'off') return '<div class="pushbox">🔔 <b>فعّل التنبيهات</b> — يوصلك تنبيه على جوالك حتى لو التطبيق مسكّر: المرضى الجدد، الموافقات، ونماذج الإجازات.<br><button class="btn pri" style="margin-top:6px" onclick="pushOn(this)">تفعيل التنبيهات</button></div>';
+  if (st === 'denied') return '<div class="pushbox warn">🔕 التنبيهات مقفلة لهالتطبيق. فعّلها من <b>إعدادات الجوال ← الإشعارات ← AlSager</b>، وبعدين ارجع هني.</div>';
   if (st === 'install') return '<div class="pushbox warn">🔔 علشان يوصلك تنبيه المرضى على الآيفون: ثبّت التطبيق على <b>الشاشة الرئيسية</b> وافتحه من الأيقونة، وبعدها فعّل التنبيهات من هني.</div>';
   return '';
 }
 function pushBar() {
   if (S.push !== 'off' || store('hs_push_x') === 1) return '<span id="pushbarw"></span>';
-  return '<div class="pushbar" id="pushbarw"><button class="x" onclick="store(\'hs_push_x\',1);pushPaint()" aria-label="إغلاق">✕</button>🔔 فعّل التنبيهات علشان يوصلك تنبيه على جوالك لما ينحط عليك مريض في عيادة الفحص<br><button class="btn" onclick="pushOn(this)">تفعيل التنبيهات</button></div>';
+  return '<div class="pushbar" id="pushbarw"><button class="x" onclick="store(\'hs_push_x\',1);pushPaint()" aria-label="إغلاق">✕</button>🔔 فعّل التنبيهات علشان يوصلك تنبيه على جوالك حتى لو التطبيق مسكّر (المرضى، الموافقات، النماذج)<br><button class="btn" onclick="pushOn(this)">تفعيل التنبيهات</button></div>';
 }
 function pushOn(btn) {
   if (!pushSupported()) { toast('هالجهاز ما يدعم التنبيهات'); return; }
