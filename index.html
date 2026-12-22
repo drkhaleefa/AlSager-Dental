@@ -31,15 +31,14 @@ html,body{background:var(--bg);color:var(--ink);font-family:'Noto Sans Arabic',T
 button{font-family:inherit;cursor:pointer}
 input,select{font-family:inherit;font-size:16px}
 .wrap{max-width:1200px;margin:0 auto;padding:12px 12px 90px}
-.top{background:linear-gradient(135deg,#1f3a6e,#2f5fb3);color:#fff;padding:14px 16px 16px;border-radius:0 0 18px 18px;box-shadow:0 4px 14px rgba(31,58,110,.18)}
+.top{background:linear-gradient(135deg,#1f3a6e,#2f5fb3);color:#fff;padding:8px 14px 10px;border-radius:0 0 18px 18px;box-shadow:0 4px 14px rgba(31,58,110,.18)}
 .top .row{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:1200px;margin:0 auto}
-.top h1{font-size:16px;font-weight:800;line-height:1.45}
-.chip-me.sub{display:inline-block;margin-top:6px;max-width:200px}
-.bellwrap{position:relative;display:inline-flex}
-.wdays{position:absolute;top:calc(100% + 5px);left:50%;transform:translateX(-50%);min-width:26px;height:26px;padding:0 6px;border-radius:13px;border:2px solid #fff;background:#10b981;color:#fff;font:inherit;font-size:12.5px;font-weight:800;line-height:22px;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.18)}
-.top .row{padding-bottom:6px}
+.top h1{font-size:15px;font-weight:800;line-height:1.35}
+.chip-me.sub{display:inline-block;margin-top:4px;max-width:200px;padding:2px 9px;font-size:12px}
+.bellwrap{position:relative;display:inline-flex;align-items:center;gap:6px}
+.wdays{min-width:28px;height:28px;padding:0 6px;border-radius:14px;border:2px solid #fff;background:#10b981;color:#fff;font:inherit;font-size:12.5px;font-weight:800;line-height:24px;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.18)}
 .top small{display:block;font-size:12px;opacity:.85;font-weight:500}
-.iconbtn{background:rgba(255,255,255,.16);border:0;color:#fff;border-radius:12px;height:38px;min-width:38px;padding:0 10px;font-size:15px;position:relative;font-weight:600}
+.iconbtn{background:rgba(255,255,255,.16);border:0;color:#fff;border-radius:12px;height:34px;min-width:34px;padding:0 10px;font-size:15px;position:relative;font-weight:600}
 .badge{position:absolute;top:-4px;left:-4px;background:#ef4444;color:#fff;border-radius:10px;font-size:11px;padding:0 6px;line-height:18px;font-weight:700}
 .chip-me{background:rgba(255,255,255,.18);border-radius:20px;padding:4px 10px;font-size:12.5px;font-weight:600;white-space:nowrap;max-width:120px;overflow:hidden;text-overflow:ellipsis}
 .mask.clear{background:rgba(15,23,42,.18);align-items:flex-start!important}
@@ -47,7 +46,7 @@ input,select{font-family:inherit;font-size:16px}
 .menu button{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;border:0;background:none;padding:12px 12px;font-size:15px;font-weight:700;color:var(--navy);border-radius:10px;text-align:right;font-family:inherit}
 .menu button.on{background:#eef4ff}
 .menu .mbadge{background:#ef4444;color:#fff;border-radius:10px;font-size:12px;padding:0 7px;line-height:20px}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0 6px}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:5px 6px 6px;text-align:center}
 .stat b{display:block;font-size:15.5px;line-height:1.35;color:var(--navy)}
 .stat span{display:block;font-size:11px;line-height:1.3;color:var(--muted);font-weight:600}
@@ -132,9 +131,9 @@ input,select{font-family:inherit;font-size:16px}
 .happy p{font-size:15px;line-height:1.8;color:var(--ink);margin:4px 0}
 .mlist h5{margin:12px 0 4px;color:var(--navy);font-size:13.5px}
 .mlist div{font-size:13.5px;padding:3px 0;color:var(--ink)}
-.mylinks{display:grid;grid-template-columns:repeat(var(--lc,1),1fr);gap:8px;margin:0 0 4px}
-.mylinks.odd a:last-child{grid-column:1/-1}
-.mylinks a{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:5px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 6px;font-weight:800;color:var(--navy);text-decoration:none;font-size:13.5px;white-space:nowrap;overflow:hidden}
+.mylinks{display:grid;grid-template-columns:repeat(var(--lc,1),1fr);gap:6px;margin:0}
+.mylinks a{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:#fff;border:1px solid var(--line);border-radius:11px;padding:5px 2px 4px;min-height:46px;font-weight:800;color:var(--navy);text-decoration:none;font-size:10.5px;line-height:1.15;text-align:center;overflow:hidden}
+.mylinks a i{font-style:normal;font-size:17px;line-height:1.2}
 .mylinks a:active{background:#eef4ff}
 .scr-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .scr-head h3{margin:0;color:var(--navy);font-size:18px}.scr-head small{color:var(--muted);font-weight:600}
@@ -171,12 +170,12 @@ input,select{font-family:inherit;font-size:16px}
 .sf .tg button.on.pr{background:#fdecec;color:#b42318;border-color:#f2b8b8}.sf .tg button.on.mh{background:#fff4e0;color:#9a5b00;border-color:#f3d38a}
 .sf .clin{display:flex;gap:6px}.sf .clin button{flex:1;border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px;font-weight:800;color:var(--navy)}
 .sf .clin button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
-.tabs{display:flex;gap:6px;overflow-x:auto;margin:12px 0 4px;padding-bottom:4px}
-.tab{border:1px solid var(--line);background:#fff;color:var(--navy);border-radius:20px;padding:7px 14px;font-size:14px;font-weight:700;white-space:nowrap;position:relative}
+.tabs{display:flex;gap:5px;overflow-x:auto;margin:8px 0 2px;padding-bottom:2px}
+.tab{border:1px solid var(--line);background:#fff;color:var(--navy);border-radius:20px;padding:5px 12px;font-size:13px;font-weight:700;white-space:nowrap;position:relative}
 .tab.on{background:var(--navy);color:#fff;border-color:var(--navy)}
 .tab .badge{top:-6px;left:-6px}
-.weeks{display:flex;gap:6px;overflow-x:auto;margin:8px 0;padding-bottom:4px}
-.wk{border:1px solid var(--line);background:#fff;border-radius:12px;padding:6px 12px;font-size:13px;font-weight:700;color:var(--ink);white-space:nowrap;direction:ltr}
+.weeks{display:flex;gap:5px;overflow-x:auto;margin:4px 0 6px;padding-bottom:2px}
+.wk{border:1px solid var(--line);background:#fff;border-radius:12px;padding:5px 10px;font-size:12.5px;font-weight:700;color:var(--ink);white-space:nowrap;direction:ltr}
 .wk.on{background:var(--sky);border-color:#9db6e3;color:var(--navy)}
 .legend{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px;font-size:12px}
 .legend span{border-radius:10px;padding:2px 10px;font-weight:600;border:1px solid}
@@ -467,15 +466,15 @@ function render() {
   var unread = st.notifs.filter(function (n) { return n.unread; }).length;
   var h = '<div class="top"><div class="row"><div><h1>مركز حمد الصقر الصحي لطب الأسنان العديلية</h1><span class="chip-me sub">د. ' + esc(me.name) + '</span></div>' +
     '<div style="display:flex;gap:6px;align-items:center">' +
-    '<span class="bellwrap"><button class="iconbtn" onclick="openNotifs()" title="الإشعارات">🔔' + (unread ? '<span class="badge">' + unread + '</span>' : '') + '</button>' +
-    (st.workDays ? '<button class="wdays" onclick="wdaysInfo()" title="أيام دوامك بـ ' + st.workDays.year + '">' + st.workDays.n + '</button>' : '') + '</span>' +
+    '<span class="bellwrap">' + (st.workDays ? '<button class="wdays" onclick="wdaysInfo()" title="أيام دوامك بـ ' + st.workDays.year + '">' + st.workDays.n + '</button>' : '') +
+    '<button class="iconbtn" onclick="openNotifs()" title="الإشعارات">🔔' + (unread ? '<span class="badge">' + unread + '</span>' : '') + '</button></span>' +
     '<button class="iconbtn" onclick="logout()" title="خروج">⎋</button>' +
     (me.admin ? '<button class="iconbtn" id="menubtn" onclick="openMenu()" title="القائمة">☰' + (st.pending && st.pending.length ? '<span class="badge">' + st.pending.length + '</span>' : '') + '</button>' : '') +
     '</div></div></div><div class="wrap">' + pushBar();
   var b = st.balances;
   h += '<div class="stats">' + stat('استئذانات هالشهر', b.perm) + stat('المرضي بالسنة', b.sick) + stat('العرضي بالسنة', b.casual) + '</div>';
-  if (st.myLinks && st.myLinks.length) h += '<div class="mylinks' + (st.myLinks.length > 2 && st.myLinks.length % 2 ? ' odd' : '') + '" style="--lc:' + (st.myLinks.length > 2 ? 2 : st.myLinks.length) + '">' + st.myLinks.map(function (l, i) {
-    return '<a href="' + esc(linkHref(l)) + '" target="_blank" rel="noopener" onclick="return linkTip(' + i + ')">' + linkIcon(l.name) + ' ' + esc(l.name) + '</a>';
+  if (st.myLinks && st.myLinks.length) h += '<div class="mylinks" style="--lc:' + Math.min(st.myLinks.length, 4) + '">' + st.myLinks.map(function (l, i) {
+    return '<a href="' + esc(linkHref(l)) + '" target="_blank" rel="noopener" onclick="return linkTip(' + i + ')"><i>' + linkIcon(l.name) + '</i><span>' + esc(l.name) + '</span></a>';
   }).join('') + '</div>';
   var tabs = [['week', 'الجدول'], ['screen', '🦷 عيادة الفحص'], ['leaves', '✈️ الإجازات الدورية']];
   {
