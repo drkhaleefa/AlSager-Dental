@@ -213,6 +213,18 @@ input,select{font-family:inherit;font-size:16px}
 .tp{border:1px solid #c9b6ea;color:var(--trainee);background:#f6f1fd;border-radius:10px;padding:1px 9px;font-size:12px;margin-inline-start:4px}
 /* sheet */
 .mask{position:fixed;inset:0;background:rgba(15,23,42,.45);display:flex;align-items:flex-end;justify-content:center;z-index:50}
+.fitem{border:1px solid var(--line,#e2e8f0);border-radius:14px;padding:10px 12px;margin:8px 0;background:#fff}
+.fitem .ft{font-size:14.5px}.fitem .fd{color:var(--muted);font-size:12.5px}
+.fitem .fs{font-size:12.5px;color:var(--muted);margin-top:4px}.fitem .fs.warn{color:#b45309}
+.fitem .fb{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.fitem .fb .btn{padding:9px 6px;font-size:13.5px}
+.fview{position:fixed;inset:0;background:#e9eef7;z-index:60;display:flex;flex-direction:column}
+.fvbar{display:flex;gap:10px;align-items:center;padding:10px 12px;padding-top:calc(10px + env(safe-area-inset-top));background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.08)}
+.fvbar b{flex:1;font-size:15px}
+.fvimg{flex:1;overflow:auto;padding:12px;-webkit-overflow-scrolling:touch}
+.fvimg img{width:100%;max-width:820px;display:block;margin:0 auto;box-shadow:0 2px 14px rgba(0,0,0,.18);background:#fff}
+.fvact{display:flex;gap:10px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#fff}.fvact .btn{flex:1}
+#printArea{display:none}
+@media print{body>*:not(#printArea){display:none!important}#printArea{display:block!important}#printArea img{width:100%;display:block}@page{size:letter portrait;margin:0}}
 .sheet{background:#fff;width:100%;max-width:520px;border-radius:20px 20px 0 0;padding:16px 16px 22px;max-height:88vh;overflow:auto;animation:up .18s ease-out}
 @media(min-width:700px){.mask{align-items:center}.sheet{border-radius:20px}}
 @keyframes up{from{transform:translateY(30px);opacity:.5}to{transform:none;opacity:1}}
@@ -770,12 +782,120 @@ function doSubmit() {
     var msg = r.request.status === 'pending' ? (t === 'swap' ? 'انرسل طلب التبديل للدكتور' : t === 'move' ? 'انرسل طلب النقل للمسؤول' : t === 'casual' ? 'انرسل طلب العرضي للمسؤول' : '⏳ انرسل طلب الاستئذان للمسؤول — ينقبل عند موافقته') : 'تم التسجيل ✅';
     if (r.cancels) msg += ' — انلغى تلقائياً ' + r.cancels + ' استئذان';
     toast(msg); load();
+    if (S.st && S.st.forms && (t === 'sick' || (t === 'casual' && r.request.status === 'approved'))) setTimeout(function () { openForms(t + '|' + r.request.id); }, 350);
   }).catch(function (e) { $('go').textContent = 'تأكيد'; $('chk').innerHTML = '<div class="res bad">⛔ ' + esc(e.message) + '</div>'; });
 }
 
 function doCancel(id) {
   if (!confirm('أكيد تبي تلغي؟')) return;
   call('cancel', { id: id }).then(function () { closeLayer(); toast('تم الإلغاء'); load(); }).catch(function (e) { toast(e.message); });
+}
+
+/* ---------- نماذج الإجازات (طلب إجازة + إعلام عودة) ---------- */
+var FM = null, FM_NEXT = null, FORM_CUR = null;
+var FFONT = '"SF Arabic","Geeza Pro","Segoe UI","Noto Naskh Arabic","Noto Sans Arabic",Tahoma,Arial,sans-serif';
+var EMP_F = [['name', 'الاسم'], ['file', 'رقم الملف'], ['civil', 'الرقم المدني'], ['nat', 'الجنسية'], ['grade', 'الدرجة/العقد'], ['title', 'المسمى الوظيفي'], ['phone', 'الهاتف'], ['work', 'مركز العمل'], ['hired', 'تاريخ التعيين']];
+// أماكن الكتابة على صفحة النموذج (بكسل على صفحة 1275×1650)
+var FORM_POS = {
+  req: { date: [172, 242], cells: { name: [946, 303, 238], file: [583, 303, 188], civil: [188, 303, 252], nat: [946, 389, 238], grade: [583, 389, 188], title: [188, 389, 252], phone: [946, 476, 238], work: [583, 476, 188], hired: [188, 476, 252] }, from: [1016, 647], to: [460, 647], dur: [176, 647] },
+  ret: { date: [188, 255], cells: { name: [950, 322, 234], file: [593, 322, 184], civil: [202, 322, 248], nat: [950, 410, 234], grade: [593, 410, 184], title: [202, 410, 248], phone: [950, 500, 234], work: [593, 500, 184], hired: [202, 500, 248] }, from: [948, 655], to: [430, 630], dur: [190, 651], ret: [893, 733] }
+};
+function fmMask(inner) { return '<div class="mask" onclick="if(event.target===this)closeLayer()"><div class="sheet">' + inner + '</div></div>'; }
+function openForms(focus) {
+  FM_NEXT = null;
+  $('layer').innerHTML = fmMask('<h2>📄 نماذج الإجازات</h2><div class="empty">جاري التحميل…</div>');
+  call('forms').then(function (r) {
+    FM = r;
+    var i = focus ? FM.items.map(function (x) { return x.key; }).indexOf(focus) : -1;
+    if (i >= 0 && !FM.items[i].pending) formGo(i, 'req'); else drawForms();
+  }).catch(function (e) { $('layer').innerHTML = fmMask('<h2>📄 نماذج الإجازات</h2><div class="res bad">⛔ ' + esc(e.message) + '</div><div class="actions"><button class="btn ghost" onclick="closeLayer()">إغلاق</button></div>'); });
+}
+function drawForms() {
+  var r = FM, ic = { sick: '🤒', casual: '📌', periodic: '✈️' };
+  var h = '<h2>📄 نماذج الإجازات</h2><div class="sub">اضغط على النموذج وينطلع معبّى — تقدر تطبعه أو ترسله</div>';
+  if (r.consent === 'yes') {
+    var e = r.emp || {}, miss = e.notFound ? [] : EMP_F.filter(function (f) { return !e[f[0]]; }).map(function (f) { return f[1]; });
+    h += '<div class="res ok" style="font-size:13px;line-height:1.8">✅ موافق على طباعة بياناتك الوظيفية · <a href="#" onclick="askConsent();return false">تغيير</a>' +
+      (e.notFound ? '<br>⚠️ اسمك مو موجود بشيت معلومات الأطباء — بينطبع اسمك بس، كلّم المسؤول' : miss.length ? '<br>⚠️ ناقص بشيت المعلومات: ' + miss.map(esc).join('، ') + ' — بتطلع فاضية' : '') + '</div>';
+  } else if (r.consent === 'no') h += '<div class="res warn" style="font-size:13px">بياناتك الوظيفية ما راح تنطبع (تكتبها بيدك) · <a href="#" onclick="askConsent();return false">تغيير</a></div>';
+  if (!r.items.length) h += '<div class="empty">ما عندك إجازات مرضية أو عرضية أو دورية بآخر ٤ شهور</div>';
+  h += r.items.map(function (x, i) {
+    return '<div class="fitem"><div class="ft"><b>' + ic[x.type] + ' ' + esc(x.typeAr) + '</b> · ' + esc(x.label) + ' <span class="fd">(' + esc(x.dur) + ')</span></div>' +
+      (x.pending ? '<div class="fs warn">⏳ النماذج تطلع بعد موافقة المسؤول</div>' :
+        '<div class="fs">المباشرة: ' + esc(x.retLabel) + '</div><div class="fb"><button class="btn pri" onclick="formGo(' + i + ',\'req\')">📝 طلب الإجازة</button>' +
+        '<button class="btn ' + (x.retReady ? 'pri' : 'ghost') + '"' + (x.retReady ? '' : ' disabled') + ' onclick="formGo(' + i + ',\'ret\')">↩️ إعلام العودة</button></div>' +
+        (x.retReady ? '' : '<div class="fs">إعلام العودة يفتح من ' + esc(x.retOpen) + '</div>')) + '</div>';
+  }).join('');
+  h += '<div class="actions"><button class="btn ghost" onclick="closeLayer()">إغلاق</button></div>';
+  $('layer').innerHTML = fmMask(h);
+}
+function askConsent(next) {
+  FM_NEXT = next || null;
+  $('layer').innerHTML = fmMask('<h2>🔐 طباعة بياناتك بالنماذج</h2>' +
+    '<div class="res ok" style="line-height:1.9">هل توافق على طباعة معلوماتك في <b>طلب الإجازة</b> و<b>إعلام العودة</b>؟' +
+    '<div style="font-size:12.5px;color:var(--muted);margin-top:4px">الاسم، رقم الملف، الرقم المدني، الجنسية، الدرجة/العقد، المسمى الوظيفي، الهاتف، مركز العمل، تاريخ التعيين</div></div>' +
+    '<div class="sub" style="margin-top:8px">إذا ما وافقت، تطلع النماذج بالتواريخ بس وتكتب بياناتك بيدك. وتقدر تغيّر رأيك بأي وقت.</div>' +
+    '<div class="actions"><button class="btn ghost" onclick="setConsent(false)">لا، أكتبها بيدي</button><button class="btn pri" onclick="setConsent(true)">✅ أوافق</button></div>');
+}
+function setConsent(yes) {
+  call('formConsent', { yes: yes }).then(function (r) { FM = r; var n = FM_NEXT; FM_NEXT = null; if (n) n(); else drawForms(); })
+    .catch(function (e) { toast(e.message); });
+}
+function formGo(i, kind) {
+  if (!FM.consent) return askConsent(function () { formGo(i, kind); });
+  renderForm(FM.items[i], kind);
+}
+function renderForm(x, kind) {
+  var P = FORM_POS[kind], K = 2;
+  $('layer').innerHTML = fmMask('<h2>📄 جاري تجهيز النموذج…</h2>');
+  var img = new Image();
+  img.crossOrigin = 'anonymous';
+  img.onload = function () {
+    var cv = document.createElement('canvas'); cv.width = 1275 * K; cv.height = 1650 * K;
+    var g = cv.getContext('2d');
+    g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height); g.drawImage(img, 0, 0, cv.width, cv.height);
+    g.fillStyle = '#0b2257'; g.textBaseline = 'middle';
+    function put(t, px, py, align, maxW, size) {
+      if (t === undefined || t === null || t === '') return;
+      t = String(t); var s = (size || 24) * K;
+      g.direction = /[\u0600-\u06FF]/.test(t) ? 'rtl' : 'ltr'; g.textAlign = align;
+      g.font = 'bold ' + s + 'px ' + FFONT;
+      while (maxW && g.measureText(t).width > maxW * K && s > 12 * K) { s -= K; g.font = 'bold ' + s + 'px ' + FFONT; }
+      g.fillText(t, px * K, py * K);
+    }
+    put(kind === 'req' ? x.appliedL : x.retL, P.date[0], P.date[1], 'right', 0, 24);
+    var e = FM.consent === 'yes' && FM.emp ? (FM.emp.notFound ? { name: FM.emp.name } : FM.emp) : null;
+    if (e) Object.keys(P.cells).forEach(function (k) { var c = P.cells[k]; put(e[k], c[0], c[1], 'center', c[2], 22); });
+    put(x.fromL, P.from[0], P.from[1], 'right', 0, 24);
+    put(x.toL, P.to[0], P.to[1], 'right', 0, 24);
+    put(x.dur, P.dur[0], P.dur[1], 'right', 0, 24);
+    if (kind === 'ret') put(x.retL, P.ret[0], P.ret[1], 'right', 0, 24);
+    showForm(cv, x, kind);
+  };
+  img.onerror = function () { toast('ما قدرت أحمّل صورة النموذج — تأكد من النت وجرب مرة ثانية'); drawForms(); };
+  img.src = FM.base + kind + '_' + x.type + '.jpg';
+}
+function showForm(cv, x, kind) {
+  var url = cv.toDataURL('image/jpeg', 0.9), t = (kind === 'req' ? 'طلب إجازة' : 'إعلام عودة') + ' · ' + x.typeAr;
+  FORM_CUR = { cv: cv, url: url, file: (kind === 'req' ? 'طلب_اجازة_' : 'اعلام_عودة_') + ({ sick: 'مرضي', casual: 'عرضي', periodic: 'دورية' }[x.type]) + '_' + x.from + '.jpg' };
+  $('layer').innerHTML = '<div class="fview"><div class="fvbar"><button class="btn ghost" onclick="drawForms()">→ رجوع</button><b>' + esc(t) + '</b></div>' +
+    '<div class="fvimg"><img id="fvimg" src="' + url + '" alt=""></div>' +
+    '<div class="fvact"><button class="btn pri" onclick="formShare()">📤 مشاركة / حفظ</button><button class="btn pri" onclick="formPrint()">🖨️ طباعة</button></div></div>';
+}
+function formShare() {
+  var F = FORM_CUR; if (!F) return;
+  F.cv.toBlob(function (b) {
+    var f = null; try { f = new File([b], F.file, { type: 'image/jpeg' }); } catch (e) {}
+    if (f && navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ files: [f] }).catch(function () {}); return; }
+    var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = F.file; document.body.appendChild(a); a.click(); a.remove();
+  }, 'image/jpeg', 0.92);
+}
+function formPrint() {
+  var F = FORM_CUR; if (!F) return;
+  var pa = document.getElementById('printArea');
+  if (!pa) { pa = document.createElement('div'); pa.id = 'printArea'; document.body.appendChild(pa); }
+  pa.innerHTML = '<img alt="">';
+  var im = pa.firstChild; im.onload = function () { setTimeout(function () { window.print(); }, 150); }; im.src = F.url;
 }
 
 /* ---------- notifications ---------- */
@@ -998,6 +1118,7 @@ function leavesView() {
   if (!lv) return '<div class="panel empty">جاري تحميل الإجازات…</div>';
   var me = lv.me, st = lv.stats, h = '';
   if (me.admin && lv.pending && lv.pending.length) h += '<div class="panel"><h3>⏳ إجازات بانتظار موافقتك (' + lv.pending.length + ')</h3>' + lv.pending.map(leavePendHtml).join('') + '</div>';
+  if (S.st && S.st.forms) h += '<div class="panel"><h3>📄 نماذج الإجازات</h3><div style="font-size:13px;color:var(--muted);margin:-2px 0 10px">طلب الإجازة وإعلام العودة (مرضي · عرضي · دورية) — تطلع معبّية وجاهزة للطباعة</div><button class="btn pri" style="width:100%" onclick="openForms()">📄 فتح النماذج</button></div>';
   h += '<div class="panel"><div class="yhead"><h3>✈️ إجازاتي الدورية ' + lv.year + '</h3></div>';
   h += '<div class="lv-stats"><div><b>' + st.count + '</b><span>عدد الإجازات</span></div><div><b>' + st.days + '</b><span>أيام معتمدة</span></div>' +
     '<div><b>' + st.pending + '</b><span>بانتظار الموافقة</span></div>' +
