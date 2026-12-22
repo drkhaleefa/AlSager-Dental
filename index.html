@@ -70,6 +70,10 @@ input,select{font-family:inherit;font-size:16px}
 .seg button.on{background:var(--sick-bg);border-color:var(--sick-bd);color:var(--sick-tx)}
 .shint{display:block;margin-top:6px;color:#6b7280;line-height:1.6}
 .ssum{margin-top:10px;padding:10px 12px;border-radius:12px;background:#fff7f7;border:1px solid var(--sick-bd);line-height:1.9;font-size:14.5px;color:var(--navy)}
+.extbtn{display:flex;flex-direction:column;align-items:center;width:100%;margin-top:10px;background:#eef4ff;color:var(--navy);border:1.5px solid #c9d8f5;font-weight:800}
+.extbtn small{font-weight:600;font-size:11.5px;color:var(--muted)}
+.extbase{margin-top:8px;padding:9px 12px;border-radius:12px;background:#eef4ff;border:1px solid #d3e0f5;font-size:13.5px;line-height:1.8;color:var(--navy)}
+.ssum.ext{background:#f1f6ff;border-color:#c9d8f5}
 .pushbar{position:relative;margin:0 0 12px;padding:12px 14px 12px 40px;border-radius:14px;background:#1f3a6e;color:#fff;font-size:14px;line-height:1.6;font-weight:600}
 .pushbar .x{position:absolute;left:8px;top:8px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(255,255,255,.15);color:#fff;cursor:pointer}
 .pushbar .btn{margin-top:8px;background:#fff;color:#1f3a6e;font-weight:800;border:0}
@@ -1021,8 +1025,9 @@ function checkFormAlerts() {
     var a = st.formAlerts[k], id = a.kind + '|' + a.key;
     if (FA_SEEN[id]) continue;
     if (a.kind === 'req') {
-      if (store('hs_fa_req_' + a.key)) continue;
-      FA_SEEN[id] = 1; store('hs_fa_req_' + a.key, 1);
+      var fkk = 'hs_fa_req_' + a.key + (a.upd ? '|' + a.upd : '');
+      if (store(fkk)) continue;
+      FA_SEEN[id] = 1; store(fkk, 1);
       toast('✅ انقبلت إجازتك — هذا نموذج طلب الإجازة'); openForms(a.key, 'req'); return;
     }
     if (store('hs_fo_ret_' + a.key) || store('hs_fd_' + a.key) === today) continue;
@@ -1283,7 +1288,8 @@ function leavesView() {
 }
 function canTouch(l) { return l.canEdit || l.canCancel || l.status === 'rejected'; }
 function leaveItemHtml(l, showName) {
-  return '<div class="lv-item' + (canTouch(l) ? ' tap" onclick="openLeaveAct(\'' + l.id + '\')' : '') + '"><div><div class="t">✈️ ' + (showName ? 'د. ' + esc(l.name) + ' — ' : '') + esc(l.fromLabel) + ' ← ' + esc(l.toLabel) + '</div><div class="s">' + daysTxt(l.days) +
+  return '<div class="lv-item' + (canTouch(l) ? ' tap" onclick="openLeaveAct(\'' + l.id + '\')' : '') + '"><div><div class="t">' + (l.ext ? '⏩ تمديد: ' : '✈️ ') + (showName ? 'د. ' + esc(l.name) + ' — ' : '') + esc(l.fromLabel) + ' ← ' + esc(l.toLabel) + '</div><div class="s">' + daysTxt(l.days) +
+    (l.ext && l.status === 'pending' ? ' · طلب تمديد — ينضم لإجازتك بعد موافقة المسؤول' : '') +
     (l.status === 'pending' && /long/.test(l.reason || '') ? ' · أكثر من 3 أسابيع — مراجعة مع المسؤول المباشر' : '') + (l.status === 'pending' && /shortage/.test(l.reason || '') ? ' · بسبب نقص بالأطباء' : '') +
     (l.status === 'rejected' ? ' · عدّل التواريخ وأرسلها مرة ثانية' : '') + (l.note ? ' · ' + esc(l.note) : '') + '</div></div>' +
     '<div class="b"><span class="lb ' + esc(l.status) + '">' + esc(l.statusAr) + '</span>' + (canTouch(l) ? '<span class="go">‹</span>' : '') + '</div></div>';
@@ -1295,12 +1301,13 @@ function openLeaveAct(id) {
   var admin = lv.me.admin, h = '<div class="mask" onclick="if(event.target===this)closeLayer()"><div class="sheet"><h2>' + (l.mine ? '✈️ إجازتك الدورية' : '✈️ إجازة د. ' + esc(l.name)) + '</h2>' +
     '<div class="sub">' + esc(l.fromLabel) + ' ← ' + esc(l.toLabel) + ' · ' + daysTxt(l.days) + '</div>' +
     '<div style="margin:10px 0"><span class="lb ' + esc(l.status) + '">' + esc(l.statusAr) + '</span>' + (l.note ? ' <small style="color:var(--muted)">' + esc(l.note) + '</small>' : '') + '</div>';
-  if (l.status === 'pending') h += '<div class="res warn">⏳ بانتظار موافقة المسؤول' + (/long/.test(l.reason || '') ? ' — أكثر من 3 أسابيع متصلة' : '') + (/shortage/.test(l.reason || '') ? ' — بسبب نقص بالأطباء' : '') + '</div>';
+  if (l.status === 'pending') h += '<div class="res warn">⏳ ' + (l.ext ? 'طلب تمديد — بانتظار موافقة المسؤول، وبعدها ينضم لإجازتك ويطلع لك نموذج واحد' : 'بانتظار موافقة المسؤول') + (/long/.test(l.reason || '') ? ' — أكثر من 3 أسابيع متصلة' : '') + (/shortage/.test(l.reason || '') ? ' — بسبب نقص بالأطباء' : '') + '</div>';
   if (l.status === 'rejected') h += '<div class="res bad">❌ انرفضت — عدّل التواريخ وأرسلها مرة ثانية</div>';
   if (l.started && !l.canCancel && l.canEdit) h += '<div class="res warn">إجازتك بدت — تقدر تغيّر تاريخ النهاية بس (تمددها أو تقصّرها).</div>';
   if (!admin && l.mine && l.canEdit) h += '<div style="font-size:12.5px;color:var(--muted);margin-top:8px">أي تعديل أو إلغاء يوصل للمسؤول على طول.</div>';
+  if (l.canExtend) h += '<button class="btn extbtn" onclick="openLeaveForm(\'' + l.id + '\',null,true)">⏩ تمديد الإجازة<small>يوصل للمسؤول للموافقة</small></button>';
   h += '<div class="actions"><button class="btn ghost" onclick="closeLayer()">رجوع</button>' +
-    (l.canCancel ? '<button class="btn red" onclick="cancelLeave(\'' + l.id + '\')">🗑️ إلغاء الإجازة</button>' : '') +
+    (l.canCancel ? '<button class="btn red" onclick="cancelLeave(\'' + l.id + '\')">🗑️ ' + (l.ext ? 'إلغاء طلب التمديد' : 'إلغاء الإجازة') + '</button>' : '') +
     (l.canEdit || l.status === 'rejected' ? '<button class="btn pri" onclick="openLeaveForm(\'' + l.id + '\')">' + (l.status === 'rejected' ? '✏️ عدّل وأرسل' : '✏️ تعديل') + '</button>' : '') + '</div></div></div>';
   $('layer').innerHTML = h;
 }
@@ -1333,8 +1340,13 @@ function openLeaveDay(t) {
     '<div class="actions"><button class="btn ghost" onclick="closeLayer()">رجوع</button>' + (t >= lv.today ? '<button class="btn pri" onclick="openLeaveForm(null,\'' + t + '\')">+ إجازة تبدأ بهاليوم</button>' : '') + '</div></div></div>';
   $('layer').innerHTML = h;
 }
-function openLeaveForm(id, start) {
+function openLeaveForm(id, start, ext) {
   var lv = S.lv, l = id ? (lv.mine.concat(lv.all)).filter(function (x) { return x.id === id; })[0] : null;
+  if (ext && l) {
+    var nf = dA(l.to, 1);
+    S.lf = { id: null, ext: l.id, extBase: { from: l.from, to: l.to, fromLabel: l.fromLabel, toLabel: l.toLabel, days: l.days }, doctor_id: l.doctor_id, from: nf, to: nf, month: nf.slice(0, 7), note: '', checked: null, lockFrom: true };
+    return drawLeaveForm();
+  }
   if (l && l.status === 'rejected') id = null;   // المرفوضة تنرسل كطلب جديد بنفس التواريخ
   var from = l ? l.from : (start || ''), to = l ? l.to : (start || '');
   var m = (from || (lv.today > lv.year + '-01-01' ? lv.today : lv.year + '-01-01')).slice(0, 7);
@@ -1356,15 +1368,17 @@ function lfCell(t) {
 function drawLeaveForm() {
   var f = S.lf, lv = S.lv, y = +f.month.slice(0, 4), mo = +f.month.slice(5, 7) - 1;
   var n = f.from && f.to ? nDays(f.from, f.to) : 0;
-  var h = '<h2>' + (f.id ? 'تعديل الإجازة الدورية ✈️' : 'إجازة دورية جديدة ✈️') + '</h2>' +
-    '<div class="sub">' + (f.lockFrom ? 'إجازتك بدت — اضغط على يوم النهاية الجديد' : 'اضغط على يوم البداية وبعدين يوم النهاية') + '</div>';
+  var h = '<h2>' + (f.ext ? 'تمديد الإجازة الدورية ⏩' : f.id ? 'تعديل الإجازة الدورية ✈️' : 'إجازة دورية جديدة ✈️') + '</h2>' +
+    '<div class="sub">' + (f.ext ? 'اضغط على آخر يوم بالتمديد' : f.lockFrom ? 'إجازتك بدت — اضغط على يوم النهاية الجديد' : 'اضغط على يوم البداية وبعدين يوم النهاية') + '</div>';
+  if (f.ext) h += '<div class="extbase">✈️ إجازتك الحالية: <b>' + esc(f.extBase.fromLabel) + ' ← ' + esc(f.extBase.toLabel) + '</b> (' + daysTxt(f.extBase.days) + ')<br>⏩ التمديد يبدأ ' + esc(dL(f.from)) + '</div>';
   if (lv.me.admin) h += '<div class="field" style="margin-top:8px"><label>الطبيب</label><select onchange="S.lf.doctor_id=this.value;S.lf.checked=null;drawLeaveForm()"' + (f.id ? ' disabled' : '') + '>' +
     [{ id: lv.me.id, name: 'أنا' }].concat(lv.doctors || []).map(function (d) { return '<option value="' + esc(d.id) + '"' + (d.id === f.doctor_id ? ' selected' : '') + '>' + (d.name === 'أنا' ? 'أنا' : 'د. ' + esc(d.name)) + '</option>'; }).join('') + '</select></div>';
   h += '<div class="mnav"><button onclick="lfMonth(-1)">›</button><b style="color:var(--navy)">' + MONTHS_AR[mo] + ' ' + y + '</b><button onclick="lfMonth(1)">‹</button></div>';
   h += monthGrid(y, mo, lfCell).replace('<h4>' + MONTHS_AR[mo] + ' ' + y + '</h4>', '');
   h += '<div class="lgd"><span><i style="background:#f59e0b"></i>إجازتك الجديدة</span><span><i style="background:#93c5fd"></i>دكاترة ماخذين إجازة</span><span><i style="background:#fff;position:relative"><b style="position:absolute;top:2px;left:2px;width:6px;height:6px;border-radius:50%;background:#ef4444"></b></i>ما في مكان</span></div>';
   h += '<div class="dates"><div class="field"><label>من</label><input type="date" id="lf_from" value="' + esc(f.from) + '"' + (f.lockFrom ? ' disabled' : '') + ' onchange="lfSet(\'from\',this.value)"></div><div class="field"><label>إلى</label><input type="date" id="lf_to" value="' + esc(f.to) + '" onchange="lfSet(\'to\',this.value)"></div></div>';
-  if (n > 0) h += '<div class="dur">⏱️ مدة إجازتك: ' + daysTxt(n) + '<small>من ' + esc(dL(f.from)) + ' إلى ' + esc(dL(f.to)) + '</small>' + (n > lv.maxRun ? '<small style="color:#7a5200">أكثر من 3 أسابيع متصلة — سيتم مراجعة الإجازة مع المسؤول المباشر</small>' : '') + '</div>';
+  if (n > 0 && f.ext) h += '<div class="dur">⏱️ التمديد: ' + daysTxt(n) + '<small>إجازتك كلها بتصير من ' + esc(f.extBase.fromLabel) + ' إلى ' + esc(dL(f.to)) + ' (' + daysTxt(nDays(f.extBase.from, f.to)) + ')</small></div>';
+  else if (n > 0) h += '<div class="dur">⏱️ مدة إجازتك: ' + daysTxt(n) + '<small>من ' + esc(dL(f.from)) + ' إلى ' + esc(dL(f.to)) + '</small>' + (n > lv.maxRun ? '<small style="color:#7a5200">أكثر من 3 أسابيع متصلة — سيتم مراجعة الإجازة مع المسؤول المباشر</small>' : '') + '</div>';
   h += '<div class="field" style="margin-top:8px"><label>ملاحظة (اختياري)</label><input id="lf_note" maxlength="200" value="' + esc(f.note) + '" oninput="S.lf.note=this.value" style="width:100%;border:1px solid var(--line);border-radius:12px;padding:9px;font-size:15px;font-family:inherit"></div>';
   h += '<div id="lres">' + lfResHtml() + '</div><div class="actions"><button class="btn ghost" onclick="closeLayer()">رجوع</button>' + lfButtons() + '</div>' +
     (f.id ? '<div style="text-align:center;margin-top:10px"><button class="btn red" style="padding:6px 14px;font-size:13px" onclick="cancelLeave(\'' + f.id + '\')">إلغاء هالإجازة</button></div>' : '');
@@ -1375,7 +1389,7 @@ function drawLeaveForm() {
 function lfMonth(k) { var f = S.lf, y = +f.month.slice(0, 4), mo = +f.month.slice(5, 7) - 1 + k; y += Math.floor(mo / 12); mo = ((mo % 12) + 12) % 12; f.month = y + '-' + ('0' + (mo + 1)).slice(-2); drawLeaveForm(); }
 function lfPick(t) {
   var f = S.lf;
-  if (f.lockFrom) { if (t >= S.lv.today) f.to = t; f.checked = null; drawLeaveForm(); return; }
+  if (f.lockFrom) { if (t >= S.lv.today && (!f.ext || t >= f.from)) f.to = t; f.checked = null; drawLeaveForm(); return; }
   if (!f.from || (f.from && f.to && f.from !== f.to) || t < f.from) { f.from = t; f.to = t; }
   else f.to = t;
   f.checked = null; drawLeaveForm();
@@ -1393,6 +1407,7 @@ function lfResHtml() {
     c.shortage.slice(0, 8).map(function (s) { return '• ' + esc(s.label) + ': يبقى ' + s.have + (s.shift ? ' بالشفت' : '') + (s.off.length ? ' — ماخذين إجازة: ' + s.off.map(function (n) { return 'د. ' + esc(n); }).join('، ') : ''); }).join('<br>') +
     (c.shortage.length > 8 ? '<br>• و' + (c.shortage.length - 8) + ' أيام ثانية' : '') + '<br><small>عدّل التواريخ، أو أرسلها للمسؤول — ما تنحسب إلا بعد موافقته.</small></div>';
   if (c.long) h += '<div class="res warn">📋 إجازتك متصلة ' + c.run + ' يوم (أكثر من 3 أسابيع) — <b>سيتم مراجعة الإجازة مع المسؤول المباشر</b>، وتنحسب بعد موافقته.</div>';
+  if (c.ext) h += '<div class="ssum ext">⏩ <b>بعد التمديد:</b> ' + esc(c.ext.allRange) + '<br><b>المباشرة:</b> ' + esc(c.ext.ret) + '<br><small>' + (S.lv.me.admin ? 'بصفتك المسؤول ينضم التمديد للإجازة على طول.' : 'التمديد يحتاج موافقة المسؤول، وبعد موافقته يطلع لك نموذج واحد بالإجازة كلها.') + '</small></div>';
   if (!c.shortage.length && !c.long) h += '<div class="res ok">✅ ما في تعارض — الأطباء مكتملين بالشفتات طول إجازتك.' + (c.balance ? '<br>رصيدك بعد الإجازة: ' + c.balance.after + ' من ' + c.balance.max : '') + '</div>';
   else if (S.lv.me.admin) h += '<div class="res warn">بصفتك المسؤول تنحفظ معتمدة مباشرة.</div>';
   return h;
@@ -1402,10 +1417,10 @@ function lfButtons() {
   if (!f.from || !f.to) return '<button class="btn pri" disabled>تحقق</button>';
   if (!c) return '<button class="btn pri" id="lf_go" onclick="lfCheck()">تحقق</button>';
   if (c.hard) return '<button class="btn pri" disabled>تحقق</button>';
-  if (c.needsApproval) return '<button class="btn pri" id="lf_go" onclick="lfSave(true)">📨 إرسال إلى المسؤول</button>';
+  if (c.needsApproval) return '<button class="btn pri" id="lf_go" onclick="lfSave(true)">📨 ' + (c.ext ? 'إرسال طلب التمديد للمسؤول' : 'إرسال إلى المسؤول') + '</button>';
   return '<button class="btn pri" id="lf_go" onclick="lfSave(false)">' + (admin && (c.shortage.length || c.long) ? 'حفظ (معتمدة)' : 'تأكيد الإجازة ✈️') + '</button>';
 }
-function lfPayload() { var f = S.lf; return { id: f.id, doctor_id: f.doctor_id, from: f.from, to: f.to, note: f.note }; }
+function lfPayload() { var f = S.lf; return { id: f.id, doctor_id: f.doctor_id, from: f.from, to: f.to, note: f.note, ext: f.ext || undefined }; }
 function lfCheck() {
   var b = $('lf_go'); if (b) { b.disabled = true; b.textContent = 'جاري التحقق…'; }
   call('leaveCheck', lfPayload()).then(function (c) { S.lf.checked = c; drawLeaveForm(); }).catch(function (e) { toast(e.message); drawLeaveForm(); });
@@ -1418,15 +1433,15 @@ function lfSave(send) {
     var mine = !S.st.me.admin || S.lf.doctor_id === S.st.me.id;
     if (r.status === 'approved') {
       var fk = mine && S.st.forms && r.id ? 'periodic|' + r.id : '';
-      $('layer').innerHTML = '<div class="mask" onclick="if(event.target===this)closeLayer()"><div class="sheet"><div class="happy"><div class="big">✈️</div><h2>' + (r.edit ? (mine ? 'انعدلت إجازتك ✅' : 'انعدلت الإجازة ✅') : (mine ? 'انحفظت إجازتك 🎉' : 'انحفظت الإجازة 🎉')) + '</h2>' +
+      $('layer').innerHTML = '<div class="mask" onclick="if(event.target===this)closeLayer()"><div class="sheet"><div class="happy"><div class="big">✈️</div><h2>' + (r.ext ? (mine ? 'انمدّت إجازتك ✅' : 'انمدّت الإجازة ✅') : r.edit ? (mine ? 'انعدلت إجازتك ✅' : 'انعدلت الإجازة ✅') : (mine ? 'انحفظت إجازتك 🎉' : 'انحفظت الإجازة 🎉')) + '</h2>' +
         '<p><b>' + esc(r.range) + '</b></p>' + (mine ? (r.edit ? '<p>لا تنسى تعدّل طلب الإجازة بالموقع بعد 📝</p>' : '<p>لا تنسى ترفع طلب الإجازة بالموقع 📝</p>') + '<p>ونتمنى لك إجازة سعيدة يا أقوى طبيب 💪</p>' : '<p>ويوصل الدكتور إشعار.</p>') +
         '</div><div class="actions"><button class="btn pri" style="width:100%" onclick="' + (fk ? 'openForms(\'' + fk + '\',\'req\')' : 'closeLayer()') + '">' + (fk ? '📝 تمام — نموذج طلب الإجازة' : 'تمام') + '</button></div></div></div>';
       if (fk) {
-        store('hs_fa_req_' + fk, 1);
+        store('hs_fa_req_' + fk + '|' + localDate(), 1);
         setTimeout(function () { if ($('layer').querySelector('.happy')) openForms(fk, 'req'); }, 2200);
       }
     } else {
-      $('layer').innerHTML = '<div class="mask" onclick="if(event.target===this)closeLayer()"><div class="sheet"><div class="happy"><div class="big">📨</div><h2>' + (r.edit ? 'انرسل التعديل للمسؤول' : 'انرسل طلبك للمسؤول') + '</h2>' +
+      $('layer').innerHTML = '<div class="mask" onclick="if(event.target===this)closeLayer()"><div class="sheet"><div class="happy"><div class="big">📨</div><h2>' + (r.ext ? 'انرسل طلب التمديد للمسؤول' : r.edit ? 'انرسل التعديل للمسؤول' : 'انرسل طلبك للمسؤول') + '</h2>' +
         '<p><b>' + esc(r.range) + '</b></p>' + (r.long ? '<p>سيتم مراجعة الإجازة مع المسؤول المباشر لأنها أكثر من 3 أسابيع متصلة.</p>' : '') +
         (r.shortage ? '<p>لأن بيصير نقص بالأطباء في ' + r.shortage + (r.shortage === 1 ? ' يوم' : ' أيام') + '.</p>' : '') +
         '<p>الإجازة ما تنحسب إلا بعد موافقته، وبيوصلك إشعار لما يرد.</p></div><div class="actions"><button class="btn pri" style="width:100%" onclick="closeLayer()">تمام</button></div></div></div>';
