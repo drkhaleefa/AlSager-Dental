@@ -62,6 +62,14 @@ input,select{font-family:inherit;font-size:16px}
 .pnbody p{margin:0 0 8px}
 .pnsteps{margin:6px 0 0;padding-inline-start:22px}
 .pnsteps li{margin:3px 0}
+.sdays{margin-top:2px;display:block}
+.sdays>b{display:block;font-size:15px}
+.seg button{white-space:nowrap}
+.seg{display:flex;gap:6px;margin-top:6px}
+.seg button{flex:1;padding:11px 6px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font:inherit;font-size:15px;font-weight:800;color:var(--navy);cursor:pointer}
+.seg button.on{background:var(--sick-bg);border-color:var(--sick-bd);color:var(--sick-tx)}
+.shint{display:block;margin-top:6px;color:#6b7280;line-height:1.6}
+.ssum{margin-top:10px;padding:10px 12px;border-radius:12px;background:#fff7f7;border:1px solid var(--sick-bd);line-height:1.9;font-size:14.5px;color:var(--navy)}
 .pushbar{position:relative;margin:0 0 12px;padding:12px 14px 12px 40px;border-radius:14px;background:#1f3a6e;color:#fff;font-size:14px;line-height:1.6;font-weight:600}
 .pushbar .x{position:absolute;left:8px;top:8px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(255,255,255,.15);color:#fff;cursor:pointer}
 .pushbar .btn{margin-top:8px;background:#fff;color:#1f3a6e;font-weight:800;border:0}
@@ -782,7 +790,7 @@ function openAct(id, date, sh) {
   h += '<div class="opts">' +
     '<button class="opt st-start" data-t="start" onclick="pickType(this)">بداية الدوام<small>' + lbl.start + '</small></button>' +
     '<button class="opt st-end" data-t="end" onclick="pickType(this)">نهاية الدوام<small>' + (it.reduced ? lbl.rend + ' (ساعة)' : lbl.end) + '</small></button>' +
-    '<button class="opt st-sick" data-t="sick" onclick="pickType(this)">مرضي<small>يوم كامل</small></button>' +
+    '<button class="opt st-sick" data-t="sick" onclick="pickType(this)">مرضي<small>يوم أو أكثر</small></button>' +
     '<button class="opt st-casual" data-t="casual" onclick="pickType(this)">عرضي<small>' + (me.admin ? 'يوم كامل' : 'يحتاج موافقة') + '</small></button>' +
     '<button class="opt st-swap wide" data-t="swap" onclick="pickType(this)">⇄ تبديل الدوام<small>مع دكتور ثاني، أو نقل للفترة الثانية</small></button></div>' +
     '<div id="chk"></div><div class="actions"><button class="btn ghost" id="back" onclick="closeLayer()">رجوع</button><button class="btn pri" id="go" disabled>تأكيد</button></div></div></div>';
@@ -800,6 +808,7 @@ function pickType(el) {
   $('chk').innerHTML = '<div class="res" style="background:#f8fafc;border:1px solid var(--line)">جاري الفحص…</div>';
   call('check', { doctor_id: a.id, date: a.date, type: a.type }).then(function (c) {
     if (a.type !== S.act.type) return;
+    if (a.type === 'sick' && c.ok && c.sick && c.sick.days && c.sick.days.length) { a.chk = c; a.days = 1; return sickBox(); }
     var notes = (c.notes || []).filter(function (n) { return !/^بينلغي تلقائياً/.test(n); });
     var head = !c.ok ? '⛔ <b>' + esc(c.reason) + '</b>' : c.needsApproval ? '⏳ <b>الاستئذان ينقبل عند موافقة المسؤول</b>' : '✅ <b>تقدر تسجل</b>';
     var h = '<div class="res ' + (!c.ok ? 'bad' : c.needsApproval ? 'warn' : 'ok') + '">' + head + (notes.length ? '<br>' + notes.map(esc).join('<br>') : '') + '</div>';
@@ -816,6 +825,33 @@ function pickType(el) {
     if ($('force')) $('force').onchange = function () { a.force = this.checked; $('go').disabled = !this.checked; };
   }).catch(function (e) { $('chk').innerHTML = '<div class="res bad">' + esc(e.message) + '</div>'; });
 }
+
+/* ---------- مرضي: كم يوم + ملخص ---------- */
+function sickBox() {
+  var a = S.act, sk = a.chk.sick, days = sk.days, me = S.st.me;
+  var maxN = me.admin ? days.length : Math.max(1, Math.min(days.length, sk.max - sk.used));
+  var n = Math.min(a.days || 1, maxN), last = days[n - 1], sel = days.slice(0, n);
+  a.days = n;
+  var btns = days.slice(0, maxN).map(function (x, i) { return '<button type="button" class="' + (i + 1 === n ? 'on' : '') + '" onclick="sickDays(' + (i + 1) + ')">' + esc(x.dur) + '</button>'; }).join('');
+  var cx = [].concat.apply([], sel.map(function (x) { return (x.cancels || []).map(function (c) { c.day = x.label; return c; }); }));
+  var sh = sel.filter(function (x) { return x.short !== null && x.short !== undefined; });
+  var rep = sel.filter(function (x) { return x.replaces; });
+  var h = '<div class="res ok">✅ <b>تقدر تسجل</b></div><div class="sdays" style="margin-top:10px"><b>كم يوم مرضي؟</b><div class="seg">' + btns + '</div>' +
+    (days.length < 3 ? '<small class="shint">بعد ' + esc(days[days.length - 1].label) + ' ويكند أو عطلة أو مو يوم دوامك — إذا احتجت يوم بعده سجّله يومه، وينضم لنفس المرضي بمباشرة وحدة.</small>' : '') + '</div>' +
+    '<div class="ssum">🤒 <b>المرضي:</b> ' + (n === 1 ? esc(days[0].label) : 'من ' + esc(days[0].label) + ' إلى ' + esc(last.label)) +
+    '<br><b>المدة:</b> ' + esc(last.dur) + '<br><b>المباشرة:</b> ' + esc(last.retLabel) +
+    '<br><small>رصيد المرضي بعد هالطلب: ' + (sk.used + n) + ' من ' + sk.max + '</small></div>';
+  if (rep.length) h += '<div class="res warn" style="margin-top:8px">بينلغي المسجل لك: ' + rep.map(function (x) { return esc(x.replaces) + ' (' + esc(x.label) + ')'; }).join('، ') + '</div>';
+  if (cx.length) h += '<div class="res cx" style="margin-top:8px">⚠️ <b>إذا سجلت المرضي بيتم رفض ' + (cx.length === 1 ? 'هالاستئذان' : 'هالاستئذانات (' + cx.length + ')') + '</b> علشان الشفت ما ينزل عن ' + S.st.limits.min + ' أطباء:<br>' +
+    cx.map(function (x) { return '• د. ' + esc(x.name) + ' — ' + esc(TYPE_AR[x.type]) + ' (' + esc(x.day) + ')'; }).join('<br>') + '<br><small>ويوصلهم إيميل بالإلغاء</small></div>';
+  if (sh.length) h += '<div class="res warn" style="margin-top:8px">⚠️ بيصير نقص بالشفت: ' + sh.map(function (x) { return esc(x.label) + ' (' + x.short + ')'; }).join('، ') +
+    '<br><small>المرضي ينسجل عادي، ويوصل تنبيه للمسؤول علشان يرتب التغطية.</small></div>';
+  $('chk').innerHTML = h;
+  $('go').disabled = false;
+  $('go').textContent = cx.length ? 'قبول' : 'تأكيد';
+  $('back').textContent = cx.length ? 'رفض' : 'رجوع';
+}
+function sickDays(n) { S.act.days = n; sickBox(); }
 
 function swapChooser() {
   var a = S.act, other = a.sh === 'AM' ? 'PM' : 'AM';
@@ -853,12 +889,12 @@ function doSubmit() {
   $('go').disabled = true; $('go').textContent = '…';
   var t = a.type === 'swap' ? a.kind : a.type;
   if (!t) return;
-  call('submit', { doctor_id: a.id, date: a.date, type: t, partner: a.partner, force: a.force }).then(function (r) {
+  call('submit', { doctor_id: a.id, date: a.date, type: t, partner: a.partner, force: a.force, days: t === 'sick' ? (a.days || 1) : undefined }).then(function (r) {
     closeLayer();
-    var msg = r.request.status === 'pending' ? (t === 'swap' ? 'انرسل طلب التبديل للدكتور' : t === 'move' ? 'انرسل طلب النقل للمسؤول' : t === 'casual' ? 'انرسل طلب العرضي للمسؤول' : '⏳ انرسل طلب الاستئذان للمسؤول — ينقبل عند موافقته') : 'تم التسجيل ✅';
+    var msg = t === 'sick' && r.days > 1 ? 'تسجّل المرضي ' + (r.days === 2 ? 'يومين' : r.days + ' أيام') + ' ✅' : r.request.status === 'pending' ? (t === 'swap' ? 'انرسل طلب التبديل للدكتور' : t === 'move' ? 'انرسل طلب النقل للمسؤول' : t === 'casual' ? 'انرسل طلب العرضي للمسؤول' : '⏳ انرسل طلب الاستئذان للمسؤول — ينقبل عند موافقته') : 'تم التسجيل ✅';
     if (r.cancels) msg += ' — انلغى تلقائياً ' + r.cancels + ' استئذان';
     toast(msg); load();
-    if (S.st && S.st.forms && S.auth && r.request.doctor_id === S.auth.id && (t === 'sick' || (t === 'casual' && r.request.status === 'approved'))) setTimeout(function () { openForms(t + '|' + r.request.id); }, 350);
+    if (S.st && S.st.forms && S.auth && r.request.doctor_id === S.auth.id && (t === 'sick' || (t === 'casual' && r.request.status === 'approved'))) setTimeout(function () { openForms(r.formKey || (t + '|' + r.request.id)); }, 350);
   }).catch(function (e) { $('go').textContent = 'تأكيد'; $('chk').innerHTML = '<div class="res bad">⛔ ' + esc(e.message) + '</div>'; });
 }
 
