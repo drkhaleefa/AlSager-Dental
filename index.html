@@ -3,13 +3,13 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<title>استئذانات الصقر</title>
+<title>AlSager</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1f3a6e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="استئذانات الصقر">
+<meta name="apple-mobile-web-app-title" content="AlSager">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="icon" type="image/png" sizes="32x32" href="./icon-32.png">
@@ -33,7 +33,11 @@ input,select{font-family:inherit;font-size:16px}
 .wrap{max-width:1200px;margin:0 auto;padding:12px 12px 90px}
 .top{background:linear-gradient(135deg,#1f3a6e,#2f5fb3);color:#fff;padding:14px 16px 16px;border-radius:0 0 18px 18px;box-shadow:0 4px 14px rgba(31,58,110,.18)}
 .top .row{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:1200px;margin:0 auto}
-.top h1{font-size:17px;font-weight:800}
+.top h1{font-size:16px;font-weight:800;line-height:1.45}
+.chip-me.sub{display:inline-block;margin-top:6px;max-width:200px}
+.bellwrap{position:relative;display:inline-flex}
+.wdays{position:absolute;top:calc(100% + 5px);left:50%;transform:translateX(-50%);min-width:26px;height:26px;padding:0 6px;border-radius:13px;border:2px solid #fff;background:#10b981;color:#fff;font:inherit;font-size:12.5px;font-weight:800;line-height:22px;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+.top .row{padding-bottom:6px}
 .top small{display:block;font-size:12px;opacity:.85;font-weight:500}
 .iconbtn{background:rgba(255,255,255,.16);border:0;color:#fff;border-radius:12px;height:38px;min-width:38px;padding:0 10px;font-size:15px;position:relative;font-weight:600}
 .badge{position:absolute;top:-4px;left:-4px;background:#ef4444;color:#fff;border-radius:10px;font-size:11px;padding:0 6px;line-height:18px;font-weight:700}
@@ -355,7 +359,7 @@ function boot() {
 }
 
 function showLogin(err) {
-  $('app').innerHTML = '<div class="top"><div class="row"><div><h1>استئذانات قسم الأسنان</h1><small>مركز حمد الصقر الصحي (العديلية)</small></div></div></div>' +
+  $('app').innerHTML = '<div class="top"><div class="row"><div><h1>مركز حمد الصقر الصحي لطب الأسنان العديلية</h1></div></div></div>' +
     '<div class="wrap"><div class="login"><h2>تسجيل الدخول</h2><p>مرة وحدة بس — بعدها الموقع يتذكرك</p>' +
     '<div class="field"><label>اسمك</label><select id="lname"><option value="">… جاري التحميل</option></select></div>' +
     '<div class="field"><label>الرقم السري (تاريخ ميلادك — 4 أرقام)</label><input id="lpin" class="pin" type="password" inputmode="numeric" maxlength="8" autocomplete="off"></div>' +
@@ -393,7 +397,7 @@ function logout() { pushForget(); store('hs_scr', null); store('hs_lv', null); S
 
 function load(week) {
   return call('state', { week: week || S.week }).then(function (st) {
-    S.st = st; S.week = st.week; store('hs_state', st); render();
+    S.st = st; S.week = st.week; store('hs_state', st); setClock(st.now); render();
     if (!S.prefetched) { S.prefetched = true; setTimeout(prefetch, 150); }
     setTimeout(checkFormAlerts, 600);
   }).catch(function (e) {
@@ -402,13 +406,52 @@ function load(week) {
   });
 }
 
+function wdaysInfo() {
+  var w = S.st && S.st.workDays; if (!w) return;
+  toast('🟢 داومت ' + w.n + (w.n === 1 ? ' يوم' : w.n === 2 ? ' يومين' : w.n <= 10 ? ' أيام' : ' يوم') + ' بـ ' + w.year + ' حسب الجدول (بدون المرضي والعرضي والإجازات)');
+}
+/* ---------- ساعة الكويت: بعد ٩ بالليل دوام اليوم يخلص ويطلع «دوام باجر» ---------- */
+var CLK = null;
+function dAddC(t, n) { var d = new Date(Date.UTC(+t.slice(0, 4), +t.slice(5, 7) - 1, +t.slice(8, 10) + n)); return d.toISOString().slice(0, 10); }
+function dowC(t) { return new Date(Date.UTC(+t.slice(0, 4), +t.slice(5, 7) - 1, +t.slice(8, 10))).getUTCDay(); }
+function kwNow() {
+  if (CLK) { var d = new Date(CLK.base + (Date.now() - CLK.at)); return { date: d.toISOString().slice(0, 10), hour: d.getUTCHours() }; }
+  try {
+    var o = {}; new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kuwait', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hour12: false }).formatToParts(new Date()).forEach(function (x) { o[x.type] = x.value; });
+    return { date: o.year + '-' + o.month + '-' + o.day, hour: +o.hour % 24 };
+  } catch (e) { return { date: localDate(), hour: new Date().getHours() }; }
+}
+function setClock(stamp) {
+  var m = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}):(\d{2})/.exec(stamp || ''); if (!m) return;
+  CLK = { base: Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]), at: Date.now() };
+}
+/** اليوم «الفعلي» للترتيب، وأول يوم دوام جاي مع اسمه: اليوم / دوام باجر / الدوام الجاي */
+function dutyInfo() {
+  var k = kwNow(), eff = k.hour >= 21 ? dAddC(k.date, 1) : k.date, nd = eff;
+  for (var g = 0; g < 7 && (dowC(nd) === 5 || dowC(nd) === 6); g++) nd = dAddC(nd, 1);
+  return { now: k, eff: eff, next: nd, label: nd === k.date ? 'اليوم' : nd === dAddC(k.date, 1) ? 'دوام باجر' : 'الدوام الجاي' };
+}
+var DUTY_PHASE = '';
+setInterval(function () {
+  if (!S.st || !S.st.days) return;
+  var di = dutyInfo(), ph = di.eff + '|' + di.next;
+  if (!DUTY_PHASE) { DUTY_PHASE = ph; return; }
+  if (ph === DUTY_PHASE) return;
+  DUTY_PHASE = ph;
+  if ($('layer').innerHTML) return;
+  var cur = S.st.days.some(function (d) { return d.date === di.now.date || d.date === dAddC(di.now.date, -1); });
+  if (cur && !S.st.days.some(function (d) { return d.date >= di.eff; })) { S.week = null; load(); }
+  else load(S.week);
+}, 60000);
+
 /* ---------- main render ---------- */
 function render() {
   var st = S.st, me = st.me;
   var unread = st.notifs.filter(function (n) { return n.unread; }).length;
-  var h = '<div class="top"><div class="row"><div><h1>استئذانات قسم الأسنان</h1><small>' + esc(st.center) + '</small></div>' +
-    '<div style="display:flex;gap:6px;align-items:center"><span class="chip-me">د. ' + esc(me.name) + '</span>' +
-    '<button class="iconbtn" onclick="openNotifs()" title="الإشعارات">🔔' + (unread ? '<span class="badge">' + unread + '</span>' : '') + '</button>' +
+  var h = '<div class="top"><div class="row"><div><h1>مركز حمد الصقر الصحي لطب الأسنان العديلية</h1><span class="chip-me sub">د. ' + esc(me.name) + '</span></div>' +
+    '<div style="display:flex;gap:6px;align-items:center">' +
+    '<span class="bellwrap"><button class="iconbtn" onclick="openNotifs()" title="الإشعارات">🔔' + (unread ? '<span class="badge">' + unread + '</span>' : '') + '</button>' +
+    (st.workDays ? '<button class="wdays" onclick="wdaysInfo()" title="أيام دوامك بـ ' + st.workDays.year + '">' + st.workDays.n + '</button>' : '') + '</span>' +
     '<button class="iconbtn" onclick="logout()" title="خروج">⎋</button>' +
     (me.admin ? '<button class="iconbtn" id="menubtn" onclick="openMenu()" title="القائمة">☰' + (st.pending && st.pending.length ? '<span class="badge">' + st.pending.length + '</span>' : '') + '</button>' : '') +
     '</div></div></div><div class="wrap">' + pushBar();
@@ -641,9 +684,10 @@ function weekView() {
     return '<button class="wk' + (w.start === st.week ? ' on' : '') + '" onclick="pickWeek(\'' + w.start + '\')">' + esc(w.label) + '</button>';
   }).join('') + '</div>';
   if (!st.days.some(function (d) { return d.shifts.AM || d.shifts.PM; })) h += '<div class="panel empty">ما فيه جدول لهالأسبوع بعد</div>';
-  if (st.days.some(function (d) { return d.date === st.today; })) {
-    // الأسبوع الحالي: اليوم فوق وبعده الأيام الجاية، والأيام اللي راحت تنزل تحت مطوية
-    var upc = st.days.filter(function (d) { return d.date >= st.today; }), gone = st.days.filter(function (d) { return d.date < st.today; });
+  var di = dutyInfo(); S.duty = di; DUTY_PHASE = di.eff + '|' + di.next;
+  var upc = st.days.filter(function (d) { return d.date >= di.eff; }), gone = st.days.filter(function (d) { return d.date < di.eff; });
+  if (upc.length && gone.length) {
+    // الأسبوع الحالي: يوم الدوام الجاي فوق وبعده الأيام الجاية، واللي راحت (واليوم بعد ٩ بالليل) تنزل تحت مطوية
     h += '<div class="grid">' + upc.map(function (d) { return dayCard(d, me, st); }).join('') + '</div>';
     if (gone.length) h += '<div class="pastsep">الأيام اللي راحت</div><div class="grid">' + gone.map(function (d) { return pastCard(d, me, st); }).join('') + '</div>';
   } else h += '<div class="grid">' + st.days.map(function (d) { return dayCard(d, me, st); }).join('') + '</div>';
@@ -675,8 +719,8 @@ function pastCard(d, me, st) {
 function togglePast(t) { PAST_OPEN[t] = !PAST_OPEN[t]; render(); }
 
 function dayCard(d, me, st) {
-  var isToday = d.date === st.today;
-  var h = '<div class="day' + (isToday ? ' today' : '') + '"><div class="dayhead"><span>' + esc(d.label) + ' ' + esc(d.short) + '</span>' + (isToday ? '<span class="tag">اليوم</span>' : '') + '</div>';
+  var di = S.duty || dutyInfo(), isToday = d.date === di.next;
+  var h = '<div class="day' + (isToday ? ' today' : '') + '"><div class="dayhead"><span>' + esc(d.label) + ' ' + esc(d.short) + '</span>' + (isToday ? '<span class="tag">' + di.label + '</span>' : '') + '</div>';
   ['AM', 'PM'].forEach(function (sh) {
     var s = d.shifts[sh];
     if (!s) return;
