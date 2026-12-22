@@ -138,6 +138,13 @@ input,select{font-family:inherit;font-size:16px}
 .scr-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .scr-head h3{margin:0;color:var(--navy);font-size:18px}.scr-head small{color:var(--muted);font-weight:600}
 .seg{display:inline-flex;background:#eef2f8;border-radius:12px;padding:3px}
+.scr-ctl{display:flex;align-items:center;gap:8px}
+.pbell{position:relative;flex:none;width:42px;height:42px;padding:0;border-radius:12px;border:1px solid var(--line);background:#fff;font-size:20px;line-height:1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.pbell.on{background:#eefaf1;border-color:#bfe5cb}
+.pbell.off{background:#fff5f5;border-color:#f6cfcf}
+.pbell.off span{opacity:.75}
+.pbell.off::after{content:'';position:absolute;left:6px;right:6px;top:50%;height:3px;margin-top:-1.5px;border-radius:3px;background:#dc2626;transform:rotate(-45deg);box-shadow:0 0 0 1.5px #fff5f5}
+.pbell:disabled{opacity:.5}
 .seg button{border:0;background:transparent;padding:7px 14px;border-radius:10px;font-weight:700;color:var(--navy);font-size:14px}
 .seg button.on{background:var(--navy);color:#fff}
 .scr-docs{margin:10px 0 4px;font-size:13px;color:var(--muted);line-height:2}
@@ -577,8 +584,7 @@ function screenView() {
   var d = S.scr;
   if (!d) return '<div class="panel empty">جاري تحميل سجل الفحص…</div>';
   var h = '<div class="panel"><div class="scr-head"><div><h3>سجل مرضى الفحص</h3><small>' + esc(d.label) + (d.sheet ? ' · ' + esc(d.sheet) : '') + '</small></div>' +
-    '<div class="seg">' + ['AM', 'PM'].map(function (sh) { return '<button class="' + (d.shift === sh ? 'on' : '') + '" onclick="loadScreen(\'' + sh + '\')">' + (sh === 'AM' ? 'الصباحية' : 'المسائية') + '</button>'; }).join('') + '</div></div>';
-  h += '<div id="pushbox">' + pushBoxHtml() + '</div>';
+    '<div class="scr-ctl">' + pushBell() + '<div class="seg">' + ['AM', 'PM'].map(function (sh) { return '<button class="' + (d.shift === sh ? 'on' : '') + '" onclick="loadScreen(\'' + sh + '\')">' + (sh === 'AM' ? 'الصباحية' : 'المسائية') + '</button>'; }).join('') + '</div></div></div>';
   if (d.missing) return h + '<div class="empty" style="margin-top:14px">لم أجد ورقة «' + esc(d.missing) + '» في سجل الفحص لهذا اليوم.<br><small>إذا لم يُجهَّز السجل لهذا الأسبوع، تواصل مع المسؤول.</small></div></div>';
   var rows = d.rows || [];
   h += '<div class="scr-docs"><span>الأطباء:</span> ' + (d.head.docs.length ? d.head.docs.map(function (n) { return '<i>' + esc(n) + '</i>'; }).join('') : '—') +
@@ -1490,6 +1496,11 @@ function pushNudge() {
   if (st === 'off' && !S.pushChecked) { if (++PN_TRIES < 8) setTimeout(pushNudge, 1500); return; }
   if (store('hs_pn_day') === localDate()) return;
   if ($('layer').innerHTML) { if (++PN_TRIES < 8) setTimeout(pushNudge, 4000); return; }
+  store('hs_pn_day', localDate());
+  pushHelp(st);
+}
+/** نافذة شرح تفعيل التنبيهات حسب حالة الجهاز (تُستخدم في التذكير اليومي وعند الضغط على الجرس) */
+function pushHelp(st) {
   var why = '<p>يصلك تنبيه على شاشة جوالك <b>حتى لو كان التطبيق مغلقاً</b>: المرضى الجدد في عيادة الفحص، والموافقات، ونماذج الإجازات.</p>';
   var steps, act;
   if (st === 'off') {
@@ -1508,19 +1519,24 @@ function pushNudge() {
     steps = '<p>تعمل التنبيهات فقط من <b>تطبيق AlSager</b>. افتحه من الزر أدناه وثبّته على الشاشة الرئيسية، ثم فعّل التنبيهات.</p>';
     act = '<a class="btn pri" href="' + APP_URL + '" target="_blank" onclick="pnLater()">افتح تطبيق AlSager</a>';
   }
-  store('hs_pn_day', localDate());
   $('layer').innerHTML = '<div class="mask" onclick="if(event.target===this)pnLater()"><div class="sheet"><div class="happy"><div class="big">🔔</div><h2>فعّل التنبيهات</h2></div>' +
     '<div class="pnbody">' + steps + '</div><div class="actions"><button class="btn ghost" onclick="pnLater()">لاحقاً</button>' + act + '</div></div></div>';
 }
 function pnLater() { store('hs_pn_day', localDate()); closeLayer(); }
-function pushPaint() { if ($('pushbox')) $('pushbox').innerHTML = pushBoxHtml(); var b = $('pushbarw'); if (b) b.outerHTML = pushBar(); }
-function pushBoxHtml() {
-  var st = S.push;
-  if (st === 'on') return '<div class="pushbox on"><span>🔔 التنبيهات مفعّلة على هذا الجهاز</span><span><button class="btn ghost" onclick="pushTest(this)">تجربة</button> <button class="btn ghost" onclick="pushOff(this)">إيقاف</button></span></div>';
-  if (st === 'off') return '<div class="pushbox">🔔 <b>فعّل التنبيهات</b> — يصلك تنبيه على جوالك حتى لو كان التطبيق مغلقاً: المرضى الجدد، والموافقات، ونماذج الإجازات.<br><button class="btn pri" style="margin-top:6px" onclick="pushOn(this)">تفعيل التنبيهات</button></div>';
-  if (st === 'denied') return '<div class="pushbox warn">🔕 التنبيهات مغلقة لهذا التطبيق. فعّلها من <b>إعدادات الجوال ← الإشعارات ← AlSager</b>، ثم ارجع إلى هنا.</div>';
-  if (st === 'install') return '<div class="pushbox warn">🔔 لكي يصلك تنبيه المرضى على الآيفون: ثبّت التطبيق على <b>الشاشة الرئيسية</b> وافتحه من الأيقونة، ثم فعّل التنبيهات من هنا.</div>';
-  return '';
+function pushPaint() { var g = $('pbell'); if (g) g.outerHTML = pushBell(); var b = $('pushbarw'); if (b) b.outerHTML = pushBar(); }
+/** جرس التنبيهات بجانب «الصباحية»: عادي = مفعّلة، عليه خط أحمر = غير مفعّلة */
+function pushBell() {
+  var on = IS_PWA && S.push === 'on';
+  return '<button class="pbell ' + (on ? 'on' : 'off') + '" id="pbell" onclick="pushBellTap(this)" aria-label="' + (on ? 'التنبيهات مفعّلة' : 'التنبيهات غير مفعّلة — اضغط للتفعيل') + '"><span>🔔</span></button>';
+}
+function pushBellTap(btn) {
+  var st = !IS_PWA ? 'app' : S.push;
+  if (st === 'off') return pushOn(btn);   // الطلب لازم يكون من نفس الضغطة (آيفون)
+  if (st === 'na') return toast('هذا الجهاز لا يدعم التنبيهات');
+  if (st !== 'on') return pushHelp(st);
+  $('layer').innerHTML = '<div class="mask" onclick="if(event.target===this)closeLayer()"><div class="sheet"><div class="happy"><div class="big">🔔</div><h2>التنبيهات مفعّلة</h2></div>' +
+    '<div class="pnbody"><p>يصلك تنبيه على هذا الجهاز حتى لو كان التطبيق مغلقاً: المرضى الجدد في عيادة الفحص، والموافقات، ونماذج الإجازات.</p></div>' +
+    '<div class="actions"><button class="btn ghost" onclick="closeLayer()">إغلاق</button><button class="btn ghost" onclick="pushTest(this)">🔔 تجربة</button><button class="btn red" onclick="closeLayer();pushOff(null)">🔕 إيقاف</button></div></div></div>';
 }
 function pushBar() {
   if (S.push !== 'off' || store('hs_push_x') === 1) return '<span id="pushbarw"></span>';
