@@ -61,6 +61,10 @@ input,select{font-family:inherit;font-size:16px}
 .lv-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px;margin:10px 0}
 .lv-stats div{background:#f4f8ff;border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center}
 .lv-stats b{display:block;font-size:22px;color:var(--navy)}.lv-stats span{font-size:12px;color:var(--muted);font-weight:700}
+.lvtop h3{margin-bottom:8px}
+.lv-stats.sm{gap:6px;margin:0 0 10px}.lv-stats.sm div{padding:5px 4px;border-radius:10px}.lv-stats.sm b{font-size:17px;line-height:1.25}.lv-stats.sm span{font-size:11px}
+.lvbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}.lvbtns.one{grid-template-columns:1fr}.lvbtns .btn{padding:10px 6px}
+.lvempty{padding:12px 0 4px!important;font-size:13px}
 .lv-item{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:8px;background:#fff}
 .lv-item .t{font-weight:800;color:var(--navy);font-size:14.5px}.lv-item .s{font-size:12.5px;color:var(--muted);margin-top:2px}
 .lv-item .b{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
@@ -391,6 +395,7 @@ function load(week) {
   return call('state', { week: week || S.week }).then(function (st) {
     S.st = st; S.week = st.week; store('hs_state', st); render();
     if (!S.prefetched) { S.prefetched = true; setTimeout(prefetch, 150); }
+    setTimeout(checkFormAlerts, 600);
   }).catch(function (e) {
     if (/الرقم السري|الحساب|سجّل/.test(e.message)) { store('hs_auth', null); S.auth = null; showLogin(e.message); }
     else { $('app').innerHTML = '<div class="wrap"><div class="panel empty">' + esc(e.message) + '<br><br><button class="btn ghost" onclick="load()">إعادة المحاولة</button></div></div>'; }
@@ -823,13 +828,13 @@ var FORM_POS = {
   ret: { date: [188, 255], cells: { name: [950, 322, 234], file: [593, 322, 184], civil: [202, 322, 248], nat: [950, 410, 234], grade: [593, 410, 184], title: [202, 410, 248], phone: [950, 500, 234], work: [593, 500, 184], hired: [202, 500, 248] }, from: [948, 655], to: [430, 630], dur: [190, 651], ret: [893, 733] }
 };
 function fmMask(inner) { return '<div class="mask" onclick="if(event.target===this)closeLayer()"><div class="sheet">' + inner + '</div></div>'; }
-function openForms(focus) {
+function openForms(focus, kind) {
   FM_NEXT = null;
   $('layer').innerHTML = fmMask('<h2>📄 نماذج الإجازات</h2><div class="empty">جاري التحميل…</div>');
   call('forms').then(function (r) {
     FM = r;
     var i = focus ? FM.items.map(function (x) { return x.key; }).indexOf(focus) : -1;
-    if (i >= 0 && !FM.items[i].pending) formGo(i, 'req'); else drawForms();
+    if (i >= 0 && !FM.items[i].pending && (kind !== 'ret' || FM.items[i].retReady)) formGo(i, kind || 'req'); else drawForms();
   }).catch(function (e) { $('layer').innerHTML = fmMask('<h2>📄 نماذج الإجازات</h2><div class="res bad">⛔ ' + esc(e.message) + '</div><div class="actions"><button class="btn ghost" onclick="closeLayer()">إغلاق</button></div>'); });
 }
 function drawForms() {
@@ -869,6 +874,7 @@ function formGo(i, kind) {
 }
 function renderForm(x, kind) {
   var P = FORM_POS[kind], K = 2;
+  store('hs_f' + (kind === 'ret' ? 'o_ret_' : 'a_req_') + x.key, 1);
   $('layer').innerHTML = fmMask('<h2>📄 جاري تجهيز النموذج…</h2>');
   var img = new Image();
   img.crossOrigin = 'anonymous';
@@ -919,6 +925,30 @@ function formPrint() {
   pa.innerHTML = '<img alt="">';
   var im = pa.firstChild; im.onload = function () { setTimeout(function () { window.print(); }, 150); }; im.src = F.url;
 }
+
+/** أول ما يفتح التطبيق: نموذج طلب الإجازة لما تنقبل، و«أهلاً برجعتك» يوم المباشرة */
+var FA_SEEN = {};
+function checkFormAlerts() {
+  var st = S.st; if (!st || !st.forms || !st.formAlerts || !st.formAlerts.length) return;
+  if ($('layer').innerHTML) return;
+  var today = localDate();
+  for (var k = 0; k < st.formAlerts.length; k++) {
+    var a = st.formAlerts[k], id = a.kind + '|' + a.key;
+    if (FA_SEEN[id]) continue;
+    if (a.kind === 'req') {
+      if (store('hs_fa_req_' + a.key)) continue;
+      FA_SEEN[id] = 1; store('hs_fa_req_' + a.key, 1);
+      toast('✅ انقبلت إجازتك — هذا نموذج طلب الإجازة'); openForms(a.key, 'req'); return;
+    }
+    if (store('hs_fo_ret_' + a.key) || store('hs_fd_' + a.key) === today) continue;
+    FA_SEEN[id] = 1;
+    $('layer').innerHTML = '<div class="mask" onclick="if(event.target===this)retLater(\'' + esc(a.key) + '\')"><div class="sheet"><div class="happy"><div class="big">👋</div><h2>أهلاً برجعتك</h2>' +
+      '<p><b>نموذج إعلام العودة جاهز</b></p><p>' + esc(a.typeAr) + ' · ' + esc(a.label) + '</p><p>المباشرة: ' + esc(a.retLabel) + '</p></div>' +
+      '<div class="actions"><button class="btn ghost" onclick="retLater(\'' + esc(a.key) + '\')">بعدين</button><button class="btn pri" onclick="openForms(\'' + esc(a.key) + '\',\'ret\')">📄 افتح النموذج</button></div></div></div>';
+    return;
+  }
+}
+function retLater(key) { store('hs_fd_' + key, localDate()); closeLayer(); }
 
 /* ---------- notifications ---------- */
 function openNotifs() {
@@ -1140,14 +1170,13 @@ function leavesView() {
   if (!lv) return '<div class="panel empty">جاري تحميل الإجازات…</div>';
   var me = lv.me, st = lv.stats, h = '';
   if (me.admin && lv.pending && lv.pending.length) h += '<div class="panel"><h3>⏳ إجازات بانتظار موافقتك (' + lv.pending.length + ')</h3>' + lv.pending.map(leavePendHtml).join('') + '</div>';
-  if (S.st && S.st.forms) h += '<div class="panel"><h3>📄 نماذج الإجازات</h3><div style="font-size:13px;color:var(--muted);margin:-2px 0 10px">طلب الإجازة وإعلام العودة (مرضي · عرضي · دورية) — تطلع معبّية وجاهزة للطباعة</div><button class="btn pri" style="width:100%" onclick="openForms()">📄 فتح النماذج</button></div>';
-  h += '<div class="panel"><div class="yhead"><h3>✈️ إجازاتي الدورية ' + lv.year + '</h3></div>';
-  h += '<div class="lv-stats"><div><b>' + st.count + '</b><span>عدد الإجازات</span></div><div><b>' + st.days + '</b><span>أيام معتمدة</span></div>' +
-    '<div><b>' + st.pending + '</b><span>بانتظار الموافقة</span></div>' +
-    (st.balance !== null ? '<div><b>' + Math.max(0, st.balance - st.days - st.pendingDays) + '</b><span>باقي من رصيد ' + st.balance + '</span></div>' : '') + '</div>';
-  h += '<button class="btn pri" style="width:100%" onclick="openLeaveForm()">+ إجازة دورية جديدة ✈️</button>';
+  h += '<div class="panel lvtop"><h3>✈️ إجازاتي الدورية ' + lv.year + '</h3>';
+  h += '<div class="lv-stats sm"><div><b>' + st.count + '</b><span>عدد الإجازات</span></div><div><b>' + st.days + '</b><span>أيام معتمدة</span></div>' +
+    '<div><b>' + st.pending + '</b><span>بانتظار</span></div>' +
+    (st.balance !== null ? '<div><b>' + Math.max(0, st.balance - st.days - st.pendingDays) + '</b><span>باقي من ' + st.balance + '</span></div>' : '') + '</div>';
+  h += '<div class="lvbtns' + (S.st && S.st.forms ? '' : ' one') + '"><button class="btn pri" onclick="openLeaveForm()">+ إجازة جديدة</button>' + (S.st && S.st.forms ? '<button class="btn ghost" onclick="openForms()">📄 النماذج</button>' : '') + '</div>';
   if (lv.mine.length) h += lv.mine.map(function (l) { return leaveItemHtml(l, false); }).join('');
-  else h += '<div class="empty" style="margin-top:10px">ما عندك إجازات دورية مسجلة بـ ' + lv.year + '</div>';
+  else h += '<div class="empty lvempty">ما عندك إجازات دورية مسجلة بـ ' + lv.year + '</div>';
   h += '</div>';
   // التقويم السنوي
   h += '<div class="panel"><div class="yhead"><h3>📅 تقويم الإجازات</h3><div class="ysw">' + lv.years.map(function (y) { return '<button class="' + (y === lv.year ? 'on' : '') + '" onclick="loadLeaves(' + y + ')">' + y + '</button>'; }).join('') + '</div></div>' +
@@ -1303,9 +1332,14 @@ function lfSave(send) {
     S.lv = null; loadLeaves(S.lf && S.lf.from ? +S.lf.from.slice(0, 4) : null, true); load();
     var mine = !S.st.me.admin || S.lf.doctor_id === S.st.me.id;
     if (r.status === 'approved') {
+      var fk = mine && S.st.forms && r.id ? 'periodic|' + r.id : '';
       $('layer').innerHTML = '<div class="mask" onclick="if(event.target===this)closeLayer()"><div class="sheet"><div class="happy"><div class="big">✈️</div><h2>' + (r.edit ? (mine ? 'انعدلت إجازتك ✅' : 'انعدلت الإجازة ✅') : (mine ? 'انحفظت إجازتك 🎉' : 'انحفظت الإجازة 🎉')) + '</h2>' +
         '<p><b>' + esc(r.range) + '</b></p>' + (mine ? (r.edit ? '<p>لا تنسى تعدّل طلب الإجازة بالموقع بعد 📝</p>' : '<p>لا تنسى ترفع طلب الإجازة بالموقع 📝</p>') + '<p>ونتمنى لك إجازة سعيدة يا أقوى طبيب 💪</p>' : '<p>ويوصل الدكتور إشعار.</p>') +
-        '</div><div class="actions"><button class="btn pri" style="width:100%" onclick="closeLayer()">تمام</button></div></div></div>';
+        '</div><div class="actions"><button class="btn pri" style="width:100%" onclick="' + (fk ? 'openForms(\'' + fk + '\',\'req\')' : 'closeLayer()') + '">' + (fk ? '📝 تمام — نموذج طلب الإجازة' : 'تمام') + '</button></div></div></div>';
+      if (fk) {
+        store('hs_fa_req_' + fk, 1);
+        setTimeout(function () { if ($('layer').querySelector('.happy')) openForms(fk, 'req'); }, 2200);
+      }
     } else {
       $('layer').innerHTML = '<div class="mask" onclick="if(event.target===this)closeLayer()"><div class="sheet"><div class="happy"><div class="big">📨</div><h2>' + (r.edit ? 'انرسل التعديل للمسؤول' : 'انرسل طلبك للمسؤول') + '</h2>' +
         '<p><b>' + esc(r.range) + '</b></p>' + (r.long ? '<p>سيتم مراجعة الإجازة مع المسؤول المباشر لأنها أكثر من 3 أسابيع متصلة.</p>' : '') +
