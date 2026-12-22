@@ -159,6 +159,11 @@ input,select{font-family:inherit;font-size:16px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}
 .day{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
 .day.today{border:2px solid var(--blue);box-shadow:0 4px 16px rgba(47,95,179,.14)}
+.pastsep{font-size:12.5px;color:var(--muted);margin:16px 4px 8px;display:flex;align-items:center;gap:8px}.pastsep:after{content:"";flex:1;border-top:1px dashed #cbd5e1}
+.pasthead{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;background:#f1f5f9;border:1px solid #e2e8f0;border-radius:12px;padding:11px 14px;font:inherit;font-size:14px;font-weight:600;color:#475569;cursor:pointer;text-align:right}
+.pasthead .pm{font-size:12.5px;font-weight:500;color:#64748b}
+.pastwrap .day{background:#fbfcfe}
+.pastfold{width:100%;background:none;border:0;font:inherit;font-size:12.5px;color:var(--muted);padding:6px;cursor:pointer}
 .dayhead{background:var(--sky);padding:8px 12px;display:flex;justify-content:space-between;align-items:center;font-weight:800;color:var(--navy)}
 .dayhead .tag{background:var(--blue);color:#fff;border-radius:10px;font-size:11px;padding:1px 8px}
 .shift{padding:8px 10px 10px;border-top:1px solid var(--line)}
@@ -631,7 +636,12 @@ function weekView() {
     return '<button class="wk' + (w.start === st.week ? ' on' : '') + '" onclick="pickWeek(\'' + w.start + '\')">' + esc(w.label) + '</button>';
   }).join('') + '</div>';
   if (!st.days.some(function (d) { return d.shifts.AM || d.shifts.PM; })) h += '<div class="panel empty">ما فيه جدول لهالأسبوع بعد</div>';
-  h += '<div class="grid">' + st.days.map(function (d) { return dayCard(d, me, st); }).join('') + '</div>';
+  if (st.days.some(function (d) { return d.date === st.today; })) {
+    // الأسبوع الحالي: اليوم فوق وبعده الأيام الجاية، والأيام اللي راحت تنزل تحت مطوية
+    var upc = st.days.filter(function (d) { return d.date >= st.today; }), gone = st.days.filter(function (d) { return d.date < st.today; });
+    h += '<div class="grid">' + upc.map(function (d) { return dayCard(d, me, st); }).join('') + '</div>';
+    if (gone.length) h += '<div class="pastsep">الأيام اللي راحت</div><div class="grid">' + gone.map(function (d) { return pastCard(d, me, st); }).join('') + '</div>';
+  } else h += '<div class="grid">' + st.days.map(function (d) { return dayCard(d, me, st); }).join('') + '</div>';
   h += '<button class="notesbtn" onclick="S.notesOpen=!S.notesOpen;render()"><span>📝 ملاحظات الأسبوع' + (st.trainees.length ? ' والمتدربون' : '') + (st.notes.length ? ' (' + st.notes.length + ')' : '') + '</span><span>' + (S.notesOpen ? '▲ إخفاء' : '▼ عرض') + '</span></button>';
   if (S.notesOpen) {
     h += '<div class="panel" style="margin-top:6px">' + (st.notes.length ? '' : '<div style="color:var(--muted);font-size:13px">ما في ملاحظات لهالأسبوع</div>') + st.notes.map(function (n) {
@@ -646,6 +656,18 @@ function weekView() {
   if (!store('hs_tip')) h += '<div class="tip"><span>📱 <b>حطه على شاشة تلفونك:</b> آيفون: Safari ← زر المشاركة ← «إضافة إلى الشاشة الرئيسية». أندرويد: Chrome ← ⋮ ← «إضافة إلى الشاشة الرئيسية».</span><button class="btn ghost" style="padding:4px 10px" onclick="store(\'hs_tip\',1);render()">تم</button></div>';
   return h;
 }
+
+var PAST_OPEN = {};
+function pastCard(d, me, st) {
+  var t = d.date, mine = '';
+  ['AM', 'PM'].forEach(function (sh) {
+    var s = d.shifts[sh]; if (!s || mine) return;
+    [].concat.apply([], s.clinics).concat(s.absent || []).forEach(function (p) { if (!mine && p.id === me.id && p.req) mine = SUB_AR[p.req.type] || TYPE_AR[p.req.type] || ''; });
+  });
+  if (PAST_OPEN[t]) return '<div class="pastwrap">' + dayCard(d, me, st) + '<button class="pastfold" onclick="togglePast(\'' + t + '\')">▴ طيّ ' + esc(d.label) + '</button></div>';
+  return '<button class="pasthead" onclick="togglePast(\'' + t + '\')"><span>' + esc(d.label) + ' ' + esc(d.short) + '</span><span class="pm">' + (mine ? esc(mine) + ' · ' : '') + '▾</span></button>';
+}
+function togglePast(t) { PAST_OPEN[t] = !PAST_OPEN[t]; render(); }
 
 function dayCard(d, me, st) {
   var isToday = d.date === st.today;
@@ -782,7 +804,7 @@ function doSubmit() {
     var msg = r.request.status === 'pending' ? (t === 'swap' ? 'انرسل طلب التبديل للدكتور' : t === 'move' ? 'انرسل طلب النقل للمسؤول' : t === 'casual' ? 'انرسل طلب العرضي للمسؤول' : '⏳ انرسل طلب الاستئذان للمسؤول — ينقبل عند موافقته') : 'تم التسجيل ✅';
     if (r.cancels) msg += ' — انلغى تلقائياً ' + r.cancels + ' استئذان';
     toast(msg); load();
-    if (S.st && S.st.forms && (t === 'sick' || (t === 'casual' && r.request.status === 'approved'))) setTimeout(function () { openForms(t + '|' + r.request.id); }, 350);
+    if (S.st && S.st.forms && S.auth && r.request.doctor_id === S.auth.id && (t === 'sick' || (t === 'casual' && r.request.status === 'approved'))) setTimeout(function () { openForms(t + '|' + r.request.id); }, 350);
   }).catch(function (e) { $('go').textContent = 'تأكيد'; $('chk').innerHTML = '<div class="res bad">⛔ ' + esc(e.message) + '</div>'; });
 }
 
