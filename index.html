@@ -252,6 +252,13 @@ input,select{font-family:inherit;font-size:16px}
 .fitem .ft{font-size:14.5px}.fitem .fd{color:var(--muted);font-size:12.5px}
 .fitem .fs{font-size:12.5px;color:var(--muted);margin-top:4px}.fitem .fs.warn{color:#b45309}
 .fitem .fb{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.fitem .fb .btn{padding:9px 6px;font-size:13.5px}
+.fitem .fb.one{grid-template-columns:1fr}.fitem .fs.ok{color:#15803d}
+.upbox{border:1.5px dashed #9fb3d9;border-radius:14px;padding:12px;background:#f7faff;margin:10px 0}
+.upbox .upt{font-weight:800;color:#1f3a6e;font-size:15.5px}.upbox .uph{font-size:12.5px;color:var(--muted);margin-top:3px;line-height:1.7}
+.upf{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:7px 10px;margin-top:7px;font-size:13.5px}
+.upf span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.upf .x{flex:none;border:0;background:#fee2e2;color:#991b1b;border-radius:8px;width:30px;height:30px;font-size:14px;cursor:pointer}
+.upadd{display:block;text-align:center;margin-top:9px;cursor:pointer}
+.pdfpages{display:flex;gap:6px;justify-content:center;margin:10px 0 2px;flex-wrap:wrap}.pdfpages span{border:1px solid var(--line);border-radius:6px;background:#fff;padding:14px 6px;font-size:11.5px;width:64px;text-align:center}.pdfpages span.r{background:#eef4ff;border-color:#9fb3d9;font-weight:700}
 .fview{position:fixed;inset:0;background:#e9eef7;z-index:60;display:flex;flex-direction:column}
 .fvbar{display:flex;gap:10px;align-items:center;padding:10px 12px;padding-top:calc(10px + env(safe-area-inset-top));background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.08)}
 .fvbar b{flex:1;font-size:15px}
@@ -293,6 +300,7 @@ input,select{font-family:inherit;font-size:16px}
 .notif{padding:9px 4px;border-bottom:1px solid #eef1f6;font-size:14px}
 .notif.un{background:#f1f6ff;border-radius:8px;padding:9px 8px}
 .notif small{display:block;color:var(--muted);font-size:11.5px;direction:ltr;text-align:right}
+.notif.go{cursor:pointer}.notif .ngo{display:inline-block;margin-top:6px;background:#1f3a6e;color:#fff;border-radius:10px;padding:5px 12px;font-size:13px;font-weight:700}
 table.t{width:100%;border-collapse:collapse;font-size:13px;background:#fff}
 table.t th{background:var(--sky);color:var(--navy);padding:7px 6px;font-weight:800;border:1px solid #c8d3e6;white-space:nowrap}
 table.t td{border:1px solid #e1e7f0;padding:6px;text-align:center}
@@ -366,7 +374,7 @@ function closeLayer() { $('layer').innerHTML = ''; }
 function boot() {
   if (MODE === 'public') return bootPublic();
   if (MODE === 'act') return bootAct();
-  try { var qt = new URLSearchParams(location.search).get('tab'); if (['screen', 'leaves', 'pending'].indexOf(qt) >= 0) S.tab = qt; } catch (e) {}
+  try { var qs = new URLSearchParams(location.search), qt = qs.get('tab'); if (['screen', 'leaves', 'pending'].indexOf(qt) >= 0) S.tab = qt; S.retKey = qs.get('ret') || null; } catch (e) {}
   pushInit();
   S.auth = store('hs_auth');
   if (S.auth) {
@@ -421,7 +429,7 @@ function load(week) {
   return call('state', { week: week || S.week }).then(function (st) {
     S.st = st; S.week = st.week; store('hs_state', st); setClock(st.now); render();
     if (!S.prefetched) { S.prefetched = true; setTimeout(prefetch, 150); }
-    setTimeout(checkFormAlerts, 600);
+    setTimeout(function () { if (S.retKey && st.forms) { var k = S.retKey; S.retKey = null; closeLayer(); openForms(k, 'ret'); } else checkFormAlerts(); }, 600);
     setTimeout(pushNudge, 2500);
   }).catch(function (e) {
     if (/الرقم السري|الحساب|سجّل/.test(e.message)) { store('hs_auth', null); S.auth = null; showLogin(e.message); }
@@ -927,7 +935,9 @@ function openForms(focus, kind) {
   $('layer').innerHTML = fmMask('<h2>📄 نماذج الإجازات</h2><div class="empty">جاري التحميل…</div>');
   call('forms').then(function (r) {
     FM = r;
-    var i = focus ? FM.items.map(function (x) { return x.key; }).indexOf(focus) : -1;
+    var i = -1;
+    if (typeof focus === 'function') { for (var j = 0; j < FM.items.length; j++) if (focus(FM.items[j])) { i = j; break; } }
+    else if (focus) i = FM.items.map(function (x) { return x.key; }).indexOf(focus);
     if (i >= 0 && !FM.items[i].pending && (kind !== 'ret' || FM.items[i].retReady)) formGo(i, kind || 'req'); else drawForms();
   }).catch(function (e) { $('layer').innerHTML = fmMask('<h2>📄 نماذج الإجازات</h2><div class="res bad">⛔ ' + esc(e.message) + '</div><div class="actions"><button class="btn ghost" onclick="closeLayer()">إغلاق</button></div>'); });
 }
@@ -941,11 +951,14 @@ function drawForms() {
   } else if (r.consent === 'no') h += '<div class="res warn" style="font-size:13px">لن تُطبع بياناتك الوظيفية (تكتبها بيدك) · <a href="#" onclick="askConsent();return false">تغيير</a></div>';
   if (!r.items.length) h += '<div class="empty">لا توجد لديك إجازات مرضية أو عرضية أو دورية في آخر ٤ أشهر</div>';
   h += r.items.map(function (x, i) {
+    var per = x.type === 'periodic', sick = x.type === 'sick';
     return '<div class="fitem"><div class="ft"><b>' + ic[x.type] + ' ' + esc(x.typeAr) + '</b> · ' + esc(x.label) + ' <span class="fd">(' + esc(x.dur) + ')</span></div>' +
-      (x.pending ? '<div class="fs warn">⏳ تظهر النماذج بعد موافقة المسؤول</div>' :
-        '<div class="fs">المباشرة: ' + esc(x.retLabel) + '</div><div class="fb"><button class="btn pri" onclick="formGo(' + i + ',\'req\')">📝 طلب الإجازة</button>' +
-        '<button class="btn ' + (x.retReady ? 'pri' : 'ghost') + '"' + (x.retReady ? '' : ' disabled') + ' onclick="formGo(' + i + ',\'ret\')">↩️ إعلام العودة</button></div>' +
-        (x.retReady ? '' : '<div class="fs">يُفتح إعلام العودة من ' + esc(x.retOpen) + '</div>')) + '</div>';
+      (x.pending ? '<div class="fs warn">⏳ ' + (per ? 'تظهر النماذج' : 'يظهر إعلام العودة') + ' بعد موافقة المسؤول</div>' :
+        '<div class="fs">المباشرة: ' + esc(x.retLabel) + '</div><div class="fb' + (per ? '' : ' one') + '">' +
+        (per ? '<button class="btn pri" onclick="formGo(' + i + ',\'req\')">📝 طلب الإجازة</button>' : '') +
+        '<button class="btn ' + (x.retReady ? 'pri' : 'ghost') + '"' + (x.retReady ? '' : ' disabled') + ' onclick="formGo(' + i + ',\'ret\')">↩️ إعلام العودة' + (sick ? ' + المرضية' : '') + '</button></div>' +
+        (!x.retReady ? '<div class="fs">يُفتح إعلام العودة من ' + esc(x.retOpen) + (sick ? '، وتُرفع معه المرضية' : '') + '</div>' :
+          sick ? (x.cert ? '<div class="fs ok">✅ رُفعت المرضية وحُفظ الملف لدى المسؤول</div>' : '<div class="fs warn">📎 ارفع المرضية ليصدر إعلام العودة</div>') : '')) + '</div>';
   }).join('');
   h += '<div class="actions"><button class="btn ghost" onclick="closeLayer()">إغلاق</button></div>';
   $('layer').innerHTML = fmMask(h);
@@ -964,12 +977,20 @@ function setConsent(yes) {
 }
 function formGo(i, kind) {
   if (!FM.consent) return askConsent(function () { formGo(i, kind); });
-  renderForm(FM.items[i], kind);
+  var x = FM.items[i];
+  if (kind === 'req' && x.type !== 'periodic') return drawForms();   // المرضي والعرضي: إعلام العودة فقط
+  if (kind === 'ret' && x.type === 'sick') return openSickRet(i);
+  renderForm(x, kind);
 }
 function renderForm(x, kind) {
-  var P = FORM_POS[kind], K = 2;
   store('hs_f' + (kind === 'ret' ? 'o_ret_' : 'a_req_') + x.key, 1);
   $('layer').innerHTML = fmMask('<h2>📄 جاري تجهيز النموذج…</h2>');
+  formCanvas(x, kind, function (cv) { showForm(cv, x, kind); },
+    function () { toast('تعذّر تحميل صورة النموذج — تأكد من الاتصال بالإنترنت وحاول مرة أخرى'); drawForms(); });
+}
+/** يرسم النموذج معبّأً على لوحة (canvas) بحجم الصفحة */
+function formCanvas(x, kind, done, fail) {
+  var P = FORM_POS[kind], K = 2;
   var img = new Image();
   img.crossOrigin = 'anonymous';
   img.onload = function () {
@@ -992,10 +1013,115 @@ function renderForm(x, kind) {
     put(x.toL, P.to[0], P.to[1], 'right', 0, 24);
     put(x.dur, P.dur[0], P.dur[1], 'right', 0, 24);
     if (kind === 'ret') put(x.retL, P.ret[0], P.ret[1], 'right', 0, 24);
-    showForm(cv, x, kind);
+    done(cv);
   };
-  img.onerror = function () { toast('تعذّر تحميل صورة النموذج — تأكد من الاتصال بالإنترنت وحاول مرة أخرى'); drawForms(); };
+  img.onerror = function () { fail(); };
   img.src = FM.base + kind + '_' + x.type + '.jpg';
+}
+
+/* ---------- العودة من المرضي: رفع المرضية (PDF) ← ملف واحد: المرضيات ثم إعلام العودة ---------- */
+var SR = null, PDFLIB_URL = 'https://drkhaleefa.github.io/AlSager-Dental/lib/pdf-lib.min.js';
+function openSickRet(i) { SR = { i: i, files: [], redo: false }; drawSickRet(); }
+function drawSickRet(msg) {
+  var x = FM.items[SR.i];
+  var h = '<h2>↩️ إعلام العودة · مرضي</h2><div class="sub">' + esc(x.label) + ' (' + esc(x.dur) + ') · المباشرة: ' + esc(x.retLabel) + '</div>';
+  if (x.cert && !SR.redo) {
+    h += '<div class="res ok" style="line-height:1.8">✅ رفعت المرضية' + (x.cert.certs > 1 ? ' (' + x.cert.certs + ')' : '') + '، وحُفظ الملف لدى المسؤول.</div>' +
+      '<div class="actions"><button class="btn ghost" onclick="drawForms()">رجوع</button><button class="btn ghost" onclick="SR.redo=true;drawSickRet()">🔁 رفع من جديد</button>' +
+      '<button class="btn pri" id="sk_get" onclick="sickGet(this)">📄 فتح الملف</button></div>';
+  } else {
+    h += '<div class="upbox"><div class="upt">📎 الرجاء رفع المرضية</div>' +
+      '<div class="uph">ملف PDF (تؤخذ الصفحة الأولى من كل مرضية). إذا كانت لديك أكثر من إجازة مرضية متتالية فارفعها كلها بالترتيب، ويكون إعلام العودة آخر صفحة في الملف.</div>' +
+      SR.files.map(function (f, k) { return '<div class="upf"><span>📄 مرضية ' + (k + 1) + ' — ' + esc(f.name) + '</span><button class="x" aria-label="حذف" onclick="sickDel(' + k + ')">✕</button></div>'; }).join('') +
+      '<label class="btn ghost upadd">➕ ' + (SR.files.length ? 'إضافة مرضية أخرى' : 'اختيار ملف المرضية') +
+      '<input type="file" id="sk_file" accept="application/pdf,.pdf,image/*" multiple style="display:none" onchange="sickAdd(this)"></label></div>' +
+      (msg ? '<div class="res bad">⛔ ' + esc(msg) + '</div>' : '') +
+      '<div class="actions"><button class="btn ghost" onclick="drawForms()">رجوع</button>' +
+      '<button class="btn pri" id="sk_go"' + (SR.files.length ? '' : ' disabled') + ' onclick="sickBuild(this)">📄 إنشاء ملف PDF</button></div>';
+  }
+  $('layer').innerHTML = fmMask(h);
+}
+function sickAdd(inp) {
+  var fl = Array.prototype.slice.call(inp.files || []), bad = '';
+  Promise.all(fl.map(function (f) {
+    var pdf = /pdf$/i.test(f.type) || /\.pdf$/i.test(f.name), im = /^image\//.test(f.type);
+    if (!pdf && !im) { bad = 'الملف «' + f.name + '» ليس PDF'; return null; }
+    if (f.size > 10 * 1024 * 1024) { bad = 'الملف «' + f.name + '» أكبر من 10 ميغابايت'; return null; }
+    return f.arrayBuffer().then(function (buf) { return { name: f.name, pdf: pdf, type: f.type, buf: buf }; });
+  })).then(function (arr) {
+    arr.forEach(function (o) { if (o && SR.files.length < 10) SR.files.push(o); });
+    drawSickRet(bad);
+  });
+}
+function sickDel(k) { SR.files.splice(k, 1); drawSickRet(); }
+function loadPdfLib() {
+  if (window.PDFLib) return Promise.resolve(window.PDFLib);
+  return new Promise(function (res, rej) {
+    var s = document.createElement('script'); s.src = PDFLIB_URL;
+    s.onload = function () { window.PDFLib ? res(window.PDFLib) : rej(new Error('lib')); };
+    s.onerror = function () { rej(new Error('تعذّر تحميل أداة PDF — تأكد من الاتصال بالإنترنت')); };
+    document.head.appendChild(s);
+  });
+}
+function b64Bytes(b64) { var s = atob(b64), u = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; }
+function bytesB64(u) { var s = '', n = 0x8000; for (var i = 0; i < u.length; i += n) s += String.fromCharCode.apply(null, u.subarray(i, i + n)); return btoa(s); }
+/** صورة (أي صيغة يقرأها المتصفح) ← JPEG */
+function imgJpeg(f) {
+  return new Promise(function (res, rej) {
+    var u = URL.createObjectURL(new Blob([f.buf], { type: f.type })), im = new Image();
+    im.onload = function () { var c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext('2d').drawImage(im, 0, 0); URL.revokeObjectURL(u); res(b64Bytes(c.toDataURL('image/jpeg', 0.88).split(',')[1])); };
+    im.onerror = function () { rej(new Error('تعذّر قراءة الصورة «' + f.name + '»')); };
+    im.src = u;
+  });
+}
+function sickBuild(btn) {
+  var x = FM.items[SR.i], files = SR.files.slice();
+  if (!files.length) return;
+  btn.disabled = true; btn.textContent = '⏳ جاري إنشاء الملف…';
+  var L, out;
+  loadPdfLib().then(function (lib) {
+    L = lib; return L.PDFDocument.create();
+  }).then(function (doc) {
+    out = doc;
+    return files.reduce(function (p, f) {
+      return p.then(function () {
+        if (f.pdf) return L.PDFDocument.load(f.buf, { ignoreEncryption: true }).catch(function () { throw new Error('تعذّر قراءة الملف «' + f.name + '» — تأكد أنه PDF سليم'); })
+          .then(function (src) { return out.copyPages(src, [0]); }).then(function (pg) { out.addPage(pg[0]); });   // كل مرضية = صفحتها الأولى فقط
+        return imgJpeg(f).then(function (jb) { return out.embedJpg(jb); }).then(function (im) {
+          var W = 595.28, H = 841.89, m = 24, sc = Math.min((W - 2 * m) / im.width, (H - 2 * m) / im.height), w = im.width * sc, hh = im.height * sc;
+          out.addPage([W, H]).drawImage(im, { x: (W - w) / 2, y: (H - hh) / 2, width: w, height: hh });
+        });
+      });
+    }, Promise.resolve());
+  }).then(function () {
+    return new Promise(function (res, rej) { formCanvas(x, 'ret', res, function () { rej(new Error('تعذّر تحميل صورة النموذج — تأكد من الاتصال بالإنترنت')); }); });
+  }).then(function (cv) {
+    return out.embedJpg(b64Bytes(cv.toDataURL('image/jpeg', 0.85).split(',')[1]));
+  }).then(function (im) {
+    out.addPage([612, 792]).drawImage(im, { x: 0, y: 0, width: 612, height: 792 });   // إعلام العودة آخر صفحة
+    return out.save();
+  }).then(function (bytes) {
+    SR.bytes = bytes; SR.name = 'مرضية_واعلام_عودة_' + x.from + '.pdf';
+    return call('sickDoc', { key: x.key, pdf: bytesB64(bytes), certs: files.length });
+  }).then(function (r) {
+    x.cert = { at: r.at, certs: r.certs }; SR.redo = false; store('hs_fo_ret_' + x.key, 1);
+    var pages = files.map(function (f, k) { return '<span>مرضية ' + (k + 1) + '</span>'; }).join('') + '<span class="r">إعلام العودة</span>';
+    $('layer').innerHTML = fmMask('<div class="happy"><div class="big">✅</div><h2>تم إنشاء الملف</h2></div>' +
+      '<div class="pdfpages">' + pages + '</div>' +
+      '<div class="pnbody"><p>الملف يحتوي على المرضية ثم إعلام العودة معبّأً ببياناتك، وأُرسلت نسخة إلى المسؤول وحُفظت في مجلدك.</p></div>' +
+      '<div class="actions"><button class="btn ghost" onclick="drawForms()">إغلاق</button><button class="btn pri" onclick="pdfShare(SR.bytes,SR.name)">📤 مشاركة / حفظ</button></div>');
+  }).catch(function (e) { drawSickRet(e && e.message || String(e)); });
+}
+function pdfShare(bytes, name) {
+  var b = new Blob([bytes], { type: 'application/pdf' }), f = null;
+  try { f = new File([b], name, { type: 'application/pdf' }); } catch (e) {}
+  if (f && navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ files: [f] }).catch(function () {}); return; }
+  var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+}
+function sickGet(btn) {
+  var x = FM.items[SR.i]; btn.disabled = true; btn.textContent = '⏳ جاري التحميل…';
+  call('sickDocGet', { key: x.key }).then(function (r) { btn.disabled = false; btn.textContent = '📄 فتح الملف'; pdfShare(b64Bytes(r.pdf), r.name); })
+    .catch(function (e) { btn.disabled = false; btn.textContent = '📄 فتح الملف'; toast(e.message); });
 }
 function showForm(cv, x, kind) {
   var url = cv.toDataURL('image/jpeg', 0.9), t = (kind === 'req' ? 'طلب إجازة' : 'إعلام عودة') + ' · ' + x.typeAr;
@@ -1035,21 +1161,33 @@ function checkFormAlerts() {
       FA_SEEN[id] = 1; store(fkk, 1);
       toast('✅ قُبلت إجازتك — هذا نموذج طلب الإجازة'); openForms(a.key, 'req'); return;
     }
-    if (store('hs_fo_ret_' + a.key) || store('hs_fd_' + a.key) === today) continue;
+    if ((!a.sick && store('hs_fo_ret_' + a.key)) || store('hs_fd_' + a.key) === today) continue;
     FA_SEEN[id] = 1;
     $('layer').innerHTML = '<div class="mask" onclick="if(event.target===this)retLater(\'' + esc(a.key) + '\')"><div class="sheet"><div class="happy"><div class="big">👋</div><h2>مرحباً بعودتك</h2>' +
-      '<p><b>نموذج إعلام العودة جاهز</b></p><p>' + esc(a.typeAr) + ' · ' + esc(a.label) + '</p><p>المباشرة: ' + esc(a.retLabel) + '</p></div>' +
-      '<div class="actions"><button class="btn ghost" onclick="retLater(\'' + esc(a.key) + '\')">لاحقاً</button><button class="btn pri" onclick="openForms(\'' + esc(a.key) + '\',\'ret\')">📄 افتح النموذج</button></div></div></div>';
+      '<p><b>نموذج إعلام العودة جاهز</b></p><p>' + esc(a.typeAr) + ' · ' + esc(a.label) + '</p><p>المباشرة: ' + esc(a.retLabel) + '</p>' +
+      (a.sick ? '<p>📎 ارفع المرضية ليصدر لك ملف واحد: المرضية ثم إعلام العودة</p>' : '') + '</div>' +
+      '<div class="actions"><button class="btn ghost" onclick="retLater(\'' + esc(a.key) + '\')">لاحقاً</button><button class="btn pri" onclick="openForms(\'' + esc(a.key) + '\',\'ret\')">' + (a.sick ? '📎 رفع المرضية' : '📄 افتح النموذج') + '</button></div></div></div>';
     return;
   }
 }
 function retLater(key) { store('hs_fd_' + key, localDate()); closeLayer(); }
 
 /* ---------- notifications ---------- */
+/** إشعار «نموذج إعلام العودة (النوع · التاريخ) جاهز» → يفتح النموذج (والمرضي: شاشة رفع المرضية) */
+function notifRet(t) { var m = /نموذج إعلام العودة \((.+?) · (.+?)\) جاهز/.exec(String(t || '')); return m ? { typeAr: m[1], label: m[2] } : null; }
+function notifGo(i) {
+  var r = notifRet(S.st.notifs[i].text); if (!r) return;
+  closeLayer();
+  openForms(function (x) { return x.typeAr === r.typeAr && x.label === r.label; }, 'ret');
+}
 function openNotifs() {
   var n = S.st.notifs;
   $('layer').innerHTML = '<div class="mask" onclick="if(event.target===this)closeLayer()"><div class="sheet"><h2>الإشعارات</h2><div class="sub">آخر التحديثات</div>' +
-    (n.length ? n.map(function (x) { return '<div class="notif' + (x.unread ? ' un' : '') + '">' + esc(x.text) + '<small>' + esc(x.time) + '</small></div>'; }).join('') : '<div class="empty">لا توجد إشعارات</div>') +
+    (n.length ? n.map(function (x, i) {
+      var r = S.st.forms && notifRet(x.text);
+      return '<div class="notif' + (x.unread ? ' un' : '') + (r ? ' go" onclick="notifGo(' + i + ')' : '') + '">' + esc(x.text) +
+        (r ? '<span class="ngo">' + (r.typeAr === 'مرضي' ? '📎 اضغط هنا لرفع المرضية' : '📄 اضغط هنا لفتح إعلام العودة') + ' ←</span>' : '') + '<small>' + esc(x.time) + '</small></div>';
+    }).join('') : '<div class="empty">لا توجد إشعارات</div>') +
     '<div class="actions"><button class="btn ghost" onclick="closeLayer()">إغلاق</button></div></div></div>';
   if (n.some(function (x) { return x.unread; })) call('readNotifs').then(function () { S.st.notifs.forEach(function (x) { x.unread = false; }); render(); });
 }
@@ -1466,7 +1604,7 @@ function pushInit() {
   navigator.serviceWorker.addEventListener('message', function (e) {
     var m = e.data || {};
     if (m.type === 'open' && S.st) {
-      var tb = 'screen'; try { tb = new URL(m.url).searchParams.get('tab') || 'screen'; } catch (x) {}
+      var tb = 'screen'; try { var mu = new URL(m.url); tb = mu.searchParams.get('tab') || 'screen'; S.retKey = mu.searchParams.get('ret') || null; } catch (x) {}
       if (tb === 'pending' && !S.st.me.admin) tb = 'leaves';
       S.tab = tb; S.lv = null; closeLayer(); load();
     }
