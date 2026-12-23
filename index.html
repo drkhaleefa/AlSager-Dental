@@ -258,13 +258,16 @@ input,select{font-family:inherit;font-size:16px}
 .upf{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:7px 10px;margin-top:7px;font-size:13.5px}
 .upf span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.upf .x{flex:none;border:0;background:#fee2e2;color:#991b1b;border-radius:8px;width:30px;height:30px;font-size:14px;cursor:pointer}
 .upadd{display:block;text-align:center;margin-top:9px;cursor:pointer}
-.pdfpages{display:flex;gap:6px;justify-content:center;margin:10px 0 2px;flex-wrap:wrap}.pdfpages span{border:1px solid var(--line);border-radius:6px;background:#fff;padding:14px 6px;font-size:11.5px;width:64px;text-align:center}.pdfpages span.r{background:#eef4ff;border-color:#9fb3d9;font-weight:700}
 .fview{position:fixed;inset:0;background:#e9eef7;z-index:60;display:flex;flex-direction:column}
 .fvbar{display:flex;gap:10px;align-items:center;padding:10px 12px;padding-top:calc(10px + env(safe-area-inset-top));background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.08)}
 .fvbar b{flex:1;font-size:15px}
 .fvimg{flex:1;overflow:auto;padding:12px;-webkit-overflow-scrolling:touch}
 .fvimg img{width:100%;max-width:820px;display:block;margin:0 auto;box-shadow:0 2px 14px rgba(0,0,0,.18);background:#fff}
 .fvact{display:flex;gap:10px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#fff}.fvact .btn{flex:1}
+.pdfv .fvok{background:#ecfdf3;color:#166534;font-size:13px;padding:8px 14px;line-height:1.6;border-bottom:1px solid #c9ecd6}
+.pdfv .pg{max-width:820px;margin:0 auto 16px}.pdfv .pg em{display:block;font-style:normal;font-size:12.5px;font-weight:700;color:#1f3a6e;margin:0 2px 5px}
+.pdfv .pg img{width:100%;display:block;background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.18);border-radius:2px}
+.pdfv .ld{text-align:center;color:var(--muted);padding:40px 10px}
 #printArea{display:none}
 @media print{body>*:not(#printArea){display:none!important}#printArea{display:block!important}#printArea img{width:100%;display:block}@page{size:letter portrait;margin:0}}
 .sheet{background:#fff;width:100%;max-width:520px;border-radius:20px 20px 0 0;padding:16px 16px 22px;max-height:88vh;overflow:auto;animation:up .18s ease-out}
@@ -1021,6 +1024,48 @@ function formCanvas(x, kind, done, fail) {
 
 /* ---------- العودة من المرضي: رفع المرضية (PDF) ← ملف واحد: المرضيات ثم إعلام العودة ---------- */
 var SR = null, PDFLIB_URL = 'https://drkhaleefa.github.io/AlSager-Dental/lib/pdf-lib.min.js';
+var PDFJS_URL = 'https://drkhaleefa.github.io/AlSager-Dental/lib/pdf.min.js', PDFJS_WORKER = 'https://drkhaleefa.github.io/AlSager-Dental/lib/pdf.worker.min.js';
+/** أداة عرض صفحات PDF (pdf.js) — تتحمل وقت الحاجة فقط */
+function loadPdfJs() {
+  if (window.pdfjsLib && window.pdfjsLib.__ready) return Promise.resolve(window.pdfjsLib);
+  return new Promise(function (res, rej) {
+    var s = document.createElement('script'); s.src = PDFJS_URL;
+    s.onload = function () { window.pdfjsLib ? res(window.pdfjsLib) : rej(new Error('pdfjs')); };
+    s.onerror = function () { rej(new Error('pdfjs')); };
+    document.head.appendChild(s);
+  }).then(function (lib) {
+    // من نفس الموقع: الرابط مباشرة. من رابط Google: نسخة محلية (blob) لأن المتصفح ما يسمح بعامل من موقع ثاني
+    if (location.origin === new URL(PDFJS_WORKER).origin) { lib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER; lib.__ready = true; return lib; }
+    return fetch(PDFJS_WORKER).then(function (r) { return r.text(); }).then(function (t) {
+      lib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(new Blob([t], { type: 'application/javascript' })); lib.__ready = true; return lib;
+    });
+  });
+}
+/** يعرض صفحات ملف PDF مثل الورق، وتحته: إغلاق · مشاركة / حفظ */
+function pdfView(bytes, name, title, note) {
+  SR.view = { bytes: bytes, name: name };
+  $('layer').innerHTML = '<div class="fview pdfv"><div class="fvbar"><b>' + esc(title) + '</b></div>' + (note ? '<div class="fvok">' + esc(note) + '</div>' : '') +
+    '<div class="fvimg" id="pdfpages"><div class="ld">⏳ جاري عرض الملف…</div></div>' +
+    '<div class="fvact"><button class="btn ghost" onclick="drawForms()">إغلاق</button><button class="btn pri" onclick="pdfShare(SR.view.bytes,SR.view.name)">📤 مشاركة / حفظ</button></div></div>';
+  var box = $('pdfpages'), W = Math.min(820, (box.clientWidth || 360) - 24) * Math.min(2, window.devicePixelRatio || 1);
+  loadPdfJs().then(function (lib) { return lib.getDocument({ data: bytes.slice(0) }).promise; }).then(function (doc) {
+    var n = doc.numPages, html = [], seq = Promise.resolve();
+    for (var k = 1; k <= n; k++) (function (k) {
+      seq = seq.then(function () { return doc.getPage(k); }).then(function (pg) {
+        var v0 = pg.getViewport({ scale: 1 }), vp = pg.getViewport({ scale: W / v0.width }), c = document.createElement('canvas');
+        c.width = Math.round(vp.width); c.height = Math.round(vp.height);
+        var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+        return pg.render({ canvasContext: g, viewport: vp }).promise.then(function () {
+          var lbl = k === n ? 'إعلام العودة' : 'المرضية' + (n > 2 ? ' ' + k : '');
+          html.push('<div class="pg"><em>صفحة ' + k + ' · ' + lbl + '</em><img alt="" src="' + c.toDataURL('image/jpeg', 0.85) + '"></div>');
+        });
+      });
+    })(k);
+    return seq.then(function () { if ($('pdfpages')) $('pdfpages').innerHTML = html.join(''); });
+  }).catch(function () {
+    if ($('pdfpages')) $('pdfpages').innerHTML = '<div class="ld">تعذّر عرض الصفحات هنا — اضغط «مشاركة / حفظ» لفتح الملف</div>';
+  });
+}
 function openSickRet(i) { SR = { i: i, files: [], redo: false }; drawSickRet(); }
 function drawSickRet(msg) {
   var x = FM.items[SR.i];
@@ -1105,22 +1150,20 @@ function sickBuild(btn) {
     return call('sickDoc', { key: x.key, pdf: bytesB64(bytes), certs: files.length });
   }).then(function (r) {
     x.cert = { at: r.at, certs: r.certs }; SR.redo = false; store('hs_fo_ret_' + x.key, 1);
-    var pages = files.map(function (f, k) { return '<span>مرضية ' + (k + 1) + '</span>'; }).join('') + '<span class="r">إعلام العودة</span>';
-    $('layer').innerHTML = fmMask('<div class="happy"><div class="big">✅</div><h2>تم إنشاء الملف</h2></div>' +
-      '<div class="pdfpages">' + pages + '</div>' +
-      '<div class="pnbody"><p>الملف يحتوي على المرضية ثم إعلام العودة معبّأً ببياناتك، وأُرسلت نسخة إلى المسؤول وحُفظت في مجلدك.</p></div>' +
-      '<div class="actions"><button class="btn ghost" onclick="drawForms()">إغلاق</button><button class="btn pri" onclick="pdfShare(SR.bytes,SR.name)">📤 مشاركة / حفظ</button></div>');
+    pdfView(SR.bytes, SR.name, '✅ تم إنشاء الملف', 'أُرسلت نسخة إلى المسؤول وحُفظت في مجلدك.');
   }).catch(function (e) { drawSickRet(e && e.message || String(e)); });
 }
 function pdfShare(bytes, name) {
   var b = new Blob([bytes], { type: 'application/pdf' }), f = null;
+  function dl() { var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
   try { f = new File([b], name, { type: 'application/pdf' }); } catch (e) {}
-  if (f && navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ files: [f] }).catch(function () {}); return; }
-  var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  // المشاركة لازم تكون من نفس الضغطة؛ إذا رفضها المتصفح (مو إلغاء من الطبيب) ننزّل الملف بدالها
+  if (f && navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ files: [f] }).catch(function (e) { if (!e || e.name !== 'AbortError') dl(); }); return; }
+  dl();
 }
 function sickGet(btn) {
   var x = FM.items[SR.i]; btn.disabled = true; btn.textContent = '⏳ جاري التحميل…';
-  call('sickDocGet', { key: x.key }).then(function (r) { btn.disabled = false; btn.textContent = '📄 فتح الملف'; pdfShare(b64Bytes(r.pdf), r.name); })
+  call('sickDocGet', { key: x.key }).then(function (r) { pdfView(b64Bytes(r.pdf), r.name, '📄 المرضية وإعلام العودة', ''); })
     .catch(function (e) { btn.disabled = false; btn.textContent = '📄 فتح الملف'; toast(e.message); });
 }
 function showForm(cv, x, kind) {
