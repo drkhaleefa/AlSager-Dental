@@ -268,6 +268,15 @@ input,select{font-family:inherit;font-size:16px}
 .pdfv .pg{max-width:820px;margin:0 auto 16px}.pdfv .pg em{display:block;font-style:normal;font-size:12.5px;font-weight:700;color:#1f3a6e;margin:0 2px 5px}
 .pdfv .pg img{width:100%;display:block;background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.18);border-radius:2px}
 .pdfv .ld{text-align:center;color:var(--muted);padding:40px 10px}
+.fvact{flex-wrap:wrap}.fvact .sgn{flex-basis:100%}.fvact .sgn.done{background:#ecfdf3;color:#166534;border:1px solid #c9ecd6}
+.sgpad{position:relative;height:170px;border:2px dashed #9fb3d9;border-radius:14px;background:#fbfcff;touch-action:none;margin-top:8px}
+.sgpad canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}.sgpad .base{position:absolute;left:10%;right:10%;bottom:38px;border-bottom:1.5px solid #c6d2e6;pointer-events:none}
+.sgpad .hint{position:absolute;bottom:10px;left:0;right:0;text-align:center;font-size:11.5px;color:#9aa6bd;pointer-events:none}
+.sgrow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;border-radius:12px;padding:7px 10px;font-size:12.5px;font-weight:700}
+.sgrow.on{background:#ecfdf3;border:1px solid #c9ecd6;color:#166534}.sgrow.off{background:#f7faff;border:1px dashed #9fb3d9;color:#1f3a6e}
+.sgrow img{height:34px;max-width:110px;object-fit:contain}.sgrow a{color:#1f3a6e;cursor:pointer;text-decoration:underline}
+.sgmini{border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center;background:#fbfcff;margin-top:8px}.sgmini img{max-width:75%;max-height:90px}
+.sgcode{font-size:24px;letter-spacing:10px;text-align:center}
 #printArea{display:none}
 @media print{body>*:not(#printArea){display:none!important}#printArea{display:block!important}#printArea img{width:100%;display:block}@page{size:letter portrait;margin:0}}
 .sheet{background:#fff;width:100%;max-width:520px;border-radius:20px 20px 0 0;padding:16px 16px 22px;max-height:88vh;overflow:auto;animation:up .18s ease-out}
@@ -395,7 +404,7 @@ function showLogin(err) {
   $('app').innerHTML = '<div class="top"><div class="row"><div><h1>مركز حمد الصقر الصحي لطب الأسنان العديلية</h1></div></div></div>' +
     '<div class="wrap"><div class="login"><h2>تسجيل الدخول</h2><p>مرة واحدة فقط — بعدها يتذكرك الموقع</p>' +
     '<div class="field"><label>اسمك</label><select id="lname"><option value="">… جاري التحميل</option></select></div>' +
-    '<div class="field"><label>الرقم السري (تاريخ ميلادك — 4 أرقام)</label><input id="lpin" class="pin" type="password" inputmode="numeric" maxlength="8" autocomplete="off"></div>' +
+    '<div class="field"><label>كلمة المرور</label><input id="lpin" class="pin" type="password" inputmode="numeric" maxlength="8" autocomplete="off"></div>' +
     '<button class="btn pri" style="width:100%;margin-top:6px" id="lgo">دخول</button><div class="err" id="lerr">' + esc(err || '') + '</div></div></div>';
   var fill = function (list) {
     var cur = $('lname') && $('lname').value;
@@ -929,9 +938,124 @@ var FFONT = '"SF Arabic","Geeza Pro","Segoe UI","Noto Naskh Arabic","Noto Sans A
 var EMP_F = [['name', 'الاسم'], ['file', 'رقم الملف'], ['civil', 'الرقم المدني'], ['nat', 'الجنسية'], ['grade', 'الدرجة/العقد'], ['title', 'المسمى الوظيفي'], ['phone', 'الهاتف'], ['work', 'مركز العمل'], ['hired', 'تاريخ التعيين']];
 // أماكن الكتابة على صفحة النموذج (بكسل على صفحة 1275×1650)
 var FORM_POS = {
-  req: { date: [172, 242], cells: { name: [946, 303, 238], file: [583, 303, 188], civil: [188, 303, 252], nat: [946, 389, 238], grade: [583, 389, 188], title: [188, 389, 252], phone: [946, 476, 238], work: [583, 476, 188], hired: [188, 476, 252] }, from: [1016, 647], to: [460, 647], dur: [176, 647] },
-  ret: { date: [188, 255], cells: { name: [950, 322, 234], file: [593, 322, 184], civil: [202, 322, 248], nat: [950, 410, 234], grade: [593, 410, 184], title: [202, 410, 248], phone: [950, 500, 234], work: [593, 500, 184], hired: [202, 500, 248] }, from: [948, 655], to: [430, 630], dur: [190, 651], ret: [893, 733] }
+  req: { sig: [1082, 913, 240, 78], date: [172, 242], cells: { name: [946, 303, 238], file: [583, 303, 188], civil: [188, 303, 252], nat: [946, 389, 238], grade: [583, 389, 188], title: [188, 389, 252], phone: [946, 476, 238], work: [583, 476, 188], hired: [188, 476, 252] }, from: [1016, 647], to: [460, 647], dur: [176, 647] },
+  ret: { sig: [1105, 1000, 230, 84], date: [188, 255], cells: { name: [950, 322, 234], file: [593, 322, 184], civil: [202, 322, 248], nat: [950, 410, 234], grade: [593, 410, 184], title: [202, 410, 248], phone: [950, 500, 234], work: [593, 500, 184], hired: [202, 500, 248] }, from: [948, 655], to: [430, 630], dur: [190, 651], ret: [893, 733] }
 };
+/* ---------- توقيع الموظف: يُحفظ على جهاز الطبيب فقط، ويُستخدم بعد Face ID (أو رمز للأجهزة التي لا تدعمه) ---------- */
+var SIGQ = { uv: null };
+try { if (window.PublicKeyCredential && PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable) PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().then(function (v) { SIGQ.uv = !!v; }).catch(function () { SIGQ.uv = false; }); else SIGQ.uv = false; } catch (e) { SIGQ.uv = false; }
+function sigId() { return S.st && S.st.me ? S.st.me.id : (S.auth && S.auth.id) || ''; }
+function sigImg() { return store('hs_sig_' + sigId()); }
+function sigAuth() { return store('hs_sigauth_' + sigId()); }
+function b64u(u) { return bytesB64(new Uint8Array(u)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+function b64uBytes(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return b64Bytes(s); }
+function sha256hex(t) { return crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)).then(function (b) { return Array.prototype.map.call(new Uint8Array(b), function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); }); }
+/** التحقق قبل وضع التوقيع — يُستدعى مباشرة من الضغطة (Face ID يحتاج ضغطة) */
+function sigVerify(why) {
+  var a = sigAuth();
+  if (!a) return Promise.reject(new Error('nosig'));
+  if (a.m === 'face') {
+    try {
+      return navigator.credentials.get({ publicKey: { challenge: crypto.getRandomValues(new Uint8Array(32)), allowCredentials: [{ type: 'public-key', id: b64uBytes(a.cred) }], userVerification: 'required', timeout: 60000 } })
+        .then(function (c) { if (!c) throw new Error('fail'); return true; });
+    } catch (e) { return Promise.reject(e); }
+  }
+  return new Promise(function (res, rej) {
+    var back = $('layer').innerHTML;
+    $('layer').innerHTML = fmMask('<h2>🔐 رمز التوقيع</h2><div class="sub">' + esc(why || 'أدخل رمز التوقيع لوضع توقيعك') + '</div>' +
+      '<input id="sg_c" class="pin sgcode" type="password" inputmode="numeric" maxlength="4" autocomplete="off"><div id="sg_e"></div>' +
+      '<div class="actions"><button class="btn ghost" id="sg_x">إلغاء</button><button class="btn pri" id="sg_ok">تأكيد</button></div>');
+    var tries = 0;
+    $('sg_x').onclick = function () { $('layer').innerHTML = back; rej(new Error('cancel')); };
+    $('sg_ok').onclick = function () {
+      sha256hex(a.s + ':' + $('sg_c').value).then(function (h) {
+        if (h === a.h) { $('layer').innerHTML = back; res(true); return; }
+        if (++tries >= 3) { $('layer').innerHTML = back; rej(new Error('code')); return; }
+        $('sg_e').innerHTML = '<div class="res bad">الرمز غير صحيح</div>'; $('sg_c').value = '';
+      });
+    };
+  });
+}
+/** أول مرة: يوقّع بإصبعه ← يحفظ ← يفعّل Face ID (أو يختار رمزاً) */
+function sigSetup(done, cancel) {
+  var back = $('layer').innerHTML;
+  $('layer').innerHTML = fmMask('<h2>✍️ توقيعي</h2><div class="sub">وقّع داخل المربع بإصبعك — يوضع توقيعك في خانة «توقيع الموظف» فقط، ويبقى محفوظاً على جهازك ولا يُستخدم إلا بعد Face ID منك.</div>' +
+    '<div class="sgpad" id="sg_pad"><canvas id="sg_cv"></canvas><div class="base"></div><div class="hint">وقّع هنا</div></div><div id="sg_e"></div>' +
+    '<div class="actions"><button class="btn ghost" id="sg_x">إلغاء</button><button class="btn ghost" id="sg_clr">🗑 مسح</button><button class="btn pri" id="sg_save">✅ حفظ التوقيع</button></div>');
+  var pad = $('sg_pad'), cv = $('sg_cv'), dpr = Math.min(3, window.devicePixelRatio || 1), g, drawn = false, last = null;
+  cv.width = pad.clientWidth * dpr; cv.height = pad.clientHeight * dpr; g = cv.getContext('2d');
+  g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = '#0b2257'; g.lineWidth = 3.2 * dpr;
+  function pt(e) { var r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * dpr, (e.clientY - r.top) * dpr]; }
+  cv.addEventListener('pointerdown', function (e) { e.preventDefault(); cv.setPointerCapture && cv.setPointerCapture(e.pointerId); last = pt(e); g.beginPath(); g.arc(last[0], last[1], g.lineWidth / 2, 0, 7); g.fillStyle = '#0b2257'; g.fill(); drawn = true; });
+  cv.addEventListener('pointermove', function (e) { if (!last) return; e.preventDefault(); var p = pt(e); g.beginPath(); g.moveTo(last[0], last[1]); g.lineTo(p[0], p[1]); g.stroke(); last = p; });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (t) { cv.addEventListener(t, function () { last = null; }); });
+  $('sg_clr').onclick = function () { g.clearRect(0, 0, cv.width, cv.height); drawn = false; };
+  $('sg_x').onclick = function () { $('layer').innerHTML = back; if (cancel) cancel(); };
+  $('sg_save').onclick = function () {
+    if (!drawn) { $('sg_e').innerHTML = '<div class="res bad">وقّع داخل المربع أولاً</div>'; return; }
+    var url = sigTrim(cv);
+    function keep(auth) { store('hs_sig_' + sigId(), url); store('hs_sigauth_' + sigId(), auth); $('layer').innerHTML = back; toast('✅ تم حفظ توقيعك'); done && done(); }
+    function code(msg) {
+      $('layer').innerHTML = fmMask('<h2>🔐 رمز التوقيع</h2><div class="sub">' + esc(msg || 'جهازك لا يدعم Face ID هنا — اختر رمزاً من 4 أرقام تؤكد به توقيعك كل مرة') + '</div>' +
+        '<input id="sg_c1" class="pin sgcode" type="password" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="off">' +
+        '<input id="sg_c2" class="pin sgcode" type="password" inputmode="numeric" maxlength="4" placeholder="أعد الرمز" style="margin-top:8px" autocomplete="off"><div id="sg_e"></div>' +
+        '<div class="actions"><button class="btn ghost" id="sg_x">إلغاء</button><button class="btn pri" id="sg_ok">حفظ</button></div>');
+      $('sg_x').onclick = function () { $('layer').innerHTML = back; if (cancel) cancel(); };
+      $('sg_ok').onclick = function () {
+        var c1 = $('sg_c1').value, c2 = $('sg_c2').value;
+        if (!/^\d{4}$/.test(c1)) { $('sg_e').innerHTML = '<div class="res bad">الرمز 4 أرقام</div>'; return; }
+        if (c1 !== c2) { $('sg_e').innerHTML = '<div class="res bad">الرمزان غير متطابقين</div>'; return; }
+        var salt = b64u(crypto.getRandomValues(new Uint8Array(12)));
+        sha256hex(salt + ':' + c1).then(function (h) { keep({ m: 'code', s: salt, h: h }); });
+      };
+    }
+    if (!SIGQ.uv) return code();
+    try {
+      navigator.credentials.create({ publicKey: {
+        challenge: crypto.getRandomValues(new Uint8Array(32)), rp: { name: 'AlSager' },
+        user: { id: crypto.getRandomValues(new Uint8Array(16)), name: sigId() || 'doctor', displayName: (S.st && S.st.me && S.st.me.name) || 'AlSager' },
+        pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+        authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'discouraged' }, timeout: 60000 } })
+        .then(function (c) { keep({ m: 'face', cred: b64u(c.rawId) }); })
+        .catch(function () { code('تعذّر تفعيل Face ID — اختر بدلاً منه رمزاً من 4 أرقام تؤكد به توقيعك كل مرة'); });
+    } catch (e) { code(); }
+  };
+}
+/** يقص الفراغ حول التوقيع ويحفظه صورة شفافة */
+function sigTrim(cv) {
+  var g = cv.getContext('2d'), d = g.getImageData(0, 0, cv.width, cv.height).data, x0 = cv.width, y0 = cv.height, x1 = 0, y1 = 0;
+  for (var y = 0; y < cv.height; y += 2) for (var x = 0; x < cv.width; x += 2) if (d[(y * cv.width + x) * 4 + 3] > 20) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  var m = 6, w = Math.max(10, x1 - x0 + 2 * m), h = Math.max(10, y1 - y0 + 2 * m), o = document.createElement('canvas');
+  o.width = w; o.height = h; o.getContext('2d').drawImage(cv, Math.max(0, x0 - m), Math.max(0, y0 - m), w, h, 0, 0, w, h);
+  return o.toDataURL('image/png');
+}
+/** يضع التوقيع في خانة «توقيع الموظف» / «توقيع مقدم الطلب» */
+function sigApply(cv, kind) {
+  var url = sigImg(), b = FORM_POS[kind].sig, K = cv.width / 1275;
+  if (!url) return Promise.resolve(false);
+  return new Promise(function (res) {
+    var im = new Image();
+    im.onload = function () {
+      var sc = Math.min(b[2] / im.width, b[3] / im.height), w = im.width * sc, h = im.height * sc;
+      cv.getContext('2d').drawImage(im, (b[0] - w / 2) * K, (b[1] - h / 2) * K, w * K, h * K); res(true);
+    };
+    im.onerror = function () { res(false); };
+    im.src = url;
+  });
+}
+function sigRow() {
+  var u = sigImg();
+  return u ? '<div class="sgrow on"><span>✍️ توقيعك محفوظ على هذا الجهاز · <a onclick="sigManage()">تغيير</a></span><img alt="" src="' + u + '"></div>'
+    : '<div class="sgrow off"><span>✍️ لم تضف توقيعك بعد — يوضع في خانة «توقيع الموظف» بعد Face ID</span><a onclick="sigSetup(drawForms)">أضف توقيعك</a></div>';
+}
+function sigManage() {
+  $('layer').innerHTML = fmMask('<h2>✍️ توقيعي</h2><div class="sgmini"><img alt="" src="' + sigImg() + '"></div>' +
+    '<div class="sub" style="margin-top:8px">محفوظ على هذا الجهاز فقط، ويُستخدم بعد ' + ((sigAuth() || {}).m === 'face' ? 'Face ID' : 'رمز التوقيع') + '.</div>' +
+    '<div class="actions"><button class="btn ghost" onclick="drawForms()">رجوع</button><button class="btn ghost" onclick="sigDel()">🗑 حذف</button><button class="btn pri" onclick="sigChange()">تغيير التوقيع</button></div>');
+}
+function sigDel() { store('hs_sig_' + sigId(), null); store('hs_sigauth_' + sigId(), null); toast('حُذف توقيعك من هذا الجهاز'); drawForms(); }
+function sigChange() { sigVerify('أكّد قبل تغيير توقيعك').then(function () { sigSetup(drawForms, drawForms); }, function () { toast('لم يتم التحقق'); }); }
+
 function fmMask(inner) { return '<div class="mask" onclick="if(event.target===this)closeLayer()"><div class="sheet">' + inner + '</div></div>'; }
 function openForms(focus, kind) {
   FM_NEXT = null;
@@ -952,6 +1076,7 @@ function drawForms() {
     h += '<div class="res ok" style="font-size:13px;line-height:1.8">✅ موافق على طباعة بياناتك الوظيفية · <a href="#" onclick="askConsent();return false">تغيير</a>' +
       (e.notFound ? '<br>⚠️ اسمك غير موجود في جدول معلومات الأطباء — سيُطبع اسمك فقط، تواصل مع المسؤول' : miss.length ? '<br>⚠️ ناقص في جدول المعلومات: ' + miss.map(esc).join('، ') + ' — ستظهر فارغة' : '') + '</div>';
   } else if (r.consent === 'no') h += '<div class="res warn" style="font-size:13px">لن تُطبع بياناتك الوظيفية (تكتبها بيدك) · <a href="#" onclick="askConsent();return false">تغيير</a></div>';
+  h += sigRow();
   if (!r.items.length) h += '<div class="empty">لا توجد لديك إجازات مرضية أو عرضية أو دورية في آخر ٤ أشهر</div>';
   h += r.items.map(function (x, i) {
     var per = x.type === 'periodic', sick = x.type === 'sick';
@@ -983,13 +1108,17 @@ function formGo(i, kind) {
   var x = FM.items[i];
   if (kind === 'req' && x.type !== 'periodic') return drawForms();   // المرضي والعرضي: إعلام العودة فقط
   if (kind === 'ret' && x.type === 'sick') return openSickRet(i);
-  renderForm(x, kind);
+  var auth = sigImg() && sigAuth() && sigAuth().m === 'face' ? sigVerify().then(function () { return true; }, function () { return false; }) : Promise.resolve(false);
+  FM_X = x;
+  renderForm(x, kind, auth);
 }
-function renderForm(x, kind) {
+var FM_X = null;
+function renderForm(x, kind, auth) {
   store('hs_f' + (kind === 'ret' ? 'o_ret_' : 'a_req_') + x.key, 1);
   $('layer').innerHTML = fmMask('<h2>📄 جاري تجهيز النموذج…</h2>');
-  formCanvas(x, kind, function (cv) { showForm(cv, x, kind); },
-    function () { toast('تعذّر تحميل صورة النموذج — تأكد من الاتصال بالإنترنت وحاول مرة أخرى'); drawForms(); });
+  formCanvas(x, kind, function (cv) {
+    (auth || Promise.resolve(false)).then(function (ok) { return ok ? sigApply(cv, kind) : false; }).then(function (signed) { showForm(cv, x, kind, signed); });
+  }, function () { toast('تعذّر تحميل صورة النموذج — تأكد من الاتصال بالإنترنت وحاول مرة أخرى'); drawForms(); });
 }
 /** يرسم النموذج معبّأً على لوحة (canvas) بحجم الصفحة */
 function formCanvas(x, kind, done, fail) {
@@ -1080,9 +1209,11 @@ function drawSickRet(msg) {
       SR.files.map(function (f, k) { return '<div class="upf"><span>📄 مرضية ' + (k + 1) + ' — ' + esc(f.name) + '</span><button class="x" aria-label="حذف" onclick="sickDel(' + k + ')">✕</button></div>'; }).join('') +
       '<label class="btn ghost upadd">➕ ' + (SR.files.length ? 'إضافة مرضية أخرى' : 'اختيار ملف المرضية') +
       '<input type="file" id="sk_file" accept="application/pdf,.pdf,image/*" multiple style="display:none" onchange="sickAdd(this)"></label></div>' +
-      (msg ? '<div class="res bad">⛔ ' + esc(msg) + '</div>' : '') +
+      (sigImg() ? '<div class="sgrow on"><span>✍️ سيوقَّع إعلام العودة بتوقيعك</span><img alt="" src="' + sigImg() + '"></div>'
+        : '<div class="sgrow off"><span>✍️ وقّع إعلام العودة (اختياري)</span><a onclick="sigSetup(drawSickRet, drawSickRet)">أضف توقيعك</a></div>') +
+      (msg ? '<div class="res bad">⛔ ' + esc(msg) + (SR.nosigOffer ? ' · <a href="#" onclick="sickBuild(null,false);return false">إنشاء بدون توقيع</a>' : '') + '</div>' : '') +
       '<div class="actions"><button class="btn ghost" onclick="drawForms()">رجوع</button>' +
-      '<button class="btn pri" id="sk_go"' + (SR.files.length ? '' : ' disabled') + ' onclick="sickBuild(this)">📄 إنشاء ملف PDF</button></div>';
+      '<button class="btn pri" id="sk_go"' + (SR.files.length ? '' : ' disabled') + ' onclick="sickGo()">📄 ' + (sigImg() ? 'إنشاء الملف وتوقيعه' : 'إنشاء ملف PDF') + '</button></div>';
   }
   $('layer').innerHTML = fmMask(h);
 }
@@ -1119,10 +1250,16 @@ function imgJpeg(f) {
     im.src = u;
   });
 }
-function sickBuild(btn) {
+function sickGo() {
+  SR.nosigOffer = false;
+  if (!sigImg()) return sickBuild(null, false);
+  sigVerify('أدخل رمز التوقيع لتوقيع إعلام العودة').then(function () { sickBuild(null, true); },
+    function () { SR.nosigOffer = true; drawSickRet('لم يتم التحقق — لم يُنشأ الملف'); });
+}
+function sickBuild(btn, signed) {
   var x = FM.items[SR.i], files = SR.files.slice();
   if (!files.length) return;
-  btn.disabled = true; btn.textContent = '⏳ جاري إنشاء الملف…';
+  btn = $('sk_go'); if (btn) { btn.disabled = true; btn.textContent = '⏳ جاري إنشاء الملف…'; }
   var L, out;
   loadPdfLib().then(function (lib) {
     L = lib; return L.PDFDocument.create();
@@ -1140,6 +1277,8 @@ function sickBuild(btn) {
     }, Promise.resolve());
   }).then(function () {
     return new Promise(function (res, rej) { formCanvas(x, 'ret', res, function () { rej(new Error('تعذّر تحميل صورة النموذج — تأكد من الاتصال بالإنترنت')); }); });
+  }).then(function (cv) {
+    return (signed ? sigApply(cv, 'ret') : Promise.resolve(false)).then(function () { return cv; });
   }).then(function (cv) {
     return out.embedJpg(b64Bytes(cv.toDataURL('image/jpeg', 0.85).split(',')[1]));
   }).then(function (im) {
@@ -1166,12 +1305,20 @@ function sickGet(btn) {
   call('sickDocGet', { key: x.key }).then(function (r) { pdfView(b64Bytes(r.pdf), r.name, '📄 المرضية وإعلام العودة', ''); })
     .catch(function (e) { btn.disabled = false; btn.textContent = '📄 فتح الملف'; toast(e.message); });
 }
-function showForm(cv, x, kind) {
+function showForm(cv, x, kind, signed) {
   var url = cv.toDataURL('image/jpeg', 0.9), t = (kind === 'req' ? 'طلب إجازة' : 'إعلام عودة') + ' · ' + x.typeAr;
-  FORM_CUR = { cv: cv, url: url, file: (kind === 'req' ? 'طلب_اجازة_' : 'اعلام_عودة_') + ({ sick: 'مرضي', casual: 'عرضي', periodic: 'دورية' }[x.type]) + '_' + x.from + '.jpg' };
+  FORM_CUR = { cv: cv, url: url, kind: kind, signed: !!signed, file: (kind === 'req' ? 'طلب_اجازة_' : 'اعلام_عودة_') + ({ sick: 'مرضي', casual: 'عرضي', periodic: 'دورية' }[x.type]) + '_' + x.from + '.jpg' };
   $('layer').innerHTML = '<div class="fview"><div class="fvbar"><button class="btn ghost" onclick="drawForms()">→ رجوع</button><b>' + esc(t) + '</b></div>' +
     '<div class="fvimg"><img id="fvimg" src="' + url + '" alt=""></div>' +
-    '<div class="fvact"><button class="btn pri" onclick="formShare()">📤 مشاركة / حفظ</button><button class="btn pri" onclick="formPrint()">🖨️ طباعة</button></div></div>';
+    '<div class="fvact">' + (signed ? '<button class="btn sgn done" disabled>✅ موقّع بتوقيعك</button>' : '<button class="btn ghost sgn" id="fv_sign" onclick="formSign()">✍️ ' + (sigImg() ? 'وقّع النموذج' : 'وقّع النموذج (أول مرة)') + '</button>') +
+    '<button class="btn pri" onclick="formShare()">📤 مشاركة / حفظ</button><button class="btn pri" onclick="formPrint()">🖨️ طباعة</button></div></div>';
+}
+/** زر «وقّع»: أول مرة يرسم توقيعه، وبعدها Face ID */
+function formSign() {
+  var F = FORM_CUR; if (!F || F.signed) return;
+  var redraw = function () { var x = FM_X; sigApply(F.cv, F.kind).then(function (ok) { if (ok) showForm(F.cv, x, F.kind, true); }); };
+  if (!sigImg()) { var back = $('layer').innerHTML; return sigSetup(redraw, function () { $('layer').innerHTML = back; }); }
+  sigVerify().then(redraw, function () { toast('لم يتم التحقق — لم يوضع التوقيع'); });
 }
 function formShare() {
   var F = FORM_CUR; if (!F) return;
