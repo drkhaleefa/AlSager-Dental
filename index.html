@@ -196,6 +196,8 @@ input,select{font-family:inherit;font-size:16px}
 .pastfold{width:100%;background:none;border:0;font:inherit;font-size:12.5px;color:var(--muted);padding:6px;cursor:pointer}
 .dayhead{background:var(--sky);padding:8px 12px;display:flex;justify-content:space-between;align-items:center;font-weight:800;color:var(--navy)}
 .dayhead .tag{background:var(--blue);color:#fff;border-radius:10px;font-size:11px;padding:1px 8px}
+.dayhead .tag.lk{background:#fef3c7;color:#92400e}
+.lockbar{background:#fffbeb;border:1px solid #fde68a;color:#92400e;border-radius:14px;padding:10px 12px;margin-top:10px;font-size:13px;font-weight:700}
 .shift{padding:8px 10px 10px;border-top:1px solid var(--line)}
 .shift:first-of-type{border-top:0}
 .shead{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:6px}
@@ -719,6 +721,13 @@ function screenHeader() {
 function weekView() {
   var st = S.st, me = st.me, h = '';
   (st.incoming || []).forEach(function (r) {
+    if (r.type === 'move') {
+      h += '<div class="inc">🔁 <b>طلب نقل دوام</b> — ' + (r.self ? 'طلبك أنت' : '<b>د. ' + esc(r.from) + '</b>') + ' يوم <b>' + esc(r.label) + '</b> من ' + esc(r.mine) + ' إلى ' + esc(r.theirs) +
+        (r.warn ? '<div style="color:#b91c1c;margin-top:4px;font-size:13px">⚠️ ' + esc(r.warn) + '</div>' : '') +
+        '<div style="color:var(--muted);font-size:12px;margin-top:4px">أول رد (منك أو من المسؤول) هو المعتمد</div>' +
+        '<div class="actions" style="margin-top:8px"><button class="btn green" onclick="swapDecide(\'' + r.id + '\',true,\'move\')">موافق</button><button class="btn red" onclick="swapDecide(\'' + r.id + '\',false,\'move\')">رفض</button></div></div>';
+      return;
+    }
     h += '<div class="inc">⇄ <b>د. ' + esc(r.from) + '</b> يريد تبديل دوامه معك يوم <b>' + esc(r.label) + '</b>: تصبح أنت في ' + esc(r.mine) + ' وهو في ' + esc(r.theirs) +
       '<div class="actions" style="margin-top:8px"><button class="btn green" onclick="swapDecide(\'' + r.id + '\',true)">موافق</button><button class="btn red" onclick="swapDecide(\'' + r.id + '\',false)">رفض</button></div></div>';
   });
@@ -726,6 +735,10 @@ function weekView() {
     return '<button class="wk' + (w.start === st.week ? ' on' : '') + '" onclick="pickWeek(\'' + w.start + '\')">' + esc(w.label) + '</button>';
   }).join('') + '</div>';
   if (!st.days.some(function (d) { return d.shifts.AM || d.shifts.PM; })) h += '<div class="panel empty">لا يوجد جدول لهذا الأسبوع بعد</div>';
+  else {
+    var wd = st.days.filter(function (d) { return d.shifts.AM || d.shifts.PM; }), lk = wd.filter(function (d) { return d.lock; });
+    if (lk.length && lk.length === wd.length) h += '<div class="lockbar">🔒 ' + esc(lk[0].lock) + ' — الجدول ظاهر للاطلاع فقط حتى ذلك الوقت</div>';
+  }
   var di = dutyInfo(); S.duty = di; DUTY_PHASE = di.eff + '|' + di.next;
   var upc = st.days.filter(function (d) { return d.date >= di.eff; }), gone = st.days.filter(function (d) { return d.date < di.eff; });
   if (upc.length && gone.length) {
@@ -762,7 +775,7 @@ function togglePast(t) { PAST_OPEN[t] = !PAST_OPEN[t]; render(); }
 
 function dayCard(d, me, st) {
   var di = S.duty || dutyInfo(), isToday = d.date === di.next;
-  var h = '<div class="day' + (isToday ? ' today' : '') + '"><div class="dayhead"><span>' + esc(d.label) + ' ' + esc(d.short) + '</span>' + (isToday ? '<span class="tag">' + di.label + '</span>' : '') + '</div>';
+  var h = '<div class="day' + (isToday ? ' today' : '') + '"><div class="dayhead"><span>' + esc(d.label) + ' ' + esc(d.short) + '</span>' + (isToday ? '<span class="tag">' + di.label + '</span>' : d.lockS ? '<span class="tag lk">' + esc(d.lockS) + '</span>' : '') + '</div>';
   ['AM', 'PM'].forEach(function (sh) {
     var s = d.shifts[sh];
     if (!s) return;
@@ -783,11 +796,11 @@ function dayCard(d, me, st) {
 function pill(p, d, sh, me, st) {
   var mine = p.id === me.id;
   var past = d.date < st.today;
-  var can = me.admin || (mine && !past);
+  var can = me.admin || (mine && !past && !d.lock);
   var cls = 'pill ' + stCls(p.req) + (p.sw && p.sw.status === 'pending' && !p.req ? ' swp' : '') + (p.scr ? ' scr' : '') + (p.khl ? ' khl' : '') + (p.hl ? ' hl' : '') + (mine ? ' mine' : '') + (can ? ' click' : '') + (past ? ' dim' : '');
   var title = p.req ? TYPE_AR[p.req.type] + (p.req.status === 'pending' ? ' — بانتظار الموافقة' : '') : '';
   if (p.sw) title += (title ? ' · ' : '') + (p.sw.type === 'swap' ? 'تبديل مع د. ' + p.sw.with : 'نقل دوام') + (p.sw.status === 'pending' ? ' (بانتظار الموافقة)' : '');
-  var on = can ? ' onclick="openAct(\'' + esc(p.id) + '\',\'' + d.date + '\',\'' + sh + '\')"' : '';
+  var on = can ? ' onclick="openAct(\'' + esc(p.id) + '\',\'' + d.date + '\',\'' + sh + '\')"' : (mine && !past && d.lock ? ' onclick="toast(\'🔒 ' + esc(d.lock) + '\')"' : '');
   var sub = p.req ? (SUB_AR[p.req.type] || TYPE_AR[p.req.type] || '') + (p.req.status === 'pending' ? ' · بانتظار' : '')
     : p.sw ? (p.sw.type === 'swap' ? 'تبديل دوام' : 'نقل دوام') + (p.sw.status === 'pending' ? ' · بانتظار' : '') : '';
   return '<span class="' + cls + (sub ? ' hs' : '') + '" title="' + esc(title) + '"' + on + '><span class="pn">' + esc(p.name) + (p.scr ? '*' : '') + (p.sw ? '<span class="sw">⇄</span>' : '') + '</span>' +
@@ -909,8 +922,8 @@ function pickPartner(el) {
   }).catch(function (e) { $('chk2').innerHTML = '<div class="res bad">' + esc(e.message) + '</div>'; });
 }
 
-function swapDecide(id, ok) {
-  call('swapDecide', { id: id, approve: ok }).then(function () { toast(ok ? 'تم التبديل ✅' : 'تم الرفض'); load(); }).catch(function (e) { toast(e.message); });
+function swapDecide(id, ok, kind) {
+  call('swapDecide', { id: id, approve: ok }).then(function () { toast(ok ? (kind === 'move' ? 'تمت الموافقة على النقل ✅' : 'تم التبديل ✅') : 'تم الرفض'); load(); }).catch(function (e) { toast(e.message); load(); });
 }
 
 function doSubmit() {
