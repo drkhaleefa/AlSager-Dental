@@ -1462,7 +1462,7 @@ function loadReport(m) {
   call('report', { month: m || (S.report && S.report.month) }).then(function (r) { S.report = r; if (S.tab === 'report') $('rep').innerHTML = reportView(); }).catch(function (e) { toast(e.message); });
 }
 function reportView() {
-  var r = S.report, months = S.st.months || [];
+  var r = S.report, months = S.st.repMonths || [];
   if (!r) return '<div class="panel loading">جاري تجهيز التقرير…</div>';
   var h = '<div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3>التقرير الشهري — ' + esc(r.month) + '</h3><div class="noprint" style="display:flex;gap:6px">' +
     '<select onchange="loadReport(this.value)" style="border:1px solid #c8d3e6;border-radius:10px;padding:6px">' + months.map(function (m) { return '<option' + (m === r.month ? ' selected' : '') + '>' + m + '</option>'; }).join('') + '</select>' +
