@@ -453,15 +453,18 @@ function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function
 function $(id) { return document.getElementById(id); }
 function store(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || 'null'); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
 /* عدّاد الدخول والضغطات (للمسؤول: 🎉 إنجازاتنا) — ينرسل مع الطلب الجاي، بدون أي تفاصيل ثانية */
-var TRK = { ck: Number(store('hs_ck')) || 0, open: 1, hid: 0 };
+var TRK = { ck: Number(store('hs_ck')) || 0, n: Number(store('hs_cn')) || 0, open: 1, hid: 0 };
 function trkAttach(p) {
   if (!p.auth) return p;
+  TRK.n++; store('hs_cn', TRK.n);   // عدد طلبات السيرفر (عشان نقدّر الضغطات اللي قبل العدّاد)
+  if (TRK.ck || TRK.open || TRK.n >= 15) p._n = TRK.n;
   if (TRK.ck) p._ck = TRK.ck;
   if (TRK.open) p._open = 1;
   return p;
 }
 function trkDone(p) {
   if (p._ck) { TRK.ck = Math.max(0, TRK.ck - p._ck); store('hs_ck', TRK.ck); }
+  if (p._n) { TRK.n = Math.max(0, TRK.n - p._n); store('hs_cn', TRK.n); }
   if (p._open) TRK.open = 0;
 }
 document.addEventListener('click', function (e) {
@@ -713,6 +716,10 @@ function openStats() {
   achShell('', '<div class="panel empty">⏳ جاري العد…</div>');
   call('stats').then(function (r) { S.ach = r; achDraw(); }).catch(function (e) { achShell('', '<h2>🎉 إنجازاتنا</h2><div class="res bad">' + esc(e.message) + '</div><div class="actions"><button class="btn ghost" onclick="closeLayer()">إغلاق</button></div>'); });
 }
+function achNote(r) {
+  if (!r.hist) return 'العدّاد شغّال من ' + esc(dmy(r.trackSince));
+  return 'من أول يوم ' + esc(dmy(r.since)) + ' · قبل ' + esc(dmy(r.trackSince)) + ' محسوبة من سجل السيرفر' + (r.est ? ' (تتضبط أول كم يوم)' : '');
+}
 function achShell(cls, body) {
   var st = store('hs_ach') || 'a', sw = cls ? '<div class="asw">' + [['a', '🔵', 'الأزرق'], ['b', '🏆', 'الذهبي'], ['c', '🌙', 'الليلي']].map(function (x) { return '<button class="' + (st === x[0] ? 'on' : '') + '" title="' + x[2] + '" onclick="store(\'hs_ach\',\'' + x[0] + '\');achDraw()">' + x[1] + '</button>'; }).join('') + '</div>' : '';
   $('layer').innerHTML = '<div class="mask" onclick="if(event.target===this)closeLayer()"><div class="sheet ach ' + cls + '"><canvas id="cfx"></canvas>' + sw + body + '</div></div>';
@@ -726,7 +733,7 @@ function achDraw() {
     var i0 = Math.max(0, Math.min(ni - 3, ACH_MS.length - 5)), win = ACH_MS.slice(i0, i0 + 5);
     achShell('achB', '<div class="tb"><div class="cup">🏆</div><h2>إنجازات برنامج الصقر</h2><small>شغّال من ' + esc(dmy(r.since)) + ' · ' + fmtN(r.days) + ' يوم</small></div>' +
       '<div class="rb">' +
-      '<div class="r"><span class="ic">👆</span><span class="t">ضغطة داخل البرنامج<small>العدّاد من ' + esc(dmy(r.trackSince)) + '</small></span><b data-n="' + r.clicks + '">0</b></div>' +
+      '<div class="r"><span class="ic">👆</span><span class="t">ضغطة داخل البرنامج<small>' + achNote(r) + '</small></span><b data-n="' + r.clicks + '">0</b></div>' +
       '<div class="r"><span class="ic">👥</span><span class="t">طبيب دخلوا البرنامج</span><b><span data-n="' + r.people + '">0</span><small> / ' + r.of + '</small></b></div>' +
       '<div class="r"><span class="ic">🚪</span><span class="t">مرة انفتح البرنامج</span><b data-n="' + r.opens + '">0</b></div>' +
       '<div class="r"><span class="ic">📝</span><span class="t">طلب وإجازة مرّت بالبرنامج</span><b data-n="' + (r.requests + r.leaves) + '">0</b></div>' +
@@ -736,7 +743,7 @@ function achDraw() {
       '<div class="atoday" style="color:#a0845a">اليوم: ' + fmtN(r.today.c) + ' ضغطة · ' + fmtN(r.today.o) + ' دخلة · ' + fmtN(r.today.p) + ' طبيب</div>' + close);
   } else if (st === 'c') {
     achShell('achC', '<h2>🎉 إنجازاتنا</h2><div class="sub">البرنامج شغّال من ' + esc(dmy(r.since)) + ' — ' + fmtN(r.days) + ' يوم 🚀</div>' +
-      '<div class="sbl">👆 الضغطات داخل البرنامج</div><div class="dg" id="dgc"></div>' +
+      '<div class="sbl">👆 الضغطات داخل البرنامج</div><div class="dg" id="dgc"></div><div class="sbl" style="font-size:11.5px;font-weight:600;margin-top:8px">' + achNote(r) + '</div>' +
       '<div class="tri"><div><b><span data-n="' + r.people + '">0</span>/' + r.of + '</b><small>👥 طبيب دخلوا</small></div><div><b data-n="' + r.opens + '">0</b><small>🚪 مرة انفتح</small></div><div><b data-n="' + r.notifs + '">0</b><small>🔔 إشعار</small></div></div>' +
       '<div class="td">⚡ اليوم +' + fmtN(r.today.c) + ' ضغطة</div>' +
       (g.c ? '<div class="gb">🎯 الهدف الجاي ' + fmtN(g.c) + ' ضغطة · ' + left + '<div class="bar"><i data-w="' + pc + '"></i></div></div>' : '') + close);
@@ -748,7 +755,7 @@ function achDraw() {
     })(t0);
   } else {
     achShell('ach-a', '<h2>🎉 إنجازاتنا</h2><div class="sub">البرنامج شغّال من ' + esc(dmy(r.since)) + ' — صار له ' + fmtN(r.days) + ' يوم 🚀</div>' +
-      '<div class="ahero"><div class="big" data-n="' + r.clicks + '">0</div><div class="lbl">👆 ضغطة داخل البرنامج</div><small>العدّاد شغّال من ' + esc(dmy(r.trackSince)) + '</small></div>' +
+      '<div class="ahero"><div class="big" data-n="' + r.clicks + '">0</div><div class="lbl">👆 ضغطة داخل البرنامج</div><small>' + achNote(r) + '</small></div>' +
       '<div class="agrid">' +
       '<div class="ac"><i>👥</i><b data-n="' + r.people + '">0</b><span>من ' + r.of + ' طبيب دخلوا البرنامج</span></div>' +
       '<div class="ac"><i>🚪</i><b data-n="' + r.opens + '">0</b><span>مرة انفتح البرنامج</span></div>' +
