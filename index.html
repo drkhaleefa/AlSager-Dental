@@ -45,6 +45,21 @@ input,select{font-family:inherit;font-size:16px}
 .menu{margin:64px 12px 0 auto;margin-right:auto;margin-left:12px;background:#fff;border-radius:16px;box-shadow:0 12px 32px rgba(15,30,60,.28);min-width:220px;padding:6px;animation:up .15s ease-out}
 .menu button{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;border:0;background:none;padding:12px 12px;font-size:15px;font-weight:700;color:var(--navy);border-radius:10px;text-align:right;font-family:inherit}
 .menu button.on{background:#eef4ff}
+.mbar{display:flex;align-items:center;justify-content:space-between;margin:10px 2px 2px;gap:6px}
+.mbar .mn{font-weight:800;color:var(--navy);font-size:16px}
+.mbar .mnav{border:1px solid var(--line);background:#fff;border-radius:12px;padding:4px 10px;font-size:12.5px;font-weight:700;color:var(--muted);font-family:inherit}
+.mbar span{min-width:60px}
+.wk.hid{color:#94a3b8;background:#f1f4f9;border-style:dashed}
+.wk.hid.on{color:#64748b;background:#e9eef6;border-color:#94a3b8}
+.waitbox{background:#fff;border:1px solid #fde68a;border-radius:16px;padding:13px 14px;margin-top:10px;text-align:center;box-shadow:0 6px 18px rgba(146,64,14,.10)}
+.waitbox .wt{font-size:15.5px;font-weight:800;color:#92400e;margin-bottom:3px}
+.waitbox small{color:var(--muted);font-size:12.5px}
+.pill.hidn{filter:blur(3px);color:transparent!important;background:#e3e9f2!important;border-color:#e3e9f2!important;pointer-events:none;min-width:78px}
+.arcbar{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#fff7e6;border:1px dashed #e0b25c;color:#8a5a00;border-radius:14px;padding:9px 12px;margin-top:10px;font-size:13.5px}
+.arcbar .btn{padding:6px 10px;font-size:12.5px}
+.arcm{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:8px 0}
+.arcm .arct{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px} .arcm .arct small{color:var(--muted)}
+.weeks.wrapw{flex-wrap:wrap;overflow:visible}
 .menu .mbadge{background:#ef4444;color:#fff;border-radius:10px;font-size:12px;padding:0 7px;line-height:20px}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0 6px}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:5px 6px 6px;text-align:center}
@@ -498,7 +513,7 @@ function render() {
     '<span class="bellwrap">' + (st.workDays ? '<button class="wdays" onclick="wdaysInfo()" title="أيام دوامك في ' + st.workDays.year + '">' + st.workDays.n + '</button>' : '') +
     '<button class="iconbtn" onclick="openNotifs()" title="الإشعارات">🔔' + (unread ? '<span class="badge">' + unread + '</span>' : '') + '</button></span>' +
     '<button class="iconbtn" onclick="logout()" title="خروج">⎋</button>' +
-    (me.admin ? '<button class="iconbtn" id="menubtn" onclick="openMenu()" title="القائمة">☰' + (st.pending && st.pending.length ? '<span class="badge">' + st.pending.length + '</span>' : '') + '</button>' : '') +
+    '<button class="iconbtn" id="menubtn" onclick="openMenu()" title="القائمة">☰' + (me.admin && st.pending && st.pending.length ? '<span class="badge">' + st.pending.length + '</span>' : '') + '</button>' +
     '</div></div></div><div class="wrap">' + pushBar();
   var b = st.balances;
   h += '<div class="stats">' + stat('استئذانات هذا الشهر', b.perm) + stat('المرضي في السنة', b.sick) + stat('العرضي في السنة', b.casual) + '</div>';
@@ -579,11 +594,21 @@ function linkTip(i) {
 var MENU_ITEMS = [['pending', '📥 الطلبات'], ['report', '📊 التقرير الشهري'], ['log', '🕘 سجل الحركات'], ['links', '🔗 الروابط والباركود']];
 function openMenu() {
   var n = (S.st.pending || []).length;
-  $('layer').innerHTML = '<div class="mask clear" onclick="if(event.target===this)closeLayer()"><div class="menu">' + MENU_ITEMS.map(function (m) {
+  $('layer').innerHTML = '<div class="mask clear" onclick="if(event.target===this)closeLayer()"><div class="menu">' + (S.st.me.admin ? MENU_ITEMS : []).map(function (m) {
     return '<button class="' + (S.tab === m[0] ? 'on' : '') + '" onclick="closeLayer();setTab(\'' + m[0] + '\')"><span>' + m[1] + '</span>' + (m[0] === 'pending' && n ? '<span class="mbadge">' + n + '</span>' : '') + '</button>';
-  }).join('') + '</div></div>';
+  }).join('') + '<button onclick="closeLayer();openArchive()"><span>🗄️ الأرشيف</span></button></div></div>';
 }
 function setTab(t) { S.tab = t; render(); }
+function nWeeks(n) { return n === 1 ? 'أسبوع واحد' : n === 2 ? 'أسبوعين' : n + ' أسابيع'; }
+function openArchive() {
+  var arc = (S.st.months || []).filter(function (m) { return m.archived; }).reverse();
+  $('layer').innerHTML = '<div class="mask" onclick="if(event.target===this)closeLayer()"><div class="sheet"><h2>🗄️ الأرشيف</h2>' +
+    (arc.length ? arc.map(function (m) {
+      return '<div class="arcm"><div class="arct"><b>' + esc(m.label) + '</b><small>' + nWeeks(m.weeks.length) + ' · للاطلاع فقط</small></div><div class="weeks wrapw">' +
+        m.weeks.map(function (w) { return '<button class="wk" onclick="closeLayer();pickWeek(\'' + w.start + '\')">' + esc(w.label) + '</button>'; }).join('') + '</div></div>';
+    }).join('') : '<div class="panel empty">لا يوجد أرشيف بعد — الشهر ينتقل هنا أول ما يخلص آخر أسبوع فيه</div>') +
+    '<div class="actions"><button class="btn ghost" onclick="closeLayer()">إغلاق</button></div></div></div>';
+}
 
 /* ---------- عيادة الفحص ---------- */
 function screenTimer() {
@@ -731,9 +756,18 @@ function weekView() {
     h += '<div class="inc">⇄ <b>د. ' + esc(r.from) + '</b> يريد تبديل دوامه معك يوم <b>' + esc(r.label) + '</b>: تصبح أنت في ' + esc(r.mine) + ' وهو في ' + esc(r.theirs) +
       '<div class="actions" style="margin-top:8px"><button class="btn green" onclick="swapDecide(\'' + r.id + '\',true)">موافق</button><button class="btn red" onclick="swapDecide(\'' + r.id + '\',false)">رفض</button></div></div>';
   });
+  var mos = (st.months || []).filter(function (m) { return !m.archived; }), mi = -1;
+  for (var q = 0; q < mos.length; q++) if (mos[q].key === st.month) mi = q;
+  if (st.archived) h += '<div class="arcbar"><span>🗄️ <b>أرشيف ' + esc(st.monthLabel || '') + '</b> — للاطلاع فقط</span><button class="btn ghost" onclick="S.week=null;load()">رجوع للجدول الحالي</button></div>';
+  else if (st.monthLabel) {
+    var pv = mi > 0 ? mos[mi - 1] : null, nx = mi >= 0 && mi < mos.length - 1 ? mos[mi + 1] : null;
+    h += '<div class="mbar">' + (pv ? '<button class="mnav" onclick="pickWeek(\'' + pv.weeks[0].start + '\')">‹ ' + esc(pv.label) + '</button>' : '<span></span>') + '<b class="mn">' + esc(st.monthLabel) + '</b>' +
+      (nx ? '<button class="mnav" onclick="pickWeek(\'' + nx.weeks[0].start + '\')">' + esc(nx.label) + ' ›</button>' : '<span></span>') + '</div>';
+  }
   h += '<div class="weeks">' + st.weeks.map(function (w) {
-    return '<button class="wk' + (w.start === st.week ? ' on' : '') + '" onclick="pickWeek(\'' + w.start + '\')">' + esc(w.label) + '</button>';
+    return '<button class="wk' + (w.start === st.week ? ' on' : '') + (w.hidden ? ' hid' : '') + '" onclick="pickWeek(\'' + w.start + '\')">' + (w.hidden ? '🔒 ' : '') + esc(w.label) + '</button>';
   }).join('') + '</div>';
+  if (st.hidden) h += '<div class="waitbox"><div class="wt">🕐 تظهر أسماء هذا الأسبوع ' + esc(st.hidden.at) + '</div><small>الجدول يظهر للأطباء لأسبوعين قدّام فقط</small></div>';
   if (!st.days.some(function (d) { return d.shifts.AM || d.shifts.PM; })) h += '<div class="panel empty">لا يوجد جدول لهذا الأسبوع بعد</div>';
   else {
     var wd = st.days.filter(function (d) { return d.shifts.AM || d.shifts.PM; }), lk = wd.filter(function (d) { return d.lock; });
@@ -782,7 +816,7 @@ function dayCard(d, me, st) {
     var cv = s.cover;
     h += '<div class="shift"><div class="shead"><b class="' + (sh === 'AM' ? 'am' : 'pm') + '">' + WINLBL[sh].name + ' <span style="font-weight:600">' + WINLBL[sh].hours + '</span></b>' +
       '<span class="cover"><span class="' + (cv.start < st.limits.min ? 'low' : '') + '">بداية ' + cv.start + '</span>·<span class="' + (cv.end < st.limits.min ? 'low' : '') + '">نهاية ' + cv.end + '</span>' +
-      (me.admin ? '<button class="edit" onclick="editShift(\'' + d.date + '\',\'' + sh + '\')">✎</button>' : '') + '</span></div>';
+      ((me.admin || (me.sched && d.date >= st.today)) && !d.hidden ? '<button class="edit" onclick="editShift(\'' + d.date + '\',\'' + sh + '\')">✎</button>' : '') + '</span></div>';
     s.clinics.forEach(function (c, i) {
       if (!c.length) return;
       h += '<div class="clin"><em>عيادة ' + (i + 1) + '</em><div class="names">' + c.map(function (p) { return pill(p, d, sh, me, st); }).join('') + '</div></div>';
@@ -794,6 +828,7 @@ function dayCard(d, me, st) {
 }
 
 function pill(p, d, sh, me, st) {
+  if (p.hid) return '<span class="pill hidn"><span class="pn">ـــــــــ</span></span>';
   var mine = p.id === me.id;
   var past = d.date < st.today;
   var can = me.admin || (mine && !past && !d.lock);
