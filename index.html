@@ -130,6 +130,11 @@ input,select{font-family:inherit;font-size:16px}
 .khkf .dt b{display:block;font-size:19px;font-weight:800}.khkf .dt small{font-size:11px;font-weight:700}
 .khkf .tx b{display:block;font-size:14px;color:#7f1d1d}.khkf .tx small{font-size:12.5px;color:#991b1b;font-weight:600}
 .khsteps{font-size:13px;color:#475569;font-weight:600;line-height:1.9;background:#f8fafc;border-radius:12px;padding:8px 10px}
+.khit .tx .nt{display:block;color:#0f766e;font-size:12px;font-weight:700;margin-top:3px;line-height:1.6}
+.khnotes{background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px 12px;margin-top:6px}
+.khnotes>b{display:block;color:var(--navy);font-size:14.5px;margin-bottom:4px}
+.khnotes p{font-size:13px;font-weight:600;color:#334155;line-height:1.75;padding:7px 0;border-top:1px dashed #e2e8f0}
+.khnotes p:first-of-type{border-top:0}.khnotes p.mt{color:var(--muted)}
 .hrow{display:flex;gap:10px;align-items:flex-start;padding:11px 2px;border-bottom:1px solid #eef1f6}
 .hrow .hic{font-size:17px;line-height:1.5}
 .hrow b{display:block;font-size:14.5px;color:var(--ink);line-height:1.5}
@@ -808,18 +813,18 @@ function khMine(d) {
       '<div class="cd">' + (n === 0 ? '<b class="t">اليوم</b>' : n === 1 ? '<b class="t">باكر</b>' : n === 2 ? '<b class="t">بعد يومين</b>' : '<b>' + n + '</b><i>' + (n <= 10 ? 'أيام' : 'يوماً') + '</i>') + '</div></div>';
   } else h += '<div class="khnone">✅ ما عندك خفارة أساسية جاية<small>إذا انضافت لك خفارة تطلع هني ويوصلك تذكير قبلها</small></div>';
   if (main.length) {
-    h += '<div class="khsec">⭐ خفاراتي الأساسية <span>' + main.length + (main.length === 1 ? ' خفارة' : main.length === 2 ? ' خفارتين' : ' خفارات') + '</span></div>';
+    h += '<div class="khsec">⭐ خفاراتي الأساسية <span>' + (main.length === 1 ? 'خفارة وحدة' : main.length === 2 ? 'خفارتين' : main.length + ' خفارات') + '</span></div>';
     h += main.map(function (m) {
       var c = cf[m.date + m.shift], past = m.date < d.today;
       return '<div class="khit' + (c ? ' cf' : '') + (past ? ' past' : '') + '">' + khDt(m) + '<div class="tx"><b>' + khIc(m.shift) + esc(m.per) + '</b><small>' +
-        (c ? '⚠️ وقت الإجازة الدورية · ' : '') + '🕑 ' + esc(m.hrs) + (past ? ' · انتهت' : c ? '' : ' · 🔔 تذكير قبلها بأسبوع وقبلها بيوم') + '</small></div><span class="khrl p">أساسي</span></div>';
+        (c ? '⚠️ وقت الإجازة الدورية · ' : '') + '🕑 ' + esc(m.hrs) + (past ? ' · انتهت' : c ? '' : ' · 🔔 تذكير قبلها بأسبوع وقبلها بيوم') + '</small>' + (m.note ? '<span class="nt">' + esc(m.note) + '</span>' : '') + '</div><span class="khrl p">أساسي</span></div>';
     }).join('');
   }
   if (bk.length) {
-    h += '<div class="khsec">📟 الاحتياط <span>' + bk.length + (bk.length === 1 ? ' مرة' : bk.length === 2 ? ' مرتين' : ' مرات') + ' · للعلم</span></div>' +
+    h += '<div class="khsec">📟 الاحتياط <span>' + (bk.length === 1 ? 'مرة وحدة' : bk.length === 2 ? 'مرتين' : bk.length + ' مرات') + ' · للعلم</span></div>' +
       '<button class="khfold" onclick="KH.fold=!KH.fold;khDraw()"><span>' + (KH.fold ? 'إخفاء أيام الاحتياط' : 'اضغط لعرض أيام الاحتياط') + '</span><span>' + (KH.fold ? '⌃' : '⌄') + '</span></button>';
     if (KH.fold) h += bk.map(function (m) {
-      return '<div class="khit' + (m.date < d.today ? ' past' : '') + '">' + khDt(m) + '<div class="tx"><b>' + khIc(m.shift) + esc(m.per) + '</b><small>🕑 ' + esc(m.hrs) + '</small></div><span class="khrl ' + khRl(m.role) + '">' + esc(m.role) + '</span></div>';
+      return '<div class="khit' + (m.date < d.today ? ' past' : '') + '">' + khDt(m) + '<div class="tx"><b>' + khIc(m.shift) + esc(m.per) + '</b><small>🕑 ' + esc(m.hrs) + '</small>' + (m.note ? '<span class="nt">' + esc(m.note) + '</span>' : '') + '</div><span class="khrl ' + khRl(m.role) + '">' + esc(m.role) + '</span></div>';
     }).join('');
   }
   if (!main.length && !bk.length) h += '<div class="khsec">📋 ما عندك خفارات مسجّلة حالياً</div>';
@@ -840,7 +845,8 @@ function khDays(d) {
   };
   return '<div class="khlgd"><span class="khrl p">أساسي</span><span class="khrl b1">احتياط أول</span><span class="khrl b2">احتياط ثاني</span><span class="khrl me">أنت</span></div>' +
     (past.length ? '<button class="khfold" onclick="KH.past=!KH.past;khDraw()"><span>' + (KH.past ? 'إخفاء الأيام الماضية' : 'الأيام الماضية (' + past.length + ')') + '</span><span>' + (KH.past ? '⌃' : '⌄') + '</span></button>' + (KH.past ? past.map(card).join('') : '') : '') +
-    (up.length ? up.map(card).join('') : '<div class="panel empty">لا توجد خفارات جاية مسجّلة</div>');
+    (up.length ? up.map(card).join('') : '<div class="panel empty">لا توجد خفارات جاية مسجّلة</div>') +
+    '<div class="khnotes"><b>📝 ملاحظات</b>' + ((d.notes || []).length ? d.notes.map(function (n) { return '<p>' + esc(n.text) + '</p>'; }).join('') : '<p class="mt">لا توجد ملاحظات حالياً</p>') + '</div>';
 }
 function khPm(d) {
   if (KH.pm && d.pdfs.some(function (p) { return p.month === KH.pm; })) return KH.pm;
