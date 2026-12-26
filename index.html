@@ -846,7 +846,7 @@ function khDays(d) {
   return '<div class="khlgd"><span class="khrl p">أساسي</span><span class="khrl b1">احتياط أول</span><span class="khrl b2">احتياط ثاني</span><span class="khrl me">أنت</span></div>' +
     (past.length ? '<button class="khfold" onclick="KH.past=!KH.past;khDraw()"><span>' + (KH.past ? 'إخفاء الأيام الماضية' : 'الأيام الماضية (' + past.length + ')') + '</span><span>' + (KH.past ? '⌃' : '⌄') + '</span></button>' + (KH.past ? past.map(card).join('') : '') : '') +
     (up.length ? up.map(card).join('') : '<div class="panel empty">لا توجد خفارات جاية مسجّلة</div>') +
-    '<div class="khnotes"><b>📝 ملاحظات</b>' + ((d.notes || []).length ? d.notes.map(function (n) { return '<p>' + esc(n.text) + '</p>'; }).join('') : '<p class="mt">لا توجد ملاحظات حالياً</p>') + '</div>';
+    (d.notes ? '<div class="khnotes"><b>📝 ملاحظات</b>' + (d.notes.length ? d.notes.map(function (n) { return '<p>' + esc(n.text) + '</p>'; }).join('') : '<p class="mt">لا توجد ملاحظات حالياً</p>') + '</div>' : '');
 }
 function khPm(d) {
   if (KH.pm && d.pdfs.some(function (p) { return p.month === KH.pm; })) return KH.pm;
