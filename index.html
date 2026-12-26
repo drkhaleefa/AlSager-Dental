@@ -68,6 +68,68 @@ input,select{font-family:inherit;font-size:16px}
 .gpn button.on{border-color:var(--navy);background:#eef4ff;box-shadow:0 0 0 2px rgba(31,58,110,.14)}
 .gpn button:disabled{opacity:.45}
 .hdot{position:absolute;top:-3px;left:-3px;width:11px;height:11px;border-radius:50%;background:#ef4444;box-shadow:0 0 0 2px #fff}
+.hdot.or{background:#f59e0b}.menu .mbadge.or{background:#f59e0b;color:#3b2500}
+.khv{position:fixed;inset:0;z-index:55;background:var(--bg);display:flex;flex-direction:column}
+.khbar{background:linear-gradient(135deg,#1f3a6e,#2f5fb3);color:#fff;padding:10px 12px;padding-top:calc(10px + env(safe-area-inset-top));display:flex;align-items:center;gap:10px;box-shadow:0 4px 14px rgba(31,58,110,.18)}
+.khbar b{font-size:17px;font-weight:800}
+.khtabs{display:flex;margin:10px 12px 0;background:#e3e9f3;border-radius:14px;padding:4px;gap:4px}
+.khtabs button{flex:1;border:0;background:none;padding:9px 2px;border-radius:11px;font-size:13px;font-weight:800;color:#475569;white-space:nowrap;font-family:inherit}
+.khtabs button.on{background:#fff;color:var(--navy);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.khc{flex:1;overflow:auto;padding:12px 12px 24px;-webkit-overflow-scrolling:touch}
+.khc>div,.khtabs,.khpact>div{width:100%;max-width:720px;margin-left:auto;margin-right:auto}
+.khhero{border-radius:18px;padding:16px;color:#fff;background:linear-gradient(135deg,#1f3a6e,#2f5fb3);position:relative;margin-bottom:4px}
+.khhero small{font-size:13px;opacity:.85;font-weight:600}
+.khhero h2{font-size:24px;font-weight:800;margin:2px 0}
+.khhero .ln{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.khhero .ln span,.khhero .hr{background:rgba(255,255,255,.16);border-radius:10px;padding:4px 10px;font-size:13.5px;font-weight:700}
+.khhero .hr{display:inline-block;margin-top:8px;font-size:14px;font-weight:800}
+.khhero .cd{position:absolute;left:14px;top:14px;text-align:center;background:#fff;color:var(--navy);border-radius:14px;padding:6px 10px;line-height:1.1;min-width:54px}
+.khhero .cd b{font-size:26px;font-weight:800;display:block}.khhero .cd i{font-style:normal;font-size:11.5px;font-weight:800}
+.khhero .cd b.t{font-size:15px;padding:6px 0}
+.khnone{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;text-align:center;font-weight:800;color:var(--navy)}
+.khnone small{display:block;color:var(--muted);font-weight:600;font-size:12.5px;margin-top:4px}
+.khsec{font-size:14.5px;font-weight:800;color:var(--navy);margin:14px 2px 8px;display:flex;justify-content:space-between;align-items:center}
+.khsec span{font-size:12px;color:var(--muted);font-weight:700}
+.khit{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.khit .dt{width:52px;flex:none;text-align:center;border-radius:11px;background:#eef4ff;color:var(--navy);padding:4px 0;line-height:1.2}
+.khit .dt b{display:block;font-size:19px;font-weight:800}.khit .dt small{font-size:11px;font-weight:700}
+.khit .tx{flex:1}.khit .tx b{display:block;font-size:14.5px}.khit .tx small{color:var(--muted);font-size:12.5px;font-weight:600}
+.khit.cf{box-shadow:0 0 0 2px #f59e0b inset}.khit.past{opacity:.55}
+.khrl{flex:none;font-size:12px;font-weight:800;border-radius:9px;padding:3px 9px}
+.khrl.p{background:#1f3a6e;color:#fff}.khrl.b1{background:#cfe0f7;color:#1f3a6e}.khrl.b2{background:#fff;color:#2f5fb3;border:1.5px dashed #8fb0e0}
+.khrl.me{background:#fff;color:#1f3a6e;box-shadow:0 0 0 2px #f59e0b}
+.khfold{width:100%;background:#fff;border:1px dashed #b9c6da;border-radius:14px;padding:11px 12px;font-size:13.5px;font-weight:700;color:#475569;display:flex;justify-content:space-between;font-family:inherit;margin-bottom:8px}
+.khinfo{font-size:12.5px;color:#334155;background:#eef4ff;border-radius:12px;padding:8px 10px;margin-top:10px;font-weight:600;line-height:1.8}
+.khwarn{background:#fff7ed;border:2px solid #f59e0b;border-radius:16px;padding:12px;margin-bottom:10px}
+.khwarn b{color:#9a3412}.khwarn>b{display:block;font-size:15px;margin-bottom:4px}
+.khwarn p{font-size:13.5px;color:#7c2d12;font-weight:600;line-height:1.7}
+.khlgd{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:10px}
+.khdc{background:#fff;border:1px solid var(--line);border-radius:16px;margin-bottom:10px;overflow:hidden}
+.khdc.td{box-shadow:0 0 0 2px var(--navy)}.khdc.past{opacity:.6}
+.khdc .dh{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:#eef4ff;font-weight:800;color:var(--navy);font-size:14.5px}
+.khdc .dh em{font-style:normal;font-size:11px;background:#f59e0b;color:#3b2500;border-radius:8px;padding:1px 7px}
+.khdc .sh{display:flex;gap:8px;padding:8px 12px;border-top:1px solid #eef2f7;align-items:flex-start}
+.khdc .sh .pt{width:62px;flex:none;font-size:12.5px;font-weight:800;color:#475569;padding-top:3px}
+.khdc .sh .pt small{display:block;font-size:10.5px;color:var(--muted);font-weight:700}
+.khdc .sh .nn{flex:1;display:flex;flex-wrap:wrap;gap:5px}
+.khnm{font-size:12.5px;font-weight:700;border-radius:9px;padding:3px 8px}
+.khnm.p{background:#1f3a6e;color:#fff}.khnm.b1{background:#cfe0f7;color:#1f3a6e}.khnm.b2{background:#fff;color:#2f5fb3;border:1.5px dashed #8fb0e0}
+.khnm.me{box-shadow:0 0 0 2px #f59e0b}
+.khpinfo{font-size:12.5px;color:#475569;font-weight:700;background:#fff;border-radius:12px;padding:8px 10px;margin-bottom:10px;border:1px solid var(--line);line-height:1.7}
+.khpages .pg{margin:0 0 12px}.khpages .pg img{width:100%;display:block;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.15);border-radius:4px}
+.khpages .ld{text-align:center;color:var(--muted);padding:40px 10px}
+.khpact{background:#fff;border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+.khpact>div{display:flex;gap:8px}.khpact .btn{flex:1}
+.khmo{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.khmo button{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:6px 12px;font-weight:800;color:var(--navy);font-family:inherit;font-size:13px}
+.khmo button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.khblock h2{color:#b91c1c}
+.khblock p{font-size:14px;line-height:1.75;font-weight:600;color:#334155}
+.khkf{display:flex;gap:10px;align-items:center;background:#fef2f2;border:1.5px solid #fecaca;border-radius:14px;padding:10px;margin:10px 0}
+.khkf .dt{width:52px;flex:none;text-align:center;border-radius:11px;background:#fff;color:#b91c1c;padding:4px 0;line-height:1.2;border:1px solid #fecaca}
+.khkf .dt b{display:block;font-size:19px;font-weight:800}.khkf .dt small{font-size:11px;font-weight:700}
+.khkf .tx b{display:block;font-size:14px;color:#7f1d1d}.khkf .tx small{font-size:12.5px;color:#991b1b;font-weight:600}
+.khsteps{font-size:13px;color:#475569;font-weight:600;line-height:1.9;background:#f8fafc;border-radius:12px;padding:8px 10px}
 .hrow{display:flex;gap:10px;align-items:flex-start;padding:11px 2px;border-bottom:1px solid #eef1f6}
 .hrow .hic{font-size:17px;line-height:1.5}
 .hrow b{display:block;font-size:14.5px;color:var(--ink);line-height:1.5}
@@ -498,7 +560,7 @@ function closeLayer() { $('layer').innerHTML = ''; }
 function boot() {
   if (MODE === 'public') return bootPublic();
   if (MODE === 'act') return bootAct();
-  try { var qs = new URLSearchParams(location.search), qt = qs.get('tab'); if (['screen', 'leaves', 'pending'].indexOf(qt) >= 0) S.tab = qt; S.retKey = qs.get('ret') || null; } catch (e) {}
+  try { var qs = new URLSearchParams(location.search), qt = qs.get('tab'); if (['screen', 'leaves', 'pending'].indexOf(qt) >= 0) S.tab = qt; if (qt === 'khafara') S.khGo = 1; S.retKey = qs.get('ret') || null; } catch (e) {}
   pushInit();
   S.auth = store('hs_auth');
   if (S.auth) {
@@ -547,13 +609,13 @@ function prefetch() {
   if (S.tab !== 'screen' && !S.scrBusy) loadScreen(S.scr && S.scr.shift, true);
   if (S.tab !== 'leaves' && !S.lvBusy) loadLeaves(S.lv && S.lv.year, true);
 }
-function logout() { pushForget(); store('hs_scr', null); store('hs_lv', null); S.scr = null; S.lv = null; S.prefetched = false; store('hs_auth', null); store('hs_state', null); S.auth = null; S.st = null; closeLayer(); showLogin(); }
+function logout() { KH = null; pushForget(); store('hs_scr', null); store('hs_lv', null); S.scr = null; S.lv = null; S.prefetched = false; store('hs_auth', null); store('hs_state', null); S.auth = null; S.st = null; closeLayer(); showLogin(); }
 
 function load(week) {
   return call('state', { week: week || S.week }).then(function (st) {
     S.st = st; S.week = st.week; store('hs_state', st); setClock(st.now); render();
     if (!S.prefetched) { S.prefetched = true; setTimeout(prefetch, 150); }
-    setTimeout(function () { if (S.retKey && st.forms) { var k = S.retKey; S.retKey = null; closeLayer(); openForms(k, 'ret'); } else checkFormAlerts(); }, 600);
+    setTimeout(function () { if (S.khGo) { S.khGo = 0; openKhafara(0); } else if (S.retKey && st.forms) { var k = S.retKey; S.retKey = null; closeLayer(); openForms(k, 'ret'); } else checkFormAlerts(); }, 600);
     setTimeout(pushNudge, 2500);
   }).catch(function (e) {
     if (/الرقم السري|الحساب|سجّل/.test(e.message)) { store('hs_auth', null); S.auth = null; showLogin(e.message); }
@@ -608,7 +670,7 @@ function render() {
     '<span class="bellwrap">' + (st.workDays ? '<button class="wdays" onclick="wdaysInfo()" title="أيام دوامك في ' + st.workDays.year + '">' + st.workDays.n + '</button>' : '') +
     '<button class="iconbtn" onclick="openNotifs()" title="الإشعارات">🔔' + (unread ? '<span class="badge">' + unread + '</span>' : '') + '</button></span>' +
     '<button class="iconbtn" onclick="logout()" title="خروج">⎋</button>' +
-    '<button class="iconbtn" id="menubtn" onclick="openMenu()" title="القائمة">☰' + (me.admin && st.pending && st.pending.length ? '<span class="badge">' + st.pending.length + '</span>' : (me.admin && st.health && !st.health.ok ? '<span class="hdot"></span>' : '')) + '</button>' +
+    '<button class="iconbtn" id="menubtn" onclick="openMenu()" title="القائمة">☰' + (me.admin && st.pending && st.pending.length ? '<span class="badge">' + st.pending.length + '</span>' : (me.admin && st.health && !st.health.ok ? '<span class="hdot"></span>' : (st.khConf ? '<span class="hdot or"></span>' : ''))) + '</button>' +
     '</div></div></div><div class="wrap">' + pushBar();
   var b = st.balances;
   h += '<div class="stats">' + stat('استئذانات هذا الشهر', b.perm) + stat('المرضي في السنة', b.sick) + stat('العرضي في السنة', b.casual) + '</div>';
@@ -694,6 +756,7 @@ function openMenu() {
     (ad ? '<button onclick="openStats()"><span>🎉 إنجازاتنا</span></button><button onclick="closeLayer();openGroupPdf()"><span>📤 جدول القروب (PDF)</span></button>' : '') + (ad ? MENU_ITEMS : []).map(function (m) {
     return '<button class="' + (S.tab === m[0] ? 'on' : '') + '" onclick="closeLayer();setTab(\'' + m[0] + '\')"><span>' + m[1] + '</span>' + (m[0] === 'pending' && n ? '<span class="mbadge">' + n + '</span>' : '') + '</button>';
   }).join('') + (ad ? '<button onclick="openHealth()"><span>🩺 صحة النظام</span>' + (hh ? (hh.ok ? '<span class="hok">✅</span>' : '<span class="mbadge">' + hh.bad + '</span>') : '') + '</button>' : '') +
+    '<button onclick="closeLayer();openKhafara()"><span>🚨 خفارات الأطباء</span>' + (S.st.khConf ? '<span class="mbadge or">⚠️</span>' : '') + '</button>' +
     '<button onclick="closeLayer();openArchive()"><span>🗄️ الأرشيف</span></button></div></div>';
 }
 function setTab(t) { S.tab = t; render(); }
@@ -707,6 +770,128 @@ function openArchive() {
     }).join('') : '<div class="panel empty">لا يوجد أرشيف بعد — الشهر ينتقل هنا أول ما يخلص آخر أسبوع فيه</div>') +
     '<div class="actions"><button class="btn ghost" onclick="closeLayer()">إغلاق</button></div></div></div>';
 }
+
+/* ---------- 🚨 خفارات الأطباء (للكل) ---------- */
+var KH = null;
+function khIc(s) { return s === 'AM' ? '☀️ ' : '🌙 '; }
+function khRl(r) { return r === 'أساسي' ? 'p' : r === 'احتياط أول' ? 'b1' : 'b2'; }
+function openKhafara(tab) {
+  KH = KH || { tab: 0, data: null, pdf: {}, fold: false, past: false, pm: null };
+  if (tab != null) KH.tab = tab;
+  khDraw();
+  call('khafara').then(function (r) { if (!KH) return; KH.data = r; if ($('khc')) khDraw(); })
+    .catch(function (e) { if (KH && !KH.data && $('khc')) $('khc').innerHTML = '<div><div class="panel empty">' + esc(e.message) + '<br><br><button class="btn ghost" onclick="openKhafara()">إعادة المحاولة</button></div></div>'; else toast(e.message); });
+}
+function khTab(i) { KH.tab = i; khDraw(); }
+function khDraw() {
+  var t = KH.tab, d = KH.data, top = 0, old = $('khc');
+  if (old && old.getAttribute('data-t') === String(t)) top = old.scrollTop;
+  var body = !d ? '<div class="panel empty">⏳ جاري التحميل…</div>' : t === 0 ? khMine(d) : t === 1 ? khDays(d) : khPdfTab(d);
+  $('layer').innerHTML = '<div class="khv"><div class="khbar"><button class="iconbtn" onclick="closeLayer()" aria-label="رجوع">→</button><b>🚨 خفارات الأطباء</b></div>' +
+    '<div class="khtabs">' + [['👤 خفارتي'], ['🏥 خفارات المركز'], ['📄 الملف الرسمي']].map(function (x, i) { return '<button class="' + (t === i ? 'on' : '') + '" onclick="khTab(' + i + ')">' + x[0] + '</button>'; }).join('') + '</div>' +
+    '<div class="khc" id="khc" data-t="' + t + '"><div>' + body + '</div></div>' +
+    (t === 2 && d && d.pdfs.length ? '<div class="khpact"><div><button class="btn ghost" onclick="khZoom()">🔍 تكبير</button><button class="btn pri" onclick="khShare()">📤 مشاركة / حفظ</button></div></div>' : '') + '</div>';
+  if (top) $('khc').scrollTop = top;
+  if (t === 2 && d && d.pdfs.length) khPdfLoad();
+}
+function khDt(x) { var p = x.label.split(' '); return '<div class="dt"><small>' + esc(p[0]) + '</small><b>' + esc(p[1]) + '</b></div>'; }
+function khMine(d) {
+  var main = d.mine.filter(function (m) { return m.main; }), bk = d.mine.filter(function (m) { return !m.main; });
+  var cf = {}; d.conf.forEach(function (c) { cf[c.date + c.shift] = c; });
+  var next = main.filter(function (m) { return m.date >= d.today; })[0], h = '';
+  d.conf.forEach(function (c) {
+    h += '<div class="khwarn"><b>⚠️ خفارتك وقت إجازتك — تحتاج تبدلها</b><p>عندك <b>خفارة أساسي يوم ' + esc(c.label) + '</b> (' + khIc(c.shift) + esc(c.per) + ' ' + esc(c.hrs) + ') وإجازتك الدورية' + (c.leave.pending ? ' (بانتظار الموافقة)' : '') + ' من ' + esc(c.leave.fromS) + ' إلى ' + esc(c.leave.toS) + '.<br>لازم تتبدّل رسمياً، وبعدها يعدّلها المسؤول بالتطبيق.</p></div>';
+  });
+  if (next) {
+    var n = nDays(d.today, next.date) - 1;
+    h += '<div class="khhero"><small>خفارتك الأساسية الجاية</small><h2>' + esc(next.label) + '</h2><div class="ln"><span>' + khIc(next.shift) + esc(next.per) + '</span><span>⭐ أساسي</span></div><span class="hr">🕑 ' + esc(next.hrs) + '</span>' +
+      '<div class="cd">' + (n === 0 ? '<b class="t">اليوم</b>' : n === 1 ? '<b class="t">باكر</b>' : n === 2 ? '<b class="t">بعد يومين</b>' : '<b>' + n + '</b><i>' + (n <= 10 ? 'أيام' : 'يوماً') + '</i>') + '</div></div>';
+  } else h += '<div class="khnone">✅ ما عندك خفارة أساسية جاية<small>إذا انضافت لك خفارة تطلع هني ويوصلك تذكير قبلها</small></div>';
+  if (main.length) {
+    h += '<div class="khsec">⭐ خفاراتي الأساسية <span>' + main.length + (main.length === 1 ? ' خفارة' : main.length === 2 ? ' خفارتين' : ' خفارات') + '</span></div>';
+    h += main.map(function (m) {
+      var c = cf[m.date + m.shift], past = m.date < d.today;
+      return '<div class="khit' + (c ? ' cf' : '') + (past ? ' past' : '') + '">' + khDt(m) + '<div class="tx"><b>' + khIc(m.shift) + esc(m.per) + '</b><small>' +
+        (c ? '⚠️ وقت الإجازة الدورية · ' : '') + '🕑 ' + esc(m.hrs) + (past ? ' · انتهت' : c ? '' : ' · 🔔 تذكير قبلها بأسبوع وقبلها بيوم') + '</small></div><span class="khrl p">أساسي</span></div>';
+    }).join('');
+  }
+  if (bk.length) {
+    h += '<div class="khsec">📟 الاحتياط <span>' + bk.length + (bk.length === 1 ? ' مرة' : bk.length === 2 ? ' مرتين' : ' مرات') + ' · للعلم</span></div>' +
+      '<button class="khfold" onclick="KH.fold=!KH.fold;khDraw()"><span>' + (KH.fold ? 'إخفاء أيام الاحتياط' : 'اضغط لعرض أيام الاحتياط') + '</span><span>' + (KH.fold ? '⌃' : '⌄') + '</span></button>';
+    if (KH.fold) h += bk.map(function (m) {
+      return '<div class="khit' + (m.date < d.today ? ' past' : '') + '">' + khDt(m) + '<div class="tx"><b>' + khIc(m.shift) + esc(m.per) + '</b><small>🕑 ' + esc(m.hrs) + '</small></div><span class="khrl ' + khRl(m.role) + '">' + esc(m.role) + '</span></div>';
+    }).join('');
+  }
+  if (!main.length && !bk.length) h += '<div class="khsec">📋 ما عندك خفارات مسجّلة حالياً</div>';
+  h += '<div class="khinfo">🏥 الخفارة في ' + esc(d.center) + '<br>☀️ الصباحية ' + esc(d.hrs.AM) + ' · 🌙 المسائية ' + esc(d.hrs.PM) + '<br>🔔 التذكير للأساسي فقط: قبل الخفارة بأسبوع وقبلها بيوم الساعة 4 العصر</div>';
+  return h;
+}
+function khDays(d) {
+  if (!d.days.length) return '<div class="panel empty">لا توجد خفارات مسجّلة حالياً</div>';
+  var past = d.days.filter(function (x) { return x.date < d.today; }), up = d.days.filter(function (x) { return x.date >= d.today; });
+  var card = function (x) {
+    var s = '<div class="khdc' + (x.date === d.today ? ' td' : '') + (x.date < d.today ? ' past' : '') + '"><div class="dh"><span>' + esc(x.label) + (x.date === d.today ? ' · اليوم' : '') + '</span>' + (x.hol ? '<em>عطلة رسمية</em>' : '') + '</div>';
+    ['AM', 'PM'].forEach(function (sh) {
+      if (!x[sh].length) return;
+      s += '<div class="sh"><div class="pt">' + (sh === 'AM' ? '☀️ صباحي' : '🌙 مسائي') + '<small>' + (sh === 'AM' ? '7 – 2' : '2 – 9') + '</small></div><div class="nn">' +
+        x[sh].map(function (p) { return '<span class="khnm ' + khRl(p.role) + (p.id === d.me ? ' me' : '') + '"' + (p.off ? ' title="بإجازة دورية"' : '') + '>' + esc(p.name) + (p.off ? ' ✈️' : '') + '</span>'; }).join('') + '</div></div>';
+    });
+    return s + '</div>';
+  };
+  return '<div class="khlgd"><span class="khrl p">أساسي</span><span class="khrl b1">احتياط أول</span><span class="khrl b2">احتياط ثاني</span><span class="khrl me">أنت</span></div>' +
+    (past.length ? '<button class="khfold" onclick="KH.past=!KH.past;khDraw()"><span>' + (KH.past ? 'إخفاء الأيام الماضية' : 'الأيام الماضية (' + past.length + ')') + '</span><span>' + (KH.past ? '⌃' : '⌄') + '</span></button>' + (KH.past ? past.map(card).join('') : '') : '') +
+    (up.length ? up.map(card).join('') : '<div class="panel empty">لا توجد خفارات جاية مسجّلة</div>');
+}
+function khPm(d) {
+  if (KH.pm && d.pdfs.some(function (p) { return p.month === KH.pm; })) return KH.pm;
+  var m = d.today.slice(0, 7), nx = d.pdfs.filter(function (p) { return p.month >= m; })[0];
+  return (KH.pm = (nx || d.pdfs[d.pdfs.length - 1]).month);
+}
+function khPdfTab(d) {
+  if (!d.pdfs.length) return '<div class="panel empty">📄 لم يُرفع ملف الخفارات الرسمي بعد</div>';
+  var pm = khPm(d), it = d.pdfs.filter(function (p) { return p.month === pm; })[0];
+  return (d.pdfs.length > 1 ? '<div class="khmo">' + d.pdfs.map(function (p) { return '<button class="' + (p.month === pm ? 'on' : '') + '" onclick="KH.pm=\'' + p.month + '\';khDraw()">' + esc(p.label) + '</button>'; }).join('') + '</div>' : '') +
+    '<div class="khpinfo">📄 جدول خفارة ' + esc(d.center) + ' — ' + esc(it.label) + '<br><span style="color:var(--muted)">الملف الرسمي من إدارة خدمات طب الأسنان</span></div>' +
+    '<div class="khpages" id="khpages"><div class="ld">⏳ جاري تحميل الملف…</div></div>';
+}
+function khPdfLoad() {
+  var pm = KH.pm, have = KH.pdf[pm];
+  var show = function (f) {
+    if (!$('khpages') || KH.pm !== pm || KH.tab !== 2) return;
+    if (f.html) { $('khpages').innerHTML = f.html; return; }
+    var box = $('khpages'), W = Math.min(820, (box.clientWidth || 360)) * Math.min(2, window.devicePixelRatio || 1);
+    loadPdfJs().then(function (lib) { return lib.getDocument({ data: f.bytes.slice(0) }).promise; }).then(function (doc) {
+      var html = [], seq = Promise.resolve();
+      for (var k = 1; k <= doc.numPages; k++) (function (k) {
+        seq = seq.then(function () { return doc.getPage(k); }).then(function (pg) {
+          var v0 = pg.getViewport({ scale: 1 }), vp = pg.getViewport({ scale: W / v0.width }), c = document.createElement('canvas');
+          c.width = Math.round(vp.width); c.height = Math.round(vp.height);
+          var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+          return pg.render({ canvasContext: g, viewport: vp }).promise.then(function () { html.push('<div class="pg"><img alt="صفحة ' + k + '" src="' + c.toDataURL('image/jpeg', 0.85) + '"></div>'); });
+        });
+      })(k);
+      return seq.then(function () { f.html = html.join(''); f.pages = doc.numPages; if ($('khpages') && KH.pm === pm && KH.tab === 2) $('khpages').innerHTML = f.html; });
+    }).catch(function () { if ($('khpages')) $('khpages').innerHTML = '<div class="ld">تعذّر عرض الصفحات هنا — اضغط «مشاركة / حفظ» لفتح الملف</div>'; });
+  };
+  if (have) return show(have);
+  call('khafaraPdf', { month: pm }).then(function (r) { var f = KH.pdf[r.month] = { bytes: b64Bytes(r.pdf), name: r.name, label: r.label }; show(f); })
+    .catch(function (e) { if ($('khpages')) $('khpages').innerHTML = '<div class="ld">' + esc(e.message) + '</div>'; });
+}
+function khZoom() {
+  var f = KH.pdf[KH.pm]; if (!f) return toast('⏳ الملف يتحمّل…');
+  pdfView(f.bytes, f.name, '📄 جدول الخفارة — ' + f.label, '', { close: 'openKhafara(2)', labels: Array(30).join('جدول الخفارة|').split('|') });
+}
+function khShare() { var f = KH.pdf[KH.pm]; if (!f) return toast('⏳ الملف يتحمّل…'); pdfShare(f.bytes, f.name); }
+/** ⛔ إجازة فيها خفارة أساسي */
+function khBlock(c) {
+  var f = S.lf;
+  $('layer').innerHTML = '<div class="mask" onclick="if(event.target===this)khBack()"><div class="sheet khblock"><h2>⛔ ما تقدر تسجّل الإجازة</h2>' +
+    '<p>عندك <b>خفارة أساسي</b> داخل فترة الإجازة اللي اخترتها (من ' + esc(dL(f.from)) + ' إلى ' + esc(dL(f.to)) + '):</p>' +
+    c.khafara.map(function (k) { return '<div class="khkf">' + khDt(k) + '<div class="tx"><b>' + khIc(k.shift) + esc(k.per) + ' · أساسي</b><small>🕑 ' + esc(k.hrs) + '</small></div></div>'; }).join('') +
+    '<div class="khsteps">1️⃣ بدّل خفارتك رسمياً بنموذج التبديل<br>2️⃣ بلّغ المسؤول عشان يعدّلها بالتطبيق<br>3️⃣ بعدها سجّل إجازتك عادي</div>' +
+    '<div class="actions"><button class="btn ghost" onclick="khBack()">رجوع</button><button class="btn pri" onclick="openKhafara(0)">🚨 خفاراتي</button></div></div></div>';
+}
+function khBack() { $('layer').innerHTML = ''; drawLeaveForm(); }
 
 /* ---------- 🎉 إنجازاتنا (للمسؤول بس) ---------- */
 function fmtN(n) { return Number(n || 0).toLocaleString('en-US'); }
@@ -2149,7 +2334,7 @@ function lfResHtml() {
   var c = S.lf.checked;
   if (!c) return '';
   if (c.hard) return '<div class="res bad">⛔ ' + esc(c.hard) + '</div>';
-  var h = '';
+  var h = c.khafara && c.khafara.length ? '<div class="res warn">🚨 عند الطبيب خفارة أساسي داخل الإجازة: <b>' + c.khafara.map(function (k) { return esc(k.label) + ' (' + (k.shift === 'AM' ? 'صباحي' : 'مسائي') + ')'; }).join('، ') + '</b> — تحتاج تبديل رسمي. بصفتك المسؤول تقدر تحفظها.</div>' : '';
   if (c.shortage.length) h += '<div class="res cx"><b>⚠️ لا يمكن — هناك أطباء في إجازة في التاريخ نفسه وسيحدث نقص في الفترة</b> (الحد ' + c.need + ' أطباء في اليوم):<br>' +
     c.shortage.slice(0, 8).map(function (s) { return '• ' + esc(s.label) + ': يبقى ' + s.have + (s.shift ? ' في الفترة' : '') + (s.off.length ? ' — في إجازة: ' + s.off.map(function (n) { return 'د. ' + esc(n); }).join('، ') : ''); }).join('<br>') +
     (c.shortage.length > 8 ? '<br>• و' + (c.shortage.length - 8) + ' أيام أخرى' : '') + '<br><small>عدّل التواريخ، أو أرسلها إلى المسؤول — لا تُحتسب إلا بعد موافقته.</small></div>';
@@ -2170,7 +2355,7 @@ function lfButtons() {
 function lfPayload() { var f = S.lf; return { id: f.id, doctor_id: f.doctor_id, from: f.from, to: f.to, note: f.note, ext: f.ext || undefined }; }
 function lfCheck() {
   var b = $('lf_go'); if (b) { b.disabled = true; b.textContent = 'جاري التحقق…'; }
-  call('leaveCheck', lfPayload()).then(function (c) { S.lf.checked = c; drawLeaveForm(); }).catch(function (e) { toast(e.message); drawLeaveForm(); });
+  call('leaveCheck', lfPayload()).then(function (c) { S.lf.checked = c; if (c.hard && c.khafara && c.khafara.length) return khBlock(c); drawLeaveForm(); }).catch(function (e) { toast(e.message); drawLeaveForm(); });
 }
 function lfSave(send) {
   var b = $('lf_go'); if (b) { b.disabled = true; b.textContent = 'جاري الحفظ…'; }
@@ -2209,6 +2394,7 @@ function pushInit() {
     var m = e.data || {};
     if (m.type === 'open' && S.st) {
       var tb = 'screen'; try { var mu = new URL(m.url); tb = mu.searchParams.get('tab') || 'screen'; S.retKey = mu.searchParams.get('ret') || null; } catch (x) {}
+      if (tb === 'khafara') { S.khGo = 1; tb = S.tab; }
       if (tb === 'pending' && !S.st.me.admin) tb = 'leaves';
       S.tab = tb; S.lv = null; closeLayer(); load();
     }
