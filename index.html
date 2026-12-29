@@ -1258,6 +1258,7 @@ function urPdf(L, jpg, items, date) {
           t(184, y - 4, it.q, 34, 180, B); t(430, y - 4, it.u, 34, 260, B); t(596, y - 4, it.n, 34, 910, B, true); t(1712, y - 6, it.c, 34, 300, B);
           if (it.r) t(it.r.length > 14 ? 1100 : 1330, y + 32, it.r, 31, it.r.length > 14 ? 680 : 230, R);
         });
+        t(800, 469, 'Adailiya - Hamad Alsager Specialized Centre (Dental)', 34, 900, B, true);   // LOCAL STORE ثابت بكل نموذج
         if (date) t(1731, 1348, date, 33, 190, B);
       }
       return doc.save();
