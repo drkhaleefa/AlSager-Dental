@@ -520,6 +520,7 @@ input,select{font-family:inherit;font-size:16px}
 .login h2{color:var(--navy);text-align:center;font-size:19px}
 .login p{color:var(--muted);text-align:center;font-size:13px;margin-top:4px}
 .err{color:#b91c1c;font-size:13px;font-weight:700;margin-top:8px;text-align:center}
+.busyv{position:fixed;inset:0;z-index:79;background:rgba(15,23,42,.35);display:flex;align-items:center;justify-content:center;touch-action:none}.busyv div{background:#fff;color:var(--ink);font-weight:700;font-size:16px;padding:16px 24px;border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 18px;border-radius:14px;font-weight:700;z-index:80;box-shadow:0 8px 22px rgba(0,0,0,.2);max-width:92vw;text-align:center}
 .notif{padding:9px 4px;border-bottom:1px solid #eef1f6;font-size:14px}
 .notif.un{background:#f1f6ff;border-radius:8px;padding:9px 8px}
@@ -599,7 +600,21 @@ document.addEventListener('visibilitychange', function () {
   else if (TRK.hid && Date.now() - TRK.hid > 30 * 60000) TRK.open = 1;   // رجع للبرنامج بعد نص ساعة = دخلة جديدة
 });
 var API_URL = 'https://script.google.com/macros/s/AKfycbxakJSviCsqao7VRUwWxFN7VG_DdnKef1bLmRe_nDJ2ZwDn-sxYZc0_Rm8iKm8Ogumzmw/exec';
+/* عمليات الحفظ: من أول ضغطة تطلع «جاري الحفظ…» وينقفل الضغط لين يرد السيرفر، فما تنرسل العملية مرتين */
+var BUSY_AR = { decide: 'جاري حفظ الرد…', swapDecide: 'جاري حفظ الرد…', leaveDecide: 'جاري حفظ الرد…', cancel: 'جاري الإلغاء…', setShift: 'جاري حفظ الجدول…', screenHeader: 'جاري تحديث الأسماء…' }, BUSY_EL = null;
+function busyOn(msg) {
+  var el = BUSY_EL = document.createElement('div'); el.className = 'busyv';
+  el.innerHTML = '<div role="status">⏳ ' + esc(msg) + '</div>'; document.body.appendChild(el);
+  var off = function () { clearTimeout(tm); el.remove(); if (BUSY_EL === el) BUSY_EL = null; }, tm = setTimeout(off, 45000);   // احتياط: ما يعلق أكثر من 45 ثانية
+  return off;
+}
 function call(action, payload) {
+  if (!BUSY_AR.hasOwnProperty(action)) return callRaw(action, payload);
+  if (BUSY_EL) return new Promise(function () {});   // ضغطة مكررة: ما تنرسل
+  var off = busyOn(BUSY_AR[action]);
+  return callRaw(action, payload).then(function (d) { off(); return d; }, function (e) { off(); throw e; });
+}
+function callRaw(action, payload) {
   var p = trkAttach(Object.assign({ auth: S.auth }, payload || {}));
   return fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: action, payload: p }), redirect: 'follow' })
     .then(function (r) { if (!r.ok) throw new Error('تعذر الاتصال بالخادم (' + r.status + ')'); return r.json(); },
