@@ -2448,8 +2448,10 @@ function askConsent(next) {
     '<div class="actions"><button class="btn ghost" onclick="setConsent(false)">لا، أكتبها بيدي</button><button class="btn pri" onclick="setConsent(true)">✅ أوافق</button></div>');
 }
 function setConsent(yes) {
-  call('formConsent', { yes: yes }).then(function (r) { FM = r; var n = FM_NEXT; FM_NEXT = null; if (n) n(); else drawForms(); })
-    .catch(function (e) { toast(e.message); });
+  var n = FM_NEXT;
+  $('layer').innerHTML = fmMask('<h2>🔐 طباعة بياناتك بالنماذج</h2><div class="empty">جاري الحفظ…</div>');   // يختفي الزر من أول ضغطة: الحفظ ياخذ ثواني
+  call('formConsent', { yes: yes }).then(function (r) { FM = r; FM_NEXT = null; if (n) n(); else drawForms(); })
+    .catch(function (e) { askConsent(n); toast(e.message); });
 }
 function formGo(i, kind) {
   if (!FM.consent) return askConsent(function () { formGo(i, kind); });
