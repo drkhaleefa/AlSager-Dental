@@ -135,6 +135,10 @@ input,select{font-family:inherit;font-size:16px}
 .urre{display:flex;align-items:center;gap:8px;margin-top:9px;font-size:13px;color:var(--muted);font-weight:700}.urre input{flex:1;min-width:0;border:1px solid #f5c2c2;background:#fff7f7;color:#b42318;font-weight:700;font-size:16px;font-family:inherit;border-radius:10px;padding:7px 10px}
 .urfq{width:100%;border:2px solid #2f5fb3;border-radius:14px;padding:12px;font-weight:600;font-size:16px;font-family:inherit;background:#fff}
 #urb .btn:disabled,.khpact .btn:disabled{background:#9aa7bd;color:#fff}
+.urpg img{display:block;width:100%;border:1px solid var(--line);border-radius:10px;background:#fff;margin-bottom:10px}.urnl{display:block;font-size:13.5px;font-weight:700;color:var(--muted);margin-bottom:6px}.urnt{width:100%;border:1px solid #c8d3e6;border-radius:11px;padding:10px 12px;font-size:16px;font-family:inherit;background:#fff;color:var(--ink)}
+.btn.urok{background:#15803d;color:#fff}.uroh .r{display:flex;justify-content:space-between;align-items:center;gap:8px}.uroh .r b{color:var(--navy);font-size:15px}.uroh small{color:var(--muted)}.uroh .l{direction:ltr;text-align:left;font-size:13px;font-weight:600;line-height:1.75;margin-top:5px}
+.urst{border-radius:9px;padding:3px 9px;font-size:12.5px;font-weight:800;white-space:nowrap}.urst.p{background:#fef3c7;color:#92400e}.urst.a{background:#dcfce7;color:#14532d}.urst.r{background:#fee2e2;color:#991b1b}
+.uroh .nt{background:#f4f7fc;border-radius:9px;padding:6px 10px;font-size:13px;margin-top:7px;line-height:1.7}.uroh .nt.b{background:#eef4ff;color:var(--navy)}.uroh .nt.x{background:#fef2f2;color:#991b1b}.urx .g{background:var(--navy);color:#fff}
 .khmo{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
 .khmo button{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:6px 12px;font-weight:800;color:var(--navy);font-family:inherit;font-size:13px}
 .khmo button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
@@ -617,7 +621,7 @@ function closeLayer() { $('layer').innerHTML = ''; }
 function boot() {
   if (MODE === 'public') return bootPublic();
   if (MODE === 'act') return bootAct();
-  try { var qs = new URLSearchParams(location.search), qt = qs.get('tab'); if (['screen', 'leaves', 'pending'].indexOf(qt) >= 0) S.tab = qt; if (qt === 'khafara') { S.khGo = 1; S.khSwap = qs.get('swap') || null; } S.retKey = qs.get('ret') || null; } catch (e) {}
+  try { var qs = new URLSearchParams(location.search), qt = qs.get('tab'); if (['screen', 'leaves', 'pending'].indexOf(qt) >= 0) S.tab = qt; if (qt === 'khafara') { S.khGo = 1; S.khSwap = qs.get('swap') || null; } if (qt === 'urgent') S.urGo = 1; S.retKey = qs.get('ret') || null; } catch (e) {}
   pushInit();
   S.auth = store('hs_auth');
   if (S.auth) {
@@ -672,7 +676,7 @@ function load(week) {
   return call('state', { week: week || S.week }).then(function (st) {
     S.st = st; S.week = st.week; store('hs_state', st); setClock(st.now); render();
     if (!S.prefetched) { S.prefetched = true; setTimeout(prefetch, 150); }
-    setTimeout(function () { if (S.khGo) { S.khGo = 0; openKhafara(0); if (S.khSwap) { var w = S.khSwap; S.khSwap = null; swOpen(w); } } else if (S.retKey && st.forms) { var k = S.retKey; S.retKey = null; closeLayer(); openForms(k, 'ret'); } else checkFormAlerts(); }, 600);
+    setTimeout(function () { if (S.urGo) { S.urGo = 0; if (urCan()) return openUrgent(true); } if (S.khGo) { S.khGo = 0; openKhafara(0); if (S.khSwap) { var w = S.khSwap; S.khSwap = null; swOpen(w); } } else if (S.retKey && st.forms) { var k = S.retKey; S.retKey = null; closeLayer(); openForms(k, 'ret'); } else checkFormAlerts(); }, 600);
     setTimeout(pushNudge, 2500);
   }).catch(function (e) {
     if (/الرقم السري|الحساب|سجّل/.test(e.message)) { store('hs_auth', null); S.auth = null; showLogin(e.message); }
@@ -727,7 +731,7 @@ function render() {
     '<span class="bellwrap">' + (st.workDays ? '<button class="wdays" onclick="wdaysInfo()" title="أيام دوامك في ' + st.workDays.year + '">' + st.workDays.n + '</button>' : '') +
     '<button class="iconbtn" onclick="openNotifs()" title="الإشعارات">🔔' + (unread ? '<span class="badge">' + unread + '</span>' : '') + '</button></span>' +
     '<button class="iconbtn" onclick="logout()" title="خروج">⎋</button>' +
-    '<button class="iconbtn" id="menubtn" onclick="openMenu()" title="القائمة">☰' + (me.admin && st.pending && st.pending.length ? '<span class="badge">' + st.pending.length + '</span>' : (me.admin && st.health && !st.health.ok ? '<span class="hdot"></span>' : (st.khConf ? '<span class="hdot or"></span>' : ''))) + '</button>' +
+    '<button class="iconbtn" id="menubtn" onclick="openMenu()" title="القائمة">☰' + (me.admin && ((st.pending || []).length + (st.urgent ? st.urgent.n : 0)) ? '<span class="badge">' + ((st.pending || []).length + (st.urgent ? st.urgent.n : 0)) + '</span>' : (me.admin && st.health && !st.health.ok ? '<span class="hdot"></span>' : (st.khConf ? '<span class="hdot or"></span>' : ''))) + '</button>' +
     '</div></div></div><div class="wrap">' + pushBar();
   var b = st.balances;
   h += '<div class="stats">' + stat('استئذانات هذا الشهر', b.perm) + stat('المرضي في السنة', b.sick) + stat('العرضي في السنة', b.casual) + '</div>';
@@ -810,7 +814,7 @@ function openMenu() {
   var n = (S.st.pending || []).length;
   var ad = S.st.me.admin, hh = S.st.health;
   $('layer').innerHTML = '<div class="mask clear" onclick="if(event.target===this)closeLayer()"><div class="menu">' +
-    (ad ? '<button onclick="openStats()"><span>🎉 إنجازاتنا</span></button><button onclick="closeLayer();openGroupPdf()"><span>📤 جدول القروب (PDF)</span></button><button onclick="closeLayer();openUrgent()"><span>📦 Urgent</span></button>' : '') + (ad ? MENU_ITEMS : []).map(function (m) {
+    (ad ? '<button onclick="openStats()"><span>🎉 إنجازاتنا</span></button><button onclick="closeLayer();openGroupPdf()"><span>📤 جدول القروب (PDF)</span></button><button onclick="closeLayer();openUrgent()"><span>📦 Urgent</span>' + (S.st.urgent && S.st.urgent.n ? '<span class="mbadge">' + S.st.urgent.n + '</span>' : '') + '</button>' : S.st.urgent ? '<button onclick="closeLayer();openUrgent()"><span>📦 Urgent</span></button>' : '') + (ad ? MENU_ITEMS : []).map(function (m) {
     return '<button class="' + (S.tab === m[0] ? 'on' : '') + '" onclick="closeLayer();setTab(\'' + m[0] + '\')"><span>' + m[1] + '</span>' + (m[0] === 'pending' && n ? '<span class="mbadge">' + n + '</span>' : '') + '</button>';
   }).join('') + (ad ? '<button onclick="openHealth()"><span>🩺 صحة النظام</span>' + (hh ? (hh.ok ? '<span class="hok">✅</span>' : '<span class="mbadge">' + hh.bad + '</span>') : '') + '</button>' : '') +
     '<button onclick="closeLayer();openKhafara()"><span>🚨 خفارات الأطباء</span>' + (S.st.khConf ? '<span class="mbadge or">⚠️</span>' : '') + '</button>' +
@@ -980,15 +984,29 @@ function urResolve(it) {
   }
   return res;
 }
-function openUrgent() {
-  if (!S.st || !S.st.me.admin) return;
-  var d = store('hs_ur') || {};
-  UR = { step: 'say', text: d.text || '', items: d.items || [], find: null, err: '' };
-  if (UR.items.length) UR.step = UR.items.some(function (x) { return !x.code; }) ? 'ask' : 'review';
-  urDraw();
+function urCan() { return !!(S.st && (S.st.me.admin || S.st.urgent)); }
+function urAdm() { return !!(S.st && S.st.me.admin); }
+/** المسؤول: طلبيته مباشرة، وإذا فيه طلبيات تنتظره تطلع أول. غيره: طلبياتهم وزر طلبية جديدة */
+function openUrgent(home) {
+  if (!urCan()) return;
+  UR = { step: 'say', text: '', items: [], note: '', find: null, err: '', ord: null, list: null };
+  urDraft();
+  if (home || !urAdm() || (S.st.urgent && S.st.urgent.n)) urHome(); else { if (UR.items.length) UR.step = urNext(); urDraw(); }
   urLoad();
 }
-function urSave() { store('hs_ur', { text: UR.text, items: UR.items }); }
+function urDraft() {
+  var d = store('hs_ur') || {}; if (d.who && d.who !== S.st.me.id) d = {};
+  UR.ord = null; UR.text = d.text || ''; UR.items = d.items || []; UR.note = d.note || ''; UR.cid = d.cid || '';
+}
+function urNext() { return UR.items.some(function (x) { return !x.code; }) ? 'ask' : 'review'; }
+function urSave() { if (!UR.ord) store('hs_ur', { who: S.st.me.id, text: UR.text, items: UR.items, note: UR.note, cid: UR.cid }); }
+function urHome() { urDraft(); UR.step = 'home'; UR.err = ''; urDraw(); urFetch(); }
+function urFetch() {
+  return call('urgentList').then(function (r) {
+    UR.list = r.list; if (S.st.urgent) { S.st.urgent.n = urAdm() ? r.list.filter(function (o) { return o.st === 'pending'; }).length : 0; store('hs_state', S.st); }
+    if ($('urb') && UR.step === 'home') urDraw();
+  }).catch(function (e) { if ($('urb') && UR.step === 'home') { UR.err = e.message; urDraw(); } });
+}
 /** قائمة المواد: تنحفظ بالجوال، والسيرفر يرسلها مرة ثانية إذا تغيّرت بس */
 function urLoad() {
   if (UR_IDX) return Promise.resolve(UR_IDX);
@@ -1004,26 +1022,45 @@ function urLoad() {
 function urFmtD() { var d = localDate().split('-'); return d[2] + '/' + d[1] + '/' + d[0]; }
 function urBack() {
   if (UR.find) { UR.find = null; return urDraw(); }
-  if (UR.step === 'say') return closeLayer();
-  if (UR.step === 'review' && UR.items.some(function (x) { return x.top > 1 || x.part; })) UR.step = 'ask'; else UR.step = 'say';
+  if (UR.step === 'home') { closeLayer(); return render(); }
+  if (UR.step === 'reject') UR.step = 'order';
+  else if (UR.step === 'send') UR.step = 'review';
+  else if (UR.ord) return urHome();
+  else if (UR.step === 'say') { if (urAdm() && !UR.list) return closeLayer(); return urHome(); }
+  else if (UR.step === 'review' && UR.items.some(function (x) { return x.top > 1 || x.part; })) UR.step = 'ask'; else UR.step = 'say';
   urDraw();
 }
 function urDraw() {
-  var t = { say: '📦 Urgent', ask: '📦 باكيت ولا كرتون؟', review: '📦 مراجعة الطلبية' }[UR.step], b = '', f = '';
+  var t = { say: '📦 Urgent', ask: '📦 باكيت ولا كرتون؟', review: '📦 مراجعة الطلبية', home: '📦 Urgent', send: '📦 طلبيتك جاهزة', reject: '⛔ رفض الطلبية', order: UR.ord ? '📦 طلبية د. ' + UR.ord.who : '' }[UR.step], b = '', f = '';
   if (UR.find) { t = '🔎 دوّر مادة'; b = urFindView(); }
+  else if (UR.step === 'home') b = urHomeView();
   else if (UR.step === 'say') {
     b = '<div class="urt">شنو تبي تطلب؟</div><textarea id="ur_tx" dir="ltr" lang="en" autocapitalize="off" spellcheck="false" placeholder="gloves large 10, gloves small 10, flat reel 300 by 200 five" oninput="UR.text=this.value;urSave()">' + esc(UR.text) + '</textarea>' +
       '<div class="urh">🎤 اضغط مايك الكيبورد وتكلّم بالإنجليزي: اسم المادة وبعدها الكمية.</div>' +
       (UR.err ? '<div class="res bad">⛔ ' + esc(UR.err) + '</div>' : '') +
       '<button class="btn pri" id="ur_go" style="width:100%;margin-top:14px" onclick="urGo()">🔎 دوّر المواد</button>' +
-      (UR.items.length ? '<button class="btn ghost" style="width:100%;margin-top:8px" onclick="UR.step=\'review\';urDraw()">📋 الطلبية الحالية (' + UR.items.length + ')</button>' : '');
+      (UR.items.length ? '<button class="btn ghost" style="width:100%;margin-top:8px" onclick="UR.step=urNext();urDraw()">📋 الطلبية الحالية (' + UR.items.length + ')</button>' : '') +
+      (urAdm() ? '<button class="btn ghost" style="width:100%;margin-top:8px" onclick="urHome()">📥 طلبيات تنتظر موافقتك</button>' : '');
   } else if (!UR_IDX) b = UR.err ? '<div class="res bad">⛔ ' + esc(UR.err) + '</div><button class="btn ghost" style="margin-top:10px" onclick="UR.err=\'\';urDraw();urLoad()">إعادة المحاولة</button>' : '<div class="panel empty">⏳ جاري تحميل قائمة المواد…</div>';
   else if (UR.step === 'ask') {
     b = '<div class="urh" style="margin:0 0 8px">اختار المادة الصحيحة لكل طلب:</div>' + UR.items.map(urAskCard).join('');
     f = '<button class="btn pri" id="ur_ok" onclick="urOk()"' + (UR.items.some(function (x) { return !x.code; }) ? ' disabled' : '') + '>OK ← المراجعة</button>';
+  } else if (UR.step === 'send') {
+    b = '<div class="res warn" style="margin:0 0 10px">تأكد من المواد والكميات. النموذج بدون توقيع لين يوافق المسؤول.</div><div id="ur_pg" class="urpg"><div class="panel empty">⏳ جاري عرض النموذج…</div></div>' +
+      '<div class="panel"><label class="urnl" for="ur_nt">📝 ملاحظة للمسؤول (اختياري)</label><input id="ur_nt" class="urnt" maxlength="200" value="' + esc(UR.note) + '" oninput="UR.note=this.value;urSave()"></div>';
+    f = '<button class="btn ghost" onclick="UR.step=\'review\';urDraw()">✏️ تعديل</button><button class="btn pri" id="ur_snd" style="flex:2" onclick="urSend()">📤 إرسال إلى المسؤول</button>';
+  } else if (UR.step === 'reject') {
+    b = '<div class="panel"><label class="urnl" for="ur_why">سبب الرفض (يوصل د. ' + esc(UR.ord.who) + ')</label><input id="ur_why" class="urnt" maxlength="200" value="' + esc(UR.ord.why2 || '') + '" oninput="UR.ord.why2=this.value"><div class="urx">' +
+      ['موجود عندنا بالمخزن', 'الكمية كبيرة', 'انطلبت من قبل'].map(function (t) { return '<button onclick="$(\'ur_why\').value=UR.ord.why2=this.textContent">' + t + '</button>'; }).join('') + '</div></div>';
+    f = '<button class="btn ghost" onclick="urBack()">رجوع</button><button class="btn red" id="ur_rej" onclick="urReject()">⛔ رفض الطلبية</button>';
+  } else if (UR.step === 'order') {
+    var o = UR.ord;
+    b = '<div class="res ok" style="margin:0 0 10px;background:#eef4ff;border-color:#c9d8f3">' + (o.note ? '<b>📝 «' + esc(o.note) + '»</b><br>' : '') + '<small>وصلت ' + esc(urWhen(o.at)) + ' · ' + urCnt(UR.items.length) + '</small></div>' + UR.items.map(urRevCard).join('') +
+      '<button class="btn ghost" style="width:100%" onclick="urFindOpen(-1)">➕ أضف مادة</button><button class="btn ghost" id="ur_pv" style="width:100%;margin-top:8px" onclick="urPreview()">👁️ شوف النموذج</button>';
+    f = '<button class="btn red" onclick="UR.step=\'reject\';urDraw()">رفض</button><button class="btn urok" id="ur_ap" style="flex:2" onclick="urApprove()">✅ Approve</button>';
   } else {
     var n = UR.items.length, pg = Math.ceil(n / 4);
-    b = '<div class="urtop"><b>' + (n === 1 ? 'مادة وحدة' : n === 2 ? 'مادتين' : n + (n > 10 ? ' مادة' : ' مواد')) + ' · ' + (pg <= 1 ? 'نموذج واحد' : pg === 2 ? 'نموذجين' : pg + ' نماذج') + '</b><span>📅 ' + urFmtD() + '</span></div>' + UR.items.map(urRevCard).join('') +
+    b = '<div class="urtop"><b>' + urCnt(n) + ' · ' + (pg <= 1 ? 'نموذج واحد' : pg === 2 ? 'نموذجين' : pg + ' نماذج') + '</b><span>📅 ' + urFmtD() + '</span></div>' + UR.items.map(urRevCard).join('') +
       '<button class="btn ghost" style="width:100%" onclick="urFindOpen(-1)">➕ أضف مادة</button><button class="btn red" style="width:100%;margin-top:8px" onclick="urClear()">🗑️ طلبية جديدة</button>';
     f = '<button class="btn pri" id="ur_gen" onclick="urGen()"' + (n ? '' : ' disabled') + '>⚡ Generate</button>';
   }
@@ -1031,16 +1068,17 @@ function urDraw() {
   $('layer').innerHTML = '<div class="khv"><div class="khbar"><button class="iconbtn" onclick="urBack()" aria-label="رجوع">→</button><b>' + t + '</b></div>' +
     '<div class="khc" id="urb" data-s="' + UR.step + !!UR.find + '"><div>' + b + '</div></div>' + (f ? '<div class="khpact"><div>' + f + '</div></div>' : '') + '</div>';
   $('urb').scrollTop = top;
+  if (UR.step === 'send' && !UR.find && UR.pdf) urPages(UR.pdf, 'ur_pg');
 }
 function urGo() {
   var b = $('ur_go'); UR.text = $('ur_tx').value; UR.err = '';
   if (!UR.text.trim()) { UR.err = 'اكتب أو قول شنو تبي تطلب'; return urDraw(); }
-  if (UR.items.length && !UR.again && !confirm('عندك طلبية مفتوحة. نبدأ وحدة جديدة بدالها؟')) return;
+  if (UR.items.length && !confirm('عندك طلبية مفتوحة. نبدأ وحدة جديدة بدالها؟')) return;
   b.disabled = true; b.textContent = '⏳ جاري البحث…';
   urLoad().then(function () {
     var L = urParse(UR.text).map(urResolve);
     if (!L.length) { UR.err = 'ما فهمت الطلب. قول اسم المادة وبعدها الكمية، مثل gloves large 10'; return urDraw(); }
-    UR.items = L; UR.step = L.some(function (x) { return !x.code; }) ? 'ask' : 'review'; urSave(); urDraw();
+    UR.items = L; UR.cid = ''; UR.note = ''; UR.step = urNext(); urSave(); urDraw();
   }).catch(function (e) { UR.err = e.message; urDraw(); });
 }
 function urU(u) { return (UR_UAR[u] ? UR_UAR[u] + ' ' : '') + u + '\u200f'; }
@@ -1072,8 +1110,11 @@ function urRevCard(it, i) {
 }
 function urQty(i, d) { var it = UR.items[i]; it.qty = Math.max(1, Math.min(9999, (it.qty || 0) + d)); urSave(); urDraw(); }
 function urQtyIn(i, el) { var v = el.value.replace(/[٠-٩]/g, function (c) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(c); }).replace(/\D/g, '').slice(0, 4); if (el.value !== v) el.value = v; UR.items[i].qty = Number(v) || null; el.className = Number(v) ? '' : 'bad'; urSave(); }
-function urDel(i) { UR.items.splice(i, 1); urSave(); if (!UR.items.length) UR.step = 'say'; urDraw(); }
-function urClear() { if (!confirm('نمسح الطلبية ونبدأ من جديد؟')) return; UR.items = []; UR.text = ''; UR.step = 'say'; urSave(); urDraw(); }
+function urDel(i) {
+  if (UR.ord && UR.items.length === 1) return toast('إذا ما تبي الطلبية كلها، اضغط رفض');
+  UR.items.splice(i, 1); urSave(); if (!UR.items.length) UR.step = 'say'; urDraw();
+}
+function urClear() { if (!confirm('نمسح الطلبية ونبدأ من جديد؟')) return; UR.items = []; UR.text = ''; UR.note = ''; UR.cid = ''; UR.step = 'say'; urSave(); urDraw(); }
 function urFindOpen(i) { UR.find = { i: i, q: i >= 0 ? UR.items[i].say || '' : '' }; urDraw(); var e = $('ur_fq'); if (e) e.focus(); }
 function urFindView() { return '<input id="ur_fq" class="urfq" dir="ltr" lang="en" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="اسم المادة أو الكود" value="' + esc(UR.find.q) + '" oninput="UR.find.q=this.value;$(\'ur_fr\').innerHTML=urFindRes()"><div id="ur_fr">' + urFindRes() + '</div>'; }
 function urFindRes() {
@@ -1090,22 +1131,114 @@ function urFindPick(c) {
   else { var it = UR.items[i]; if (it.opts.indexOf(c) < 0) { it.opts.unshift(c); it.top++; } it.code = c; }
   urSave(); urDraw();
 }
-/** يعبّي النموذج الموقّع: كل 4 مواد بصفحة. الصورة تجي من درايف المسؤول وقت الطلب وما تنحفظ بالجوال */
-function urGen() {
-  var bad = -1, why = '';
+/** يعبّي النموذج: كل 4 مواد بصفحة. الموقّع ينرسل من السيرفر للمسؤول بس وقت الطلب، وما ينحفظ بالجوال */
+function urValid() {
+  var bad = -1, why = '', seen = {};
   UR.items.forEach(function (it, i) {
     if (bad >= 0) return;
     if (!it.code || !UR_IDX.by[it.code]) { bad = i; why = 'فيه مادة ما اخترتها'; }
+    else if (seen[it.code]) { bad = i; why = 'المادة مكررة: ' + UR_IDX.by[it.code].name; }
     else if (!it.qty) { bad = i; why = 'اكتب كمية ' + UR_IDX.by[it.code].name; }
     else if (/[^\x20-\x7e]/.test(it.reason)) { bad = i; why = 'اكتب سبب الاستعجال بالإنجليزي'; }
+    seen[it.code] = 1;
   });
-  if (bad >= 0) { toast(why); var e = $('urq' + bad); if (e) { e.focus(); } return; }
-  var b = $('ur_gen'), L; b.disabled = true; b.textContent = '⏳ جاري تعبئة النموذج…';
-  Promise.all([loadPdfLib(), call('urgentForm')]).then(function (r) { L = r[0]; return urPdf(L, b64Bytes(r[1].jpg), UR.items.map(function (it) { var x = UR_IDX.by[it.code]; return { q: it.qty, u: x.unit, n: x.name, c: x.code, r: it.reason }; }), urFmtD()); })
-    .then(function (bytes) {
-      var n = Math.ceil(UR.items.length / 4), lb = []; for (var k = 0; k < n; k++) lb.push(n > 1 ? 'نموذج ' + (k + 1) : 'النموذج');
-      if ($('urb')) pdfView(bytes, 'Urgent_' + localDate() + '.pdf', '📦 النموذج جاهز', '✅ تعبّى بتاريخ ' + urFmtD() + ' وعليه توقيعك والأختام. راجعه قبل ما ترسله.', { close: 'urDraw()', share: '📤 مشاركة PDF', labels: lb });
-    }).catch(function (e) { toast(e.message); if ($('ur_gen')) urDraw(); });
+  if (bad < 0) return UR.items.length > 0;
+  toast(why); var e = $('urq' + bad); if (e) e.focus(); return false;
+}
+function urRows() { return UR.items.map(function (it) { var x = UR_IDX.by[it.code]; return { q: it.qty, u: x.unit, n: x.name, c: x.code, r: it.reason }; }); }
+function urMake(rows, blank, date) {
+  return Promise.all([loadPdfLib(), call('urgentForm', blank ? { blank: true } : {})]).then(function (r) { return urPdf(r[0], b64Bytes(r[1].jpg), rows, date); });
+}
+function urShow(bytes, n, day, title, note, close) {
+  var lb = [], p = Math.ceil(n / 4); for (var k = 0; k < p; k++) lb.push(p > 1 ? 'نموذج ' + (k + 1) : 'النموذج');
+  pdfView(bytes, 'Urgent_' + day + '.pdf', title, note, { close: close, share: '📤 مشاركة PDF', labels: lb });
+}
+function urDmy(d) { d = d.split('-'); return d[2] + '/' + d[1] + '/' + d[0]; }
+function urGen() {
+  if (!urValid()) return;
+  var b = $('ur_gen'), adm = urAdm(); b.disabled = true; b.textContent = '⏳ جاري تعبئة النموذج…';
+  urMake(urRows(), !adm, adm ? urFmtD() : '').then(function (bytes) {
+    if (!$('urb')) return;
+    if (!adm) { UR.pdf = bytes; UR.step = 'send'; urDraw(); $('urb').scrollTop = 0; return; }
+    urShow(bytes, UR.items.length, localDate(), '📦 النموذج جاهز', '✅ تعبّى بتاريخ ' + urFmtD() + ' وعليه توقيعك والأختام. راجعه قبل ما ترسله.', 'urDraw()');
+  }).catch(function (e) { toast(e.message); if ($('ur_gen')) urDraw(); });
+}
+/** يعرض صفحات النموذج داخل الشاشة بدون زر مشاركة */
+function urPages(bytes, id) {
+  loadPdfJs().then(function (lib) { return lib.getDocument({ data: bytes.slice(0) }).promise; }).then(function (doc) {
+    var h = [], seq = Promise.resolve();
+    for (var k = 1; k <= doc.numPages; k++) (function (k) {
+      seq = seq.then(function () { return doc.getPage(k); }).then(function (pg) {
+        var v0 = pg.getViewport({ scale: 1 }), vp = pg.getViewport({ scale: 1400 / v0.width }), c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
+        var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+        return pg.render({ canvasContext: g, viewport: vp }).promise.then(function () { h.push('<img alt="النموذج بدون توقيع" src="' + c.toDataURL('image/jpeg', 0.85) + '">'); });
+      });
+    })(k);
+    return seq.then(function () { if ($(id)) $(id).innerHTML = h.join(''); });
+  }).catch(function () { if ($(id)) $(id).innerHTML = '<div class="panel empty">تعذّر عرض النموذج هنا، وتقدر ترسل الطلبية عادي.</div>'; });
+}
+function urSendItems() { return UR.items.map(function (it) { return { c: it.code, q: it.qty, r: it.reason }; }); }
+function urSend() {
+  if (!urValid()) return;
+  if (!UR.cid) { UR.cid = Date.now().toString(36) + Math.random().toString(36).slice(2, 8); urSave(); }   // نفس الرقم لو انقطع النت وضغط مرتين
+  var b = $('ur_snd'); b.disabled = true; b.textContent = '⏳ جاري الإرسال…';
+  call('urgentSend', { cid: UR.cid, items: urSendItems(), note: UR.note }).then(function () {
+    store('hs_ur', null); UR.pdf = null; toast('✅ وصلت طلبيتك للمسؤول'); if ($('urb')) urHome();
+  }).catch(function (e) { toast(e.message); if ($('ur_snd')) { b.disabled = false; b.textContent = '📤 إرسال إلى المسؤول'; } });
+}
+/* ---- طلبياتي / طلبيات تنتظر الموافقة ---- */
+function urCnt(n) { return n === 1 ? 'مادة وحدة' : n === 2 ? 'مادتين' : n + (n > 10 ? ' مادة' : ' مواد'); }
+function urWhen(s) {
+  var m = /^(\d{4})-(\d\d)-(\d\d)(?: (\d\d):(\d\d))?/.exec(s || ''); if (!m) return '';
+  var h = +m[4]; return (m[0].slice(0, 10) === kwNow().date ? 'اليوم' : +m[3] + '/' + +m[2]) + (m[4] ? ' ' + (h % 12 || 12) + ':' + m[5] + (h < 12 ? ' ص' : ' م') : '');
+}
+var UR_ST = { pending: ['p', '⏳ بانتظار المسؤول'], approved: ['a', '✅ تمت الموافقة'], rejected: ['r', '⛔ مرفوضة'] };
+function urHomeView() {
+  var ad = urAdm(), L = UR.list, h = '<button class="btn pri" style="width:100%" onclick="urNew()">➕ ' + (ad ? 'طلبية لي' : 'طلبية جديدة') + '</button>';
+  if (UR.items.length) h += '<button class="btn ghost" style="width:100%;margin-top:8px" onclick="UR.step=urNext();urDraw()">📋 كمّل طلبيتك (' + urCnt(UR.items.length) + ')</button>';
+  if (UR.err) h += '<div class="res bad">⛔ ' + esc(UR.err) + '</div><button class="btn ghost" style="margin-top:8px" onclick="urHome()">إعادة المحاولة</button>';
+  if (!L) return h + (UR.err ? '' : '<div class="panel empty">⏳ جاري التحميل…</div>');
+  var p = L.filter(function (o) { return o.st === 'pending'; }), d = L.filter(function (o) { return o.st !== 'pending'; });
+  if (!ad) return h + '<div class="urt" style="margin-top:16px">طلبياتي</div>' + (L.length ? L.map(urOrd).join('') : '<div class="panel empty">ما عندك طلبيات بعد</div>');
+  return h + '<div class="urt" style="margin-top:16px">بانتظار موافقتك</div>' + (p.length ? p.map(urOrd).join('') : '<div class="panel empty">ما فيه طلبيات تنتظرك ✅</div>') + (d.length ? '<div class="urt" style="margin-top:16px">السابقة</div>' + d.map(urOrd).join('') : '');
+}
+function urNew() { UR.step = 'say'; if (UR.items.length) { if (!confirm('عندك طلبية ما كملتها. نمسحها ونبدأ وحدة جديدة؟')) return; UR.items = []; UR.text = ''; UR.note = ''; UR.cid = ''; urSave(); } urDraw(); }
+function urOrd(o) {
+  var ad = urAdm(), s = UR_ST[o.st] || ['p', o.st], c = o.chg || [], sh = UR.open === o.id;
+  return '<div class="panel uroh"><div class="r"><b>' + (ad ? 'د. ' + esc(o.who) + ' · ' : '') + urCnt(o.items.length) + '</b><span class="urst ' + s[0] + '">' + (ad && o.st === 'pending' ? '⏳ تنتظرك' : s[1]) + '</span></div><small>' + esc(urWhen(o.at)) + '</small>' +
+    '<div class="l">' + (sh || ad && o.st === 'pending' ? o.items : o.items.slice(0, 2)).map(function (x) { return '<div>' + x.q + ' ' + esc(x.u) + ' · ' + esc(x.n) + '</div>'; }).join('') + '</div>' +
+    (o.note ? '<div class="nt">📝 ' + esc(o.note) + '</div>' : '') +
+    (c.length ? '<div class="nt b">✏️ ' + (ad ? 'عدّلت:' : 'عدّل المسؤول:') + c.map(function (x) { return '<div><bdi>' + esc(x.n) + '</bdi>: ' + (x.t === 'q' ? 'الكمية صارت ' + x.b + ' بدل ' + x.a : x.t === '+' ? 'انضافت، ' + x.b : 'انشالت') + '</div>'; }).join('') + '</div>' : '') +
+    (o.st === 'rejected' ? '<div class="nt x">' + (o.why ? 'السبب: ' + esc(o.why) : 'بدون سبب مكتوب') + '</div>' : '') +
+    '<div class="urx">' + (ad && o.st === 'pending' ? '<button class="g" onclick="urOpen(\'' + esc(o.id) + '\')">👁️ راجع ووافق</button>' : '') +
+    (ad && o.st === 'approved' ? '<button class="g" onclick="urAgain(\'' + esc(o.id) + '\',this)">📄 النموذج الموقّع</button>' : '') +
+    (!(ad && o.st === 'pending') && o.items.length > 2 ? '<button onclick="UR.open=' + (sh ? 'null' : '\'' + esc(o.id) + '\'') + ';urDraw()">' + (sh ? 'إخفاء' : 'كل المواد (' + o.items.length + ')') + '</button>' : '') + '</div></div>';
+}
+function urGet(id) { return (UR.list || []).filter(function (o) { return o.id === id; })[0]; }
+function urOpen(id) {
+  var o = urGet(id); if (!o) return;
+  UR.ord = o; UR.step = 'order'; UR.items = o.items.map(function (x) { return { say: x.n, qty: x.q, unit: x.u, opts: [x.c], top: 1, part: false, note: '', code: x.c, reason: x.r }; });
+  urDraw(); $('urb').scrollTop = 0; urLoad();
+}
+function urPreview() {
+  if (!urValid()) return; var b = $('ur_pv'); b.disabled = true; b.textContent = '⏳ جاري عرض النموذج…';
+  urMake(urRows(), true, '').then(function (y) { if ($('ur_pv')) { b.outerHTML = '<div id="ur_pvp" class="urpg" style="margin-top:10px"></div>'; urPages(y, 'ur_pvp'); } }).catch(function (e) { toast(e.message); if ($('ur_pv')) { b.disabled = false; b.textContent = '👁️ شوف النموذج'; } });
+}
+function urApprove() {
+  if (!urValid()) return;
+  var o = UR.ord, rows = urRows(), b = $('ur_ap'); b.disabled = true; b.textContent = '⏳ جاري الاعتماد…';
+  call('urgentDecide', { id: o.id, approve: true, items: urSendItems() }).then(function (r) {
+    return urMake(rows, false, urDmy(r.date)).then(function (y) { urFetch(); if ($('urb')) urShow(y, rows.length, r.date, '📦 تمت الموافقة', '✅ انحط توقيعك والأختام وتاريخ ' + urDmy(r.date) + '. النسخة الموقّعة عندك انت بس.', 'urHome()'); },
+      function () { toast('✅ تمت الموافقة. افتح «النموذج الموقّع» من القائمة'); if ($('urb')) urHome(); });
+  }).catch(function (e) { toast(e.message); if ($('ur_ap')) { b.disabled = false; b.textContent = '✅ Approve'; } });
+}
+function urReject() {
+  var b = $('ur_rej'); b.disabled = true;
+  call('urgentDecide', { id: UR.ord.id, approve: false, why: $('ur_why').value }).then(function () { toast('انرفضت الطلبية ووصل الرد لصاحبها'); if ($('urb')) urHome(); }).catch(function (e) { toast(e.message); b.disabled = false; });
+}
+function urAgain(id, b) {
+  var o = urGet(id), t = b.textContent, d = o.done.slice(0, 10); b.disabled = true; b.textContent = '⏳';
+  urMake(o.items, false, urDmy(d)).then(function (y) { if ($('urb')) urShow(y, o.items.length, d, '📦 طلبية د. ' + o.who, '✅ وافقت عليها بتاريخ ' + urDmy(d), 'urHome()'); }).catch(function (e) { toast(e.message); b.disabled = false; b.textContent = t; });
 }
 function urPdf(L, jpg, items, date) {
   var W = 841.89, H = 595.28, s = Math.min(W / 2000, H / 1428), ox = (W - 2000 * s) / 2, oy = (H - 1428 * s) / 2, doc, font, img;
@@ -1125,7 +1258,7 @@ function urPdf(L, jpg, items, date) {
           t(184, y - 4, it.q, 34, 180, B); t(430, y - 4, it.u, 34, 260, B); t(596, y - 4, it.n, 34, 910, B, true); t(1712, y - 6, it.c, 34, 300, B);
           if (it.r) t(it.r.length > 14 ? 1100 : 1330, y + 32, it.r, 31, it.r.length > 14 ? 680 : 230, R);
         });
-        t(1731, 1348, date, 33, 190, B);
+        if (date) t(1731, 1348, date, 33, 190, B);
       }
       return doc.save();
     });
@@ -2580,7 +2713,9 @@ function retLater(key) { store('hs_fd_' + key, localDate()); closeLayer(); }
 /* ---------- notifications ---------- */
 /** إشعار «نموذج إعلام العودة (النوع · التاريخ) جاهز» → يفتح النموذج (والمرضي: شاشة رفع المرضية) */
 function notifRet(t) { var m = /نموذج إعلام العودة \((.+?) · (.+?)\) جاهز/.exec(String(t || '')); return m ? { typeAr: m[1], label: m[2] } : null; }
+function notifUr(t) { return urCan() && /طلبية Urgent/.test(String(t || '')); }
 function notifGo(i) {
+  if (notifUr(S.st.notifs[i].text)) { closeLayer(); return openUrgent(true); }
   var r = notifRet(S.st.notifs[i].text); if (!r) return;
   closeLayer();
   openForms(function (x) { return x.typeAr === r.typeAr && x.label === r.label; }, 'ret');
@@ -2590,8 +2725,8 @@ function openNotifs() {
   $('layer').innerHTML = '<div class="mask" onclick="if(event.target===this)closeLayer()"><div class="sheet"><h2>الإشعارات</h2><div class="sub">آخر التحديثات</div>' +
     (n.length ? n.map(function (x, i) {
       var r = S.st.forms && notifRet(x.text);
-      return '<div class="notif' + (x.unread ? ' un' : '') + (r ? ' go" onclick="notifGo(' + i + ')' : '') + '">' + esc(x.text) +
-        (r ? '<span class="ngo">' + (r.typeAr === 'مرضي' ? '📎 اضغط هنا لرفع المرضية' : '📄 اضغط هنا لفتح إعلام العودة') + ' ←</span>' : '') + '<small>' + esc(x.time) + '</small></div>';
+      return '<div class="notif' + (x.unread ? ' un' : '') + (r || notifUr(x.text) ? ' go" onclick="notifGo(' + i + ')' : '') + '">' + esc(x.text) +
+        (r ? '<span class="ngo">' + (r.typeAr === 'مرضي' ? '📎 اضغط هنا لرفع المرضية' : '📄 اضغط هنا لفتح إعلام العودة') + ' ←</span>' : notifUr(x.text) ? '<span class="ngo">📦 اضغط هنا لفتح الطلبيات ←</span>' : '') + '<small>' + esc(x.time) + '</small></div>';
     }).join('') : '<div class="empty">لا توجد إشعارات</div>') +
     '<div class="actions"><button class="btn ghost" onclick="closeLayer()">إغلاق</button></div></div></div>';
   if (n.some(function (x) { return x.unread; })) call('readNotifs').then(function () { S.st.notifs.forEach(function (x) { x.unread = false; }); render(); });
@@ -3011,6 +3146,7 @@ function pushInit() {
     if (m.type === 'open' && S.st) {
       var tb = 'screen'; try { var mu = new URL(m.url); tb = mu.searchParams.get('tab') || 'screen'; S.retKey = mu.searchParams.get('ret') || null; } catch (x) {}
       if (tb === 'khafara') { S.khGo = 1; try { S.khSwap = new URL(m.url).searchParams.get('swap') || null; } catch (x) {} tb = S.tab; }
+      if (tb === 'urgent') { S.urGo = 1; tb = S.tab; }
       if (tb === 'pending' && !S.st.me.admin) tb = 'leaves';
       S.tab = tb; S.lv = null; closeLayer(); load();
     }
