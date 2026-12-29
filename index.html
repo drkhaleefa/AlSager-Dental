@@ -120,6 +120,21 @@ input,select{font-family:inherit;font-size:16px}
 .khpages .ld{text-align:center;color:var(--muted);padding:40px 10px}
 .khpact{background:#fff;border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
 .khpact>div{display:flex;gap:8px}.khpact .btn{flex:1}
+/* 📦 Urgent */
+.urt{font-weight:800;color:var(--navy);font-size:16px;margin-bottom:8px}.urh{font-size:13.5px;color:var(--muted);line-height:1.7;margin-top:8px}
+#ur_tx{width:100%;height:170px;border:2px solid #2f5fb3;border-radius:16px;padding:13px;font-weight:500;font-size:17px;line-height:1.7;font-family:inherit;background:#fff;color:var(--ink);resize:none;text-align:left}
+.urs,.uro .n,.uro .c,.urr .c,.urr .nm{direction:ltr;text-align:left}.urs{font-weight:800;font-size:16px}.urq.dn{border-color:#a6e3bd}
+.uro{display:block;width:100%;border:2px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:8px;background:#fff;font-family:inherit;color:var(--ink);text-align:right}.uro.on{border-color:#2f5fb3;background:#eef4ff}
+.uro span{display:block}.uro .r{display:flex;justify-content:space-between;font-size:15px}.uro .r i{font-style:normal}.uro .n{font-size:13px;font-weight:700;margin-top:3px}.uro .c,.urr .c{font-size:13px;font-weight:700;color:#2f5fb3;letter-spacing:.4px}
+.khv .w{display:block;font-size:12.5px;font-weight:700;color:#7a5200;margin-top:4px}
+.urx{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.urx button{border:0;background:#eef2f8;color:var(--navy);border-radius:10px;padding:8px 11px;font-weight:700;font-size:13px;font-family:inherit}.urx .d{color:#991b1b;background:#fee2e2}
+.urtop{display:flex;justify-content:space-between;align-items:center;color:var(--navy)}.urtop span{font-size:13px;color:var(--muted)}
+.urr{margin-bottom:10px}.urrh{display:flex;gap:8px;direction:ltr;align-items:flex-start}.urr .nm{flex:1;border:0;background:none;padding:0;font-weight:800;font-size:14.5px;line-height:1.5;font-family:inherit;color:var(--ink)}.urr .dl{border:0;background:none;font-size:17px;padding:2px 4px}
+.urq2{display:flex;justify-content:space-between;align-items:center;margin-top:9px}.urq2 .st{display:flex;gap:6px;direction:ltr}.urq2 .st button{width:40px;height:40px;border:0;border-radius:11px;background:#eef2f8;color:var(--navy);font-size:20px;font-weight:800}
+.urq2 input{width:64px;height:40px;border:1.5px solid #c8d3e6;border-radius:11px;text-align:center;font-weight:800;font-size:17px;font-family:inherit;background:#fff}.urq2 input.bad{border-color:#dc2626;background:#fef2f2}.urq2 .un{background:var(--sky);color:var(--navy);font-weight:700;font-size:13px;border-radius:9px;padding:4px 11px}
+.urre{display:flex;align-items:center;gap:8px;margin-top:9px;font-size:13px;color:var(--muted);font-weight:700}.urre input{flex:1;min-width:0;border:1px solid #f5c2c2;background:#fff7f7;color:#b42318;font-weight:700;font-size:16px;font-family:inherit;border-radius:10px;padding:7px 10px}
+.urfq{width:100%;border:2px solid #2f5fb3;border-radius:14px;padding:12px;font-weight:600;font-size:16px;font-family:inherit;background:#fff}
+#urb .btn:disabled,.khpact .btn:disabled{background:#9aa7bd;color:#fff}
 .khmo{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
 .khmo button{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:6px 12px;font-weight:800;color:var(--navy);font-family:inherit;font-size:13px}
 .khmo button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
@@ -795,7 +810,7 @@ function openMenu() {
   var n = (S.st.pending || []).length;
   var ad = S.st.me.admin, hh = S.st.health;
   $('layer').innerHTML = '<div class="mask clear" onclick="if(event.target===this)closeLayer()"><div class="menu">' +
-    (ad ? '<button onclick="openStats()"><span>🎉 إنجازاتنا</span></button><button onclick="closeLayer();openGroupPdf()"><span>📤 جدول القروب (PDF)</span></button>' : '') + (ad ? MENU_ITEMS : []).map(function (m) {
+    (ad ? '<button onclick="openStats()"><span>🎉 إنجازاتنا</span></button><button onclick="closeLayer();openGroupPdf()"><span>📤 جدول القروب (PDF)</span></button><button onclick="closeLayer();openUrgent()"><span>📦 Urgent</span></button>' : '') + (ad ? MENU_ITEMS : []).map(function (m) {
     return '<button class="' + (S.tab === m[0] ? 'on' : '') + '" onclick="closeLayer();setTab(\'' + m[0] + '\')"><span>' + m[1] + '</span>' + (m[0] === 'pending' && n ? '<span class="mbadge">' + n + '</span>' : '') + '</button>';
   }).join('') + (ad ? '<button onclick="openHealth()"><span>🩺 صحة النظام</span>' + (hh ? (hh.ok ? '<span class="hok">✅</span>' : '<span class="mbadge">' + hh.bad + '</span>') : '') + '</button>' : '') +
     '<button onclick="closeLayer();openKhafara()"><span>🚨 خفارات الأطباء</span>' + (S.st.khConf ? '<span class="mbadge or">⚠️</span>' : '') + '</button>' +
@@ -811,6 +826,309 @@ function openArchive() {
         m.weeks.map(function (w) { return '<button class="wk" onclick="closeLayer();pickWeek(\'' + w.start + '\')">' + esc(w.label) + '</button>'; }).join('') + '</div></div>';
     }).join('') : '<div class="panel empty">لا يوجد أرشيف بعد — الشهر ينتقل هنا أول ما يخلص آخر أسبوع فيه</div>') +
     '<div class="actions"><button class="btn ghost" onclick="closeLayer()">إغلاق</button></div></div></div>';
+}
+
+/* ---------- 📦 Urgent: طلبيات المخازن المستعجلة (للمسؤول فقط) ---------- */
+var UR = null, UR_IDX = null;
+var UR_NUM = { zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20, thirty: 30, forty: 40, fourty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90 };
+var UR_UNIT = { carton: 'CRT', cartons: 'CRT', cartoon: 'CRT', cartoons: 'CRT', karton: 'CRT', crt: 'CRT', 'كرتون': 'CRT', 'كراتين': 'CRT', packet: 'PKT', packets: 'PKT', pack: 'PKT', packs: 'PKT', package: 'PKT', packages: 'PKT', pkt: 'PKT', 'باكيت': 'PKT', 'باكيتات': 'PKT' };
+var UR_UNIT2 = { box: 'BOX', boxes: 'BOX', bottle: 'BOT', bottles: 'BOT', roll: 'ROL', rolls: 'ROL', reel: 'REL', reels: 'REL', piece: 'PCS', pieces: 'PCS', pcs: 'PCS', set: 'SET', sets: 'SET', kit: 'KIT', kits: 'KIT', jar: 'JAR', jars: 'JAR', can: 'CAN', cans: 'CAN' };   // وحدات تنحسب بس بعد الرقم مباشرة
+var UR_UAR = { CRT: 'كرتون', PKT: 'باكيت', BOX: 'علبة', BOT: 'بوتل', REL: 'رول', ROL: 'رول', PCS: 'حبة', SET: 'طقم', KIT: 'كِت', JAR: 'جار', CAN: 'علبة' };
+var UR_NOISE = /^(i|we|want|need|please|the|a|an|of|me|give|get|order|okay|ok|hi|hello|some|for|with|is|to|size|number|quantity|qty|each|only|just|add|abi|ابي|ابغي|و)$/;
+/** كلام الدكتور: إملاء المايك والأسماء الدارجة ← كلمات الكتالوج */
+function urSay(s) {
+  return ' ' + String(s || '').toLowerCase().replace(/[٠-٩]/g, function (c) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(c); }).replace(/[’‘]/g, "'").replace(/،/g, ',') + ' ';
+}
+function urAlias(s) {
+  return s.replace(/crowns?\s*(and|&|n)\s*bridges?/g, ' c&b ').replace(/\bflat\s+(real|reals|wheel|rail|roll|rolls|reals|reel's|rear|reed)\b/g, 'flat reel').replace(/\b(globes?|glows?|gloves'|glove's|clubs)\b/g, 'gloves')
+    .replace(/\byellow\s+(down|gun|gowns?|crown|town)\b/g, 'yellow gown').replace(/\bface\s+masks?\b/g, 'mask').replace(/\b(aprons?|bips?|bibs?)\b/g, 'bib').replace(/\blidocaine\b/g, 'lignocaine')
+    .replace(/\b(local\s+)?an(a)?esthe(tic|tics|sia)\b/g, ' l.a ').replace(/\bgut+a\s+\w*erch\w*/g, 'gutta percha').replace(/\bsaliva\s+(ejectors?|injectors?|objector|rejector)\b/g, 'saliva ejector');
+}
+/** نص ← كلمات موحّدة (نفس الطريقة للكتالوج وللكلام) */
+function urToks(s) {
+  s = ' ' + String(s).toLowerCase() + ' ';
+  s = s.replace(/c\s?&\s?b\b/g, ' crownbridge ').replace(/\bl\.\s?a\b\.?/g, ' localan ').replace(/\br\.\s?c\b\.?|\broot\s+canals?\b/g, ' rootcanal ').replace(/\bx[\s-]?rays?\b/g, ' xray ')
+    .replace(/\b(x|extra)[\s-]*small\b/g, ' xs ').replace(/\b(x|extra)[\s-]*large\b/g, ' xl ').replace(/\bsmall\b/g, ' s ').replace(/\b(medium|med)\b/g, ' m ').replace(/\blarge\b/g, ' l ')
+    .replace(/(\d)\s*[x×*]\s*(?=\d)/g, '$1 ').replace(/(\d)(mm|cm)x(?=\d)/g, '$1 ').replace(/(\d)([a-z])/g, '$1 $2').replace(/([a-wyz]{2,})(\d)/g, '$1 $2');
+  return s.split(/[^a-z0-9.]+/).map(function (t) {
+    t = t.replace(/^\.+|\.+$/g, '');
+    if (/^\d*\.?\d+$/.test(t)) return String(parseFloat(t));
+    return t;
+  }).join(' ').split(/[ ]+/).reduce(function (o, t) { return o.concat(/\d/.test(t) ? [t] : t.split('.')); }, []).map(function (t) {
+    return t.length > 3 && /[^s]s$/.test(t) ? t.slice(0, -1) : t;
+  }).filter(function (t) { return t && !/^(mm|cm|ml|mr|gm|mlt|x|by|and)$/.test(t); });
+}
+/** العبوة من آخر الاسم: «1000 PCS» */
+function urPack(n) { var m = /[\s\/(-]*(\d+)\s*(PCS?|PS|P|PK|PC\/PK)\s*\)?\s*$/i.exec(n); return m ? { n: Number(m[1]), base: n.slice(0, m.index) } : { n: 0, base: n }; }
+function urIndex(rows) {
+  var df = {}, L = rows.map(function (r) {
+    var p = urPack(r[1]), t = urToks(p.base), a = r[4] ? urToks(urPack(r[4]).base) : [], all = {};
+    t.concat(a).forEach(function (x) { all[x] = 1; });
+    Object.keys(all).forEach(function (x) { df[x] = (df[x] || 0) + 1; });
+    return { code: r[0], name: r[1], unit: r[2], z: !!r[3], u2: r[5] || '', pack: p.n, all: Object.keys(all), nt: t.length, base: t.join(' ') };
+  }), by = {};
+  L.forEach(function (x) { by[x.code] = x; });
+  UR_IDX = { L: L, by: by, df: df, N: L.length };
+  return UR_IDX;
+}
+function urNear(a, b) {   // حرف واحد فرق (غلطة إملاء)
+  if (a.length < 5 || b.length < 5 || Math.abs(a.length - b.length) > 1 || a[0] !== b[0]) return false;
+  var i = 0, j = 0, d = 0;
+  while (i < a.length && j < b.length) { if (a[i] === b[j]) { i++; j++; continue; } if (++d > 1) return false; if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; } }
+  return d + (a.length - i) + (b.length - j) <= 1;
+}
+function urTokM(q, t) {
+  if (q === t) return 1;
+  if (/\d/.test(q) || /\d/.test(t)) return 0;
+  if (q.length >= 3 && t.length >= 3 && (q.indexOf(t) === 0 || t.indexOf(q) === 0)) return 0.85;
+  return urNear(q, t) ? 0.7 : 0;
+}
+/** يدوّر المادة: full = كل الكلمات موجودة · part = أقرب شي */
+function urFind(toks) {
+  var q = [], seen = {};
+  toks.forEach(function (t) { if (!seen[t] && !UR_NOISE.test(t)) { seen[t] = 1; q.push(t); } });
+  if (!q.length) return { full: [], part: [] };
+  var w = q.map(function (t) { return Math.log(1 + UR_IDX.N / (UR_IDX.df[t] || 1)) * (/^(xs|s|m|l|xl)$/.test(t) ? 1.2 : 1); }), W = w.reduce(function (a, b) { return a + b; }, 0), full = [], part = [];
+  UR_IDX.L.forEach(function (x) {
+    var sc = 0, miss = 0, hit = {};
+    q.forEach(function (t, i) {
+      var best = 0, bk = '';
+      for (var k = 0; k < x.all.length; k++) { var m = urTokM(t, x.all[k]); if (m > best) { best = m; bk = x.all[k]; } }
+      if (!best) miss++; else hit[bk] = 1;
+      sc += w[i] * best;
+    });
+    if (!sc) return;
+    sc = sc / W - 0.02 * Math.max(0, x.nt - Object.keys(hit).length) - (x.z ? 0.01 : 0) + (/^GLOVES EXAM-FREE/.test(x.name) ? 0.08 : 0);
+    if (!miss) full.push({ x: x, s: sc }); else if (sc >= 0.45) part.push({ x: x, s: sc });
+  });
+  var by = function (a, b) { return b.s - a.s || (a.x.base < b.x.base ? -1 : a.x.base > b.x.base ? 1 : b.x.pack - a.x.pack); };
+  return { full: full.sort(by), part: part.sort(by) };
+}
+/** الكلام ← [{name, toks, qty, unit}] */
+function urParse(text) {
+  var s = urAlias(urSay(text));
+  s = s.replace(/\ba\s+hundred\b/g, 'one hundred').replace(/([a-z]+)-(?=one|two|three|four|five|six|seven|eight|nine)/g, function (m, a) { return UR_NUM[a] >= 20 ? a + ' ' : m; });
+  var words = s.replace(/([,;\n])/g, ' $1 ').replace(/[.!?](?=\s)/g, ' , ').split(/[ \t\r]+/).filter(Boolean), o = [], i;
+  for (i = 0; i < words.length; i++) {   // أرقام بالحروف
+    var v = UR_NUM[words[i]];
+    if (v === undefined) { o.push(words[i]); continue; }
+    if (words[i + 1] === 'hundred') { v *= 100; i++; if (words[i + 1] === 'and' && UR_NUM[words[i + 2]] !== undefined) i++; if (UR_NUM[words[i + 1]] !== undefined) { v += UR_NUM[words[++i]]; if (v % 100 >= 20 && UR_NUM[words[i + 1]] < 10) v += UR_NUM[words[++i]]; } }
+    else if (v >= 20 && UR_NUM[words[i + 1]] < 10 && UR_NUM[words[i + 1]] > 0) v += UR_NUM[words[++i]];
+    o.push(String(v));
+  }
+  s = ' ' + o.join(' ') + ' ';
+  s = s.replace(/(\d+(?:\.\d+)?)\s*(?:mm|cm)?\s*(?:by|x|×|\*)\s*(\d+(?:\.\d+)?)(\s*(?:mm|cm|mr|m|meters?|metres?)\b)?/g, ' ~$1 ~$2 ')
+    .replace(/(?:\b(?:size|number|no\.?|num|shade|gauge)|#)\s*(\d+(?:\.\d+)?)/g, ' ~$1 ').replace(/([^~\d.])(\d+(?:\.\d+)?)\s*(mm|cm|ml|gm|grams?|percent|%|lit(?:er|re)s?)(?=[\s,])/g, '$1 ~$2 ');
+  var segs = [[]];
+  s.split(/\s+/).filter(Boolean).forEach(function (t) {
+    if (/^([,;\n]|and|then|also|plus|و)$/.test(t)) { if (segs[segs.length - 1].length) segs.push([]); return; }
+    segs[segs.length - 1].push(/^\d+$/.test(t) ? { k: 'N', v: Number(t) } : UR_UNIT[t] ? { k: 'U', v: UR_UNIT[t] } : { k: 'W', v: t });
+  });
+  var out = [], cur = null;
+  function mk() { cur = { w: [], qty: null, unit: '' }; out.push(cur); }
+  function unitAt(g, k) { var x = g[k]; if (!x) return ''; if (x.k === 'U') return x.v; if (x.k === 'W' && UR_UNIT2[x.v]) return UR_UNIT2[x.v]; return ''; }
+  segs.forEach(function (g) {
+    if (!g.length) return;
+    var last = out[out.length - 1];
+    if (!g.some(function (x) { return x.k === 'W' && x.v[0] !== '~' && !UR_NOISE.test(x.v) && !UR_UNIT2[x.v]; }) && last) {   // تكملة: «flat reel, 300 by 200, 5»
+      g.forEach(function (x, k) { if (x.k === 'N' && last.qty == null) { last.qty = x.v; if (unitAt(g, k + 1)) last.unit = unitAt(g, k + 1); } else if (x.k === 'U') last.unit = last.unit || x.v; else if (x.v[0] === '~' && last.qty == null) last.w.push(x.v.slice(1)); });
+      return;
+    }
+    while (g.length && g[0].k === 'W' && UR_NOISE.test(g[0].v)) g.shift();
+    if (!g.length) return;
+    var i = 0, u;
+    if (g[0].k === 'N') {
+      while (i < g.length) {
+        mk(); cur.qf = 1; cur.qty = g[i++].v; u = unitAt(g, i); if (u && g.length > i + 1) { cur.unit = u; i++; }
+        for (; i < g.length; i++) {
+          if (g[i].k === 'N') { var j = i + 1; if (unitAt(g, j)) j++; if (j < g.length && g[j].k !== 'N') break; cur.w.push(String(g[i].v)); }
+          else if (g[i].k === 'U') cur.unit = cur.unit || g[i].v; else cur.w.push(g[i].v.replace('~', ''));
+        }
+      }
+    } else {
+      mk();
+      for (; i < g.length; i++) {
+        var x = g[i];
+        if (x.k === 'N') {
+          if (g[i + 1] && g[i + 1].k === 'N') { cur.w.push(String(x.v)); continue; }
+          cur.qty = x.v; u = unitAt(g, i + 1); if (u) { cur.unit = u; i++; }
+          if (i + 1 < g.length) mk();
+        } else if (x.k === 'U') cur.unit = x.v; else cur.w.push(x.v.replace('~', ''));
+      }
+    }
+  });
+  return out.filter(function (x) { return x.w.length; }).map(function (x) { return { say: x.w.filter(function (t) { return !UR_NOISE.test(t); }).join(' '), qty: x.qty, unit: x.unit, qf: x.qf || 0 }; }).filter(function (x) { return x.say; });
+}
+/** كل مادة: محددة (code) أو خيارات (opts) */
+function urResolve(it) {
+  var t = urToks(it.say), r = urFind(t), f = r.full, note = '';
+  if (!it.qf && it.qty != null && !it.unit && f.length > 1) {   // «blade 15»: الرقم مقاس مو كمية
+    var r2 = urFind(t.concat([String(it.qty)]));
+    if (r2.full.length && r2.full.length < f.length) { f = r2.full; note = 'فهمت ' + it.qty + ' على إنه المقاس. اكتب الكمية بالمراجعة.'; it = { say: it.say + ' ' + it.qty, qty: null, unit: it.unit }; }
+  }
+  var part = !f.length, L = part ? r.part.slice(0, 6) : f, codes;
+  if (it.unit && L.length) {
+    var lu = L.filter(function (o) { return o.x.unit === it.unit; });
+    if (lu.length) L = lu; else note = 'ما لقيت ' + (UR_UAR[it.unit] || it.unit) + ' لهالمادة. هذي الوحدات الموجودة:';
+  }
+  codes = L.map(function (o) { return o.x.code; });
+  var res = { say: it.say, qty: it.qty, unit: it.unit, opts: codes, part: part, note: note, code: '', top: codes.length, reason: 'Zero Stock' };
+  if (codes.length === 1 && !part && !note) res.code = codes[0];
+  if (codes.length > 1 && !part) {   // نفس المادة بعبوات مختلفة تطلع أول، والباقي ورا «مواد ثانية»
+    var b = L[0].x.base, n = 0; while (n < L.length && L[n].x.base === b) n++;
+    res.top = L[0].s - (L[n] ? L[n].s : 0) >= 0.05 || !L[n] ? n : Math.min(5, codes.length);
+  }
+  return res;
+}
+function openUrgent() {
+  if (!S.st || !S.st.me.admin) return;
+  var d = store('hs_ur') || {};
+  UR = { step: 'say', text: d.text || '', items: d.items || [], find: null, err: '' };
+  if (UR.items.length) UR.step = UR.items.some(function (x) { return !x.code; }) ? 'ask' : 'review';
+  urDraw();
+  urLoad();
+}
+function urSave() { store('hs_ur', { text: UR.text, items: UR.items }); }
+/** قائمة المواد: تنحفظ بالجوال، والسيرفر يرسلها مرة ثانية إذا تغيّرت بس */
+function urLoad() {
+  if (UR_IDX) return Promise.resolve(UR_IDX);
+  if (UR.loading) return UR.loading;
+  var c = store('hs_ur_items');
+  UR.loading = call('urgentItems', { v: c && c.v || '' }).then(function (r) {
+    if (r.items) { c = { v: r.v, items: r.items }; store('hs_ur_items', c); }
+    return urIndex(c.items);
+  }, function (e) { if (c && c.items) return urIndex(c.items); throw e; }).then(function (x) { UR.loading = null; if ($('urb') && UR.step !== 'say') urDraw(); return x; }, function (e) { UR.loading = null; throw e; });
+  UR.loading.catch(function (e) { if ($('urb')) { UR.err = e.message; urDraw(); } });
+  return UR.loading;
+}
+function urFmtD() { var d = localDate().split('-'); return d[2] + '/' + d[1] + '/' + d[0]; }
+function urBack() {
+  if (UR.find) { UR.find = null; return urDraw(); }
+  if (UR.step === 'say') return closeLayer();
+  if (UR.step === 'review' && UR.items.some(function (x) { return x.top > 1 || x.part; })) UR.step = 'ask'; else UR.step = 'say';
+  urDraw();
+}
+function urDraw() {
+  var t = { say: '📦 Urgent', ask: '📦 باكيت ولا كرتون؟', review: '📦 مراجعة الطلبية' }[UR.step], b = '', f = '';
+  if (UR.find) { t = '🔎 دوّر مادة'; b = urFindView(); }
+  else if (UR.step === 'say') {
+    b = '<div class="urt">شنو تبي تطلب؟</div><textarea id="ur_tx" dir="ltr" lang="en" autocapitalize="off" spellcheck="false" placeholder="gloves large 10, gloves small 10, flat reel 300 by 200 five" oninput="UR.text=this.value;urSave()">' + esc(UR.text) + '</textarea>' +
+      '<div class="urh">🎤 اضغط مايك الكيبورد وتكلّم بالإنجليزي: اسم المادة وبعدها الكمية.</div>' +
+      (UR.err ? '<div class="res bad">⛔ ' + esc(UR.err) + '</div>' : '') +
+      '<button class="btn pri" id="ur_go" style="width:100%;margin-top:14px" onclick="urGo()">🔎 دوّر المواد</button>' +
+      (UR.items.length ? '<button class="btn ghost" style="width:100%;margin-top:8px" onclick="UR.step=\'review\';urDraw()">📋 الطلبية الحالية (' + UR.items.length + ')</button>' : '');
+  } else if (!UR_IDX) b = UR.err ? '<div class="res bad">⛔ ' + esc(UR.err) + '</div><button class="btn ghost" style="margin-top:10px" onclick="UR.err=\'\';urDraw();urLoad()">إعادة المحاولة</button>' : '<div class="panel empty">⏳ جاري تحميل قائمة المواد…</div>';
+  else if (UR.step === 'ask') {
+    b = '<div class="urh" style="margin:0 0 8px">اختار المادة الصحيحة لكل طلب:</div>' + UR.items.map(urAskCard).join('');
+    f = '<button class="btn pri" id="ur_ok" onclick="urOk()"' + (UR.items.some(function (x) { return !x.code; }) ? ' disabled' : '') + '>OK ← المراجعة</button>';
+  } else {
+    var n = UR.items.length, pg = Math.ceil(n / 4);
+    b = '<div class="urtop"><b>' + (n === 1 ? 'مادة وحدة' : n === 2 ? 'مادتين' : n + (n > 10 ? ' مادة' : ' مواد')) + ' · ' + (pg <= 1 ? 'نموذج واحد' : pg === 2 ? 'نموذجين' : pg + ' نماذج') + '</b><span>📅 ' + urFmtD() + '</span></div>' + UR.items.map(urRevCard).join('') +
+      '<button class="btn ghost" style="width:100%" onclick="urFindOpen(-1)">➕ أضف مادة</button><button class="btn red" style="width:100%;margin-top:8px" onclick="urClear()">🗑️ طلبية جديدة</button>';
+    f = '<button class="btn pri" id="ur_gen" onclick="urGen()"' + (n ? '' : ' disabled') + '>⚡ Generate</button>';
+  }
+  var old = $('urb'), top = old && old.getAttribute('data-s') === UR.step + !!UR.find ? old.scrollTop : 0;
+  $('layer').innerHTML = '<div class="khv"><div class="khbar"><button class="iconbtn" onclick="urBack()" aria-label="رجوع">→</button><b>' + t + '</b></div>' +
+    '<div class="khc" id="urb" data-s="' + UR.step + !!UR.find + '"><div>' + b + '</div></div>' + (f ? '<div class="khpact"><div>' + f + '</div></div>' : '') + '</div>';
+  $('urb').scrollTop = top;
+}
+function urGo() {
+  var b = $('ur_go'); UR.text = $('ur_tx').value; UR.err = '';
+  if (!UR.text.trim()) { UR.err = 'اكتب أو قول شنو تبي تطلب'; return urDraw(); }
+  if (UR.items.length && !UR.again && !confirm('عندك طلبية مفتوحة. نبدأ وحدة جديدة بدالها؟')) return;
+  b.disabled = true; b.textContent = '⏳ جاري البحث…';
+  urLoad().then(function () {
+    var L = urParse(UR.text).map(urResolve);
+    if (!L.length) { UR.err = 'ما فهمت الطلب. قول اسم المادة وبعدها الكمية، مثل gloves large 10'; return urDraw(); }
+    UR.items = L; UR.step = L.some(function (x) { return !x.code; }) ? 'ask' : 'review'; urSave(); urDraw();
+  }).catch(function (e) { UR.err = e.message; urDraw(); });
+}
+function urU(u) { return (UR_UAR[u] ? UR_UAR[u] + ' ' : '') + u + '\u200f'; }
+function urOpt(i, c) {
+  var x = UR_IDX.by[c], on = UR.items[i].code === c;
+  return '<button class="uro' + (on ? ' on' : '') + '" onclick="urPick(' + i + ',\'' + c + '\')"><span class="r"><b>' + (x.unit === 'CRT' ? '📦 ' : '') + esc(urU(x.unit)) + (x.pack ? ' · ' + x.pack + ' حبة' : '') + '</b>' + (on ? '<i>✅</i>' : '') + '</span><span class="n">' + esc(x.name) + '</span><span class="c">' + x.code + '</span>' + urWarn(x) + '</button>';
+}
+function urWarn(x) {
+  return (x.z ? '<span class="w">⚠️ عليها علامة Z بالكتالوج، تأكد من المخازن</span>' : '') + (x.u2 ? '<span class="w">⚠️ وحدتها بالقائمة الثانية ' + esc(urU(x.u2)) + '</span>' : '');
+}
+function urAskCard(it, i) {
+  if (it.top <= 1 && !it.part && it.code && !it.note) return '';
+  var L = it.more ? it.opts : it.opts.slice(0, it.top), rest = it.opts.length - L.length;
+  return '<div class="panel urq' + (it.code ? ' dn' : '') + '"><div class="urs">' + esc(it.say) + '</div><div class="urh" style="margin:2px 0 6px">' + (it.qty == null ? 'ما ذكرت الكمية' : 'الكمية: ' + it.qty) + '</div>' +
+    (it.note ? '<div class="res warn" style="margin:0 0 8px">' + esc(it.note) + '</div>' : '') +
+    (it.part ? '<div class="res warn" style="margin:0 0 8px">' + (it.opts.length ? 'ما لقيت نفس الاسم بالضبط. هذي أقرب المواد:' : 'ما لقيت هالمادة بالقائمة.') + '</div>' : '') +
+    L.slice(0, 30).map(function (c) { return urOpt(i, c); }).join('') +
+    '<div class="urx">' + (rest > 0 ? '<button onclick="UR.items[' + i + '].more=1;urDraw()">مواد ثانية (' + rest + ')</button>' : '') + '<button onclick="urFindOpen(' + i + ')">🔎 دوّر بنفسك</button><button class="d" onclick="urDel(' + i + ')">🗑️ شيلها</button></div></div>';
+}
+function urPick(i, c) { UR.items[i].code = c; urSave(); urDraw(); }
+function urOk() { UR.step = 'review'; urDraw(); $('urb').scrollTop = 0; }
+function urRevCard(it, i) {
+  var x = UR_IDX.by[it.code];
+  if (!x) return '<div class="panel urr"><div class="urs">' + esc(it.say) + '</div><div class="urx"><button onclick="urFindOpen(' + i + ')">🔎 اختار المادة</button><button class="d" onclick="urDel(' + i + ')">🗑️ شيلها</button></div></div>';
+  return '<div class="panel urr"><div class="urrh"><button class="nm" onclick="urFindOpen(' + i + ')">' + esc(x.name) + '</button><button class="dl" aria-label="حذف" onclick="urDel(' + i + ')">🗑️</button></div><div class="c">' + x.code + '</div>' + urWarn(x) +
+    '<div class="urq2"><span class="st"><button aria-label="ناقص" onclick="urQty(' + i + ',-1)">−</button><input id="urq' + i + '" inputmode="numeric" aria-label="الكمية" placeholder="؟" class="' + (it.qty ? '' : 'bad') + '" value="' + (it.qty || '') + '" oninput="urQtyIn(' + i + ',this)"><button aria-label="زايد" onclick="urQty(' + i + ',1)">+</button></span><span class="un">' + esc(urU(x.unit)) + '</span></div>' +
+    (it.qty > 100 ? '<span class="w">⚠️ الكمية كبيرة، تأكد منها</span>' : '') +
+    '<label class="urre"><span>سبب الاستعجال</span><input dir="ltr" lang="en" maxlength="60" value="' + esc(it.reason) + '" oninput="UR.items[' + i + '].reason=this.value;urSave()"></label></div>';
+}
+function urQty(i, d) { var it = UR.items[i]; it.qty = Math.max(1, Math.min(9999, (it.qty || 0) + d)); urSave(); urDraw(); }
+function urQtyIn(i, el) { var v = el.value.replace(/[٠-٩]/g, function (c) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(c); }).replace(/\D/g, '').slice(0, 4); if (el.value !== v) el.value = v; UR.items[i].qty = Number(v) || null; el.className = Number(v) ? '' : 'bad'; urSave(); }
+function urDel(i) { UR.items.splice(i, 1); urSave(); if (!UR.items.length) UR.step = 'say'; urDraw(); }
+function urClear() { if (!confirm('نمسح الطلبية ونبدأ من جديد؟')) return; UR.items = []; UR.text = ''; UR.step = 'say'; urSave(); urDraw(); }
+function urFindOpen(i) { UR.find = { i: i, q: i >= 0 ? UR.items[i].say || '' : '' }; urDraw(); var e = $('ur_fq'); if (e) e.focus(); }
+function urFindView() { return '<input id="ur_fq" class="urfq" dir="ltr" lang="en" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="اسم المادة أو الكود" value="' + esc(UR.find.q) + '" oninput="UR.find.q=this.value;$(\'ur_fr\').innerHTML=urFindRes()"><div id="ur_fr">' + urFindRes() + '</div>'; }
+function urFindRes() {
+  var q = UR.find.q.trim(), d = q.replace(/\D/g, ''), L;
+  if (!q) return '<div class="urh">اكتب أو قول اسم المادة بالإنجليزي، أو جزء من الكود.</div>';
+  if (/^[\d\s-]{4,}$/.test(q)) L = UR_IDX.L.filter(function (x) { return x.code.indexOf(d) >= 0; }); else { var r = urFind(urToks(urAlias(urSay(q)))); L = (r.full.length ? r.full : r.part).map(function (o) { return o.x; }); }
+  return (L.length ? '' : '<div class="panel empty">ما لقيت شي بهالاسم</div>') + L.slice(0, 40).map(function (x) {
+    return '<button class="uro" onclick="urFindPick(\'' + x.code + '\')"><span class="r"><b>' + esc(urU(x.unit)) + (x.pack ? ' · ' + x.pack + ' حبة' : '') + '</b></span><span class="n">' + esc(x.name) + '</span><span class="c">' + x.code + '</span>' + urWarn(x) + '</button>';
+  }).join('') + (L.length > 40 ? '<div class="urh">فيه ' + (L.length - 40) + ' مادة ثانية. زيد كلمة عشان تضيّق البحث.</div>' : '');
+}
+function urFindPick(c) {
+  var i = UR.find.i; UR.find = null;
+  if (i < 0) UR.items.push({ say: UR_IDX.by[c].name, qty: null, unit: '', opts: [c], top: 1, part: false, note: '', code: c, reason: 'Zero Stock' });
+  else { var it = UR.items[i]; if (it.opts.indexOf(c) < 0) { it.opts.unshift(c); it.top++; } it.code = c; }
+  urSave(); urDraw();
+}
+/** يعبّي النموذج الموقّع: كل 4 مواد بصفحة. الصورة تجي من درايف المسؤول وقت الطلب وما تنحفظ بالجوال */
+function urGen() {
+  var bad = -1, why = '';
+  UR.items.forEach(function (it, i) {
+    if (bad >= 0) return;
+    if (!it.code || !UR_IDX.by[it.code]) { bad = i; why = 'فيه مادة ما اخترتها'; }
+    else if (!it.qty) { bad = i; why = 'اكتب كمية ' + UR_IDX.by[it.code].name; }
+    else if (/[^\x20-\x7e]/.test(it.reason)) { bad = i; why = 'اكتب سبب الاستعجال بالإنجليزي'; }
+  });
+  if (bad >= 0) { toast(why); var e = $('urq' + bad); if (e) { e.focus(); } return; }
+  var b = $('ur_gen'), L; b.disabled = true; b.textContent = '⏳ جاري تعبئة النموذج…';
+  Promise.all([loadPdfLib(), call('urgentForm')]).then(function (r) { L = r[0]; return urPdf(L, b64Bytes(r[1].jpg), UR.items.map(function (it) { var x = UR_IDX.by[it.code]; return { q: it.qty, u: x.unit, n: x.name, c: x.code, r: it.reason }; }), urFmtD()); })
+    .then(function (bytes) {
+      var n = Math.ceil(UR.items.length / 4), lb = []; for (var k = 0; k < n; k++) lb.push(n > 1 ? 'نموذج ' + (k + 1) : 'النموذج');
+      if ($('urb')) pdfView(bytes, 'Urgent_' + localDate() + '.pdf', '📦 النموذج جاهز', '✅ تعبّى بتاريخ ' + urFmtD() + ' وعليه توقيعك والأختام. راجعه قبل ما ترسله.', { close: 'urDraw()', share: '📤 مشاركة PDF', labels: lb });
+    }).catch(function (e) { toast(e.message); if ($('ur_gen')) urDraw(); });
+}
+function urPdf(L, jpg, items, date) {
+  var W = 841.89, H = 595.28, s = Math.min(W / 2000, H / 1428), ox = (W - 2000 * s) / 2, oy = (H - 1428 * s) / 2, doc, font, img;
+  return L.PDFDocument.create().then(function (d) { doc = d; doc.setTitle('Urgent request for transfer ' + date); return doc.embedFont(L.StandardFonts.HelveticaBold); })
+    .then(function (f) { font = f; return doc.embedJpg(jpg); }).then(function (im) {
+      img = im; var B = L.rgb(0.09, 0.2, 0.93), R = L.rgb(0.88, 0.2, 0.17), Y = [630, 733, 839, 945];
+      for (var k = 0; k < items.length; k += 4) {
+        var pg = doc.addPage([W, H]);
+        pg.drawImage(img, { x: ox, y: oy, width: 2000 * s, height: 1428 * s });
+        var t = function (x, y, txt, sz, max, col, left) {
+          txt = String(txt).replace(/[\u2013\u2014]/g, '-').replace(/[^\x20-\x7e]/g, ''); sz *= s;
+          var w = font.widthOfTextAtSize(txt, sz); if (w > max * s) { sz *= max * s / w; w = max * s; }
+          pg.drawText(txt, { x: ox + x * s - (left ? 0 : w / 2), y: oy + (1428 - y) * s, size: sz, font: font, color: col });
+        };
+        items.slice(k, k + 4).forEach(function (it, i) {
+          var y = Y[i];
+          t(184, y - 4, it.q, 34, 180, B); t(430, y - 4, it.u, 34, 260, B); t(596, y - 4, it.n, 34, 910, B, true); t(1712, y - 6, it.c, 34, 300, B);
+          if (it.r) t(it.r.length > 14 ? 1100 : 1330, y + 32, it.r, 31, it.r.length > 14 ? 680 : 230, R);
+        });
+        t(1731, 1348, date, 33, 190, B);
+      }
+      return doc.save();
+    });
 }
 
 /* ---------- 🚨 خفارات الأطباء (للكل) ---------- */
