@@ -490,7 +490,7 @@ input,select{font-family:inherit;font-size:16px}
 .sgmini{border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center;background:#fbfcff;margin-top:8px}.sgmini img{max-width:75%;max-height:90px}
 .sgcode{font-size:24px;letter-spacing:10px;text-align:center}
 #printArea{display:none}
-@media print{body>*:not(#printArea){display:none!important}#printArea{display:block!important}#printArea img{width:100%;display:block}@page{size:letter portrait;margin:0}}
+@media print{body.pform>*:not(#printArea){display:none!important}body.pform #printArea{display:block!important}#printArea img{width:100%;display:block}}
 .sheet{background:#fff;width:100%;max-width:520px;border-radius:20px 20px 0 0;padding:16px 16px 22px;max-height:88vh;overflow:auto;animation:up .18s ease-out}
 @media(min-width:700px){.mask{align-items:center}.sheet{border-radius:20px}}
 @keyframes up{from{transform:translateY(30px);opacity:.5}to{transform:none;opacity:1}}
@@ -554,6 +554,16 @@ table.t td:first-child{text-align:right;font-weight:700}
 .phours{font-size:12px;color:var(--muted);font-weight:600;margin:-2px 0 6px;direction:ltr;text-align:right}
 .pub .now{background:#e8f6ee;color:#166534;border-radius:8px;padding:0 8px;font-size:11.5px;font-weight:700}
 @media print{.top,.tabs,.weeks,.noprint,.tip{display:none!important}body{background:#fff}.panel{border:0}}
+.mstabs,.mssw{display:flex;gap:8px;margin-bottom:12px}.mstabs button,.mssw button{flex:1;border:1px solid var(--line);background:#fff;color:var(--navy);border-radius:20px;padding:10px 6px;font-weight:800;font-size:14.5px;font-family:inherit}.mstabs .on{background:var(--navy);color:#fff}.mstabs em{font-style:normal;background:#dc2626;color:#fff;border-radius:10px;padding:0 8px;font-size:13px;margin-inline-start:5px}
+.mssw button{border-radius:12px;padding:8px}.mssw .on{background:var(--sky);border-color:var(--blue)}
+.msk{display:flex;gap:8px;margin-bottom:12px}.msk button{flex:1;background:#fff;border:2px solid var(--line);border-radius:16px;padding:9px 4px;font-weight:700;font-size:13px;font-family:inherit;color:#46536e}.msk b{display:block;font-size:26px;line-height:1.25;color:#b42318}.msk b.z{color:#15803d}.msk .on{border-color:var(--blue);background:#eef4ff}
+.mss{font-weight:800;font-size:15px;margin:14px 2px 7px;color:var(--navy)}
+.msi{background:#fff;border:1px solid var(--line);border-inline-start:5px solid #ef4444;border-radius:14px;padding:10px 12px;margin-bottom:8px;display:flex;align-items:center;gap:8px;break-inside:avoid}.msi.w{border-inline-start-color:#f59e0b}.msi.g{border-inline-start-color:#cbd5e1}.mst{flex:1;min-width:0}.mst b{font-size:15.5px}.mst small{display:block;font-size:13px;color:#5a6580;line-height:1.7}
+.msg{border-radius:9px;padding:2px 8px;font-size:12.5px;font-weight:800;background:#fee2e2;color:#b42318;white-space:nowrap;display:inline-block}.msg.w{background:#fff1d6;color:#8a5a00}.msg.g{background:#e8edf5;color:#46536e}
+.msa{display:flex;flex-direction:column;gap:6px}.msb{border:0;background:var(--navy);color:#fff;border-radius:11px;padding:10px 11px;font-weight:800;font-size:13px;font-family:inherit;white-space:nowrap}.msb.gh{background:#e8edf5;color:#33415f}
+.msn{font-size:13px;color:#46536e;line-height:1.9;margin:10px 4px}.msf{display:flex;gap:8px;margin:14px 0}.msf .btn{flex:1}
+.mstp{padding:0;overflow:hidden}.mstb{width:100%;border-collapse:collapse;font-size:14px}.mstb th{background:var(--navy);color:#fff;font-size:12.5px;padding:8px 3px;line-height:1.4}.mstb td{padding:4px 3px;text-align:center;border-bottom:1px solid #edf1f7;font-weight:700}.mstb td:first-child,.mstb th:first-child{text-align:right;padding-inline-start:10px}.mstb td button{border:0;background:none;font-weight:700;font-size:14px;font-family:inherit;color:var(--navy);padding:9px 0;text-align:right}.mstb .x{background:#fef2f2;color:#b42318}.mstb .y{background:#fff8e6}.mstb .n{color:#8b96ab}
+@media print{.toast,.busyv{display:none!important}.mstb th{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style>
 </head>
 <body>
@@ -601,7 +611,7 @@ document.addEventListener('visibilitychange', function () {
 });
 var API_URL = 'https://script.google.com/macros/s/AKfycbxakJSviCsqao7VRUwWxFN7VG_DdnKef1bLmRe_nDJ2ZwDn-sxYZc0_Rm8iKm8Ogumzmw/exec';
 /* عمليات الحفظ: من أول ضغطة تطلع «جاري الحفظ…» وينقفل الضغط لين يرد السيرفر، فما تنرسل العملية مرتين */
-var BUSY_AR = { decide: 'جاري حفظ الرد…', swapDecide: 'جاري حفظ الرد…', leaveDecide: 'جاري حفظ الرد…', cancel: 'جاري الإلغاء…', setShift: 'جاري حفظ الجدول…', screenHeader: 'جاري تحديث الأسماء…' }, BUSY_EL = null;
+var BUSY_AR = { decide: 'جاري حفظ الرد…', swapDecide: 'جاري حفظ الرد…', leaveDecide: 'جاري حفظ الرد…', cancel: 'جاري الإلغاء…', setShift: 'جاري حفظ الجدول…', screenHeader: 'جاري تحديث الأسماء…', missDone: 'جاري الحفظ…', missRemind: 'جاري إرسال التذكير…' }, BUSY_EL = null;
 function busyOn(msg) {
   var el = BUSY_EL = document.createElement('div'); el.className = 'busyv';
   el.innerHTML = '<div role="status">⏳ ' + esc(msg) + '</div>'; document.body.appendChild(el);
@@ -764,12 +774,12 @@ function render() {
   else if (S.tab === 'leaves') h += '<div id="lvv">' + leavesView() + '</div>';
   else if (!me.admin || S.tab === 'week') h += weekView();
   else if (S.tab === 'pending') h += pendingView();
-  else if (S.tab === 'report') h += '<div id="rep">' + reportView() + '</div>';
+  else if (S.tab === 'report') h += '<div id="rep">' + repView() + '</div>';
   else if (S.tab === 'log') h += '<div id="logv">' + logView() + '</div>';
   else if (S.tab === 'links') h += '<div id="lnk">' + linksView() + '</div>';
   h += '</div>';
   $('app').innerHTML = h;
-  if (S.tab === 'report' && !S.report) loadReport();
+  if (S.tab === 'report') { if (!S.report) loadReport(); if (!S.miss || Date.now() - S.missAt > 60000) loadMiss(); }
   if (S.tab === 'log' && !S.log) loadLog();
   if (S.tab === 'links' && !S.links) loadLinks();
   if (S.tab === 'screen' && !S.scrBusy) { if (!S.scr) loadScreen(); else if (Date.now() - (S.scrAt || 0) > 20000) { S.scrAt = Date.now(); loadScreen(S.scr.shift, true); } }
@@ -824,7 +834,7 @@ function linkTip(i) {
   return false;
 }
 /* قائمة المسؤول (☰ فوق على اليسار) */
-var MENU_ITEMS = [['pending', '📥 الطلبات'], ['report', '📊 التقرير الشهري'], ['log', '🕘 سجل الحركات'], ['links', '🔗 الروابط والباركود']];
+var MENU_ITEMS = [['pending', '📥 الطلبات'], ['report', '📊 التقرير والنواقص'], ['log', '🕘 سجل الحركات'], ['links', '🔗 الروابط والباركود']];
 function openMenu() {
   var n = (S.st.pending || []).length;
   var ad = S.st.me.admin, hh = S.st.health;
@@ -2699,7 +2709,9 @@ function formPrint() {
   var pa = document.getElementById('printArea');
   if (!pa) { pa = document.createElement('div'); pa.id = 'printArea'; document.body.appendChild(pa); }
   pa.innerHTML = '<img alt="">';
-  var im = pa.firstChild; im.onload = function () { setTimeout(function () { window.print(); }, 150); }; im.src = F.url;
+  var pg = document.createElement('style'); pg.textContent = '@page{size:letter portrait;margin:0}';
+  var done = function () { document.body.classList.remove('pform'); pg.remove(); window.removeEventListener('afterprint', done); };
+  var im = pa.firstChild; im.onload = function () { setTimeout(function () { document.body.classList.add('pform'); document.head.appendChild(pg); window.addEventListener('afterprint', done); window.print(); }, 150); }; im.src = F.url;
 }
 
 /** أول ما يفتح التطبيق: نموذج طلب الإجازة لما تنقبل، و«أهلاً برجعتك» يوم المباشرة */
@@ -2779,7 +2791,7 @@ function decide(id, ok) {
 
 /* ---------- admin: report ---------- */
 function loadReport(m) {
-  call('report', { month: m || (S.report && S.report.month) }).then(function (r) { S.report = r; if (S.tab === 'report') $('rep').innerHTML = reportView(); }).catch(function (e) { toast(e.message); });
+  call('report', { month: m || (S.report && S.report.month) }).then(function (r) { S.report = r; repDraw(); }).catch(function (e) { toast(e.message); });
 }
 function reportView() {
   var r = S.report, months = S.st.repMonths || [];
@@ -2793,12 +2805,103 @@ function reportView() {
     }).join('') + '</table></div></div>';
   return h;
 }
+function repDraw() { if (S.tab === 'report' && $('rep')) $('rep').innerHTML = repView(); }
+function repView() {
+  var on = S.repMode === 'miss', n = S.miss ? missLate(S.miss.items).length : 0;
+  return '<div class="mstabs noprint"><button class="' + (on ? '' : 'on') + '" onclick="S.repMode=\'\';repDraw()">📊 التقرير الشهري</button><button class="' + (on ? 'on' : '') + '" onclick="S.repMode=\'miss\';repDraw()">⚠️ النواقص' + (n ? '<em>' + n + '</em>' : '') + '</button></div>' + (on ? missView() : reportView());
+}
+
+/* ---------- ⚠️ النواقص: منو باقي عليه ورقة (للمسؤول بس) ---------- */
+var MS_K = { sick: ['🤒', 'المرضية', 'مرضي'], ret: ['↩️', 'المباشرة', 'إجازة دورية'], req: ['✈️', 'طلب الدورية', 'إجازة دورية'], casual: ['📌', 'العرضي', 'عرضي'] };
+function missLate(L) { return L.filter(function (x) { return x.st === 'late' || x.st === 'today'; }); }
+function loadMiss() {
+  S.missAt = Date.now();
+  return call('missing').then(function (r) { S.miss = r; repDraw(); }).catch(function (e) { S.missAt = 0; toast(e.message); });
+}
+function missDocOf(id) { return S.miss.docs.filter(function (d) { return d.id === id; })[0] || { name: id }; }
+function missGroup(k) { return k === 'casual' ? 'ret' : k; }
+function missDays(n) { return n === 1 ? 'يوم' : n === 2 ? 'يومين' : n + (n > 10 ? ' يوم' : ' أيام'); }
+function missWhen(s) { var t = s.slice(11, 16).split(':'), h = +t[0], d = s.slice(0, 10) === S.miss.today ? 'اليوم' : (+s.slice(8, 10)) + '/' + (+s.slice(5, 7)); return d + ' ' + (h % 12 || 12) + ':' + t[1] + (h < 12 ? ' ص' : ' م'); }
+function missBtns(x, all) {
+  if (x.up) return '';
+  if (x.st === 'ok') return '<button class="msb gh" onclick="missDone(\'' + x.id + '\',1)">تراجع</button>';
+  var d = missDocOf(x.doc);
+  return (x.can && (d.push || all) ? '<button class="msb" onclick="missRemind([\'' + x.id + '\'])">🔔 ذكّره</button>' : '') + '<button class="msb gh" onclick="missDone(\'' + x.id + '\')">✓ استلمتها</button>';
+}
+function missRow(x) {
+  var d = missDocOf(x.doc), k = MS_K[x.kind], c = x.st === 'late' ? '' : x.st === 'today' ? ' w' : ' g';
+  var tag = x.st === 'late' ? 'متأخر ' + missDays(x.days) : x.st === 'today' ? 'اليوم' : x.kind === 'req' ? 'قبل ' + x.dueL : 'يرجع ' + x.dueL;
+  return '<div class="msi' + c + '"><div class="mst"><b>د. ' + esc(d.name) + '</b> <span class="msg' + c + '">' + esc(tag) + '</span><small>' + k[0] + ' <strong>' + (x.kind === 'casual' ? 'مباشرة العرضي' : k[1]) + '</strong> · ' + esc(x.label) + (x.st === 'late' ? '<br>موعدها كان ' + esc(x.dueL) : '') + (x.part ? '<br>📄 رفع ورقة ما تغطي كل الأيام' : '') + (d.lv ? '<br>✈️ بإجازة دورية لين ' + esc(d.lv) : '') + (d.push ? '' : '<br>📵 ما فعّل الإشعارات، كلّمه بنفسك') + (x.rem ? '<br>🔔 آخر تذكير: ' + missWhen(x.rem) : '') + '</small></div><div class="msa noprint">' + missBtns(x) + '</div></div>';
+}
+function missView() {
+  var r = S.miss; if (!r) return '<div class="panel loading">جاري تجهيز النواقص…</div>';
+  var foot = function (x) { return '<div class="msf noprint"><button class="btn ghost" onclick="window.print()">🖨 طباعة</button><button class="btn ghost" onclick="missCsv()">Excel</button>' + x + '</div>'; };
+  var sw = '<div class="mssw noprint"><button class="' + (S.missAll ? '' : 'on') + '" onclick="S.missAll=0;repDraw()">منو باقي عليه</button><button class="' + (S.missAll ? 'on' : '') + '" onclick="S.missAll=1;repDraw()">كل الأطباء</button></div>';
+  if (S.missAll) return sw + missTable() + foot('');
+  var cnt = function (g) { return missLate(r.items).filter(function (x) { return missGroup(x.kind) === g; }).length; };
+  var h = sw + '<div class="msk noprint">' + [['sick', '🤒 مرضيات'], ['ret', '↩️ مباشرات'], ['req', '✈️ طلبات إجازة']].map(function (g) {
+    var n = cnt(g[0]); return '<button class="' + (S.missF === g[0] ? 'on' : '') + '" aria-pressed="' + (S.missF === g[0]) + '" onclick="S.missF=S.missF===\'' + g[0] + '\'?\'\':\'' + g[0] + '\';repDraw()"><b class="' + (n ? '' : 'z') + '">' + n + '</b>' + g[1] + '</button>'; }).join('') + '</div>';
+  var L = r.items.filter(function (x) { return !S.missF || missGroup(x.kind) === S.missF; });
+  var sec = function (t, st) { var a = L.filter(function (x) { return x.st === st; }); return a.length ? '<div class="mss">' + t + '</div>' + a.map(missRow).join('') : ''; };
+  var late = sec('🔴 متأخر', 'late') + sec('🟡 موعدها اليوم ' + esc(r.todayL), 'today');
+  h += (late || '<div class="panel empty">✅ ما فيه أحد متأخر</div>') + sec('⚪ للحين ما وصل موعدها', 'soon');
+  h += '<div class="msn">المرضية تتسجل بروحها لما يرفعها الطبيب بالتطبيق. المباشرة وطلب الإجازة ينرفعون بموقع الوزارة، فاضغط «✓ استلمتها» لما تتأكد. ينحسبون من ' + esc(r.start) + ' وطالع.</div>';
+  var ids = missRemIds(L);
+  return h + foot(ids.length ? '<button class="btn pri" onclick="missAskAll()">🔔 ذكّر الكل</button>' : '');
+}
+function missRemIds(L) { return missLate(L).filter(function (x) { return x.can; }); }
+function missTable() {
+  var r = S.miss, ks = ['sick', 'ret', 'req', 'casual'];
+  var h = '<div class="panel mstp"><table class="mstb"><tr><th>الطبيب</th>' + ks.map(function (k) { return '<th>' + MS_K[k][0] + '<br>' + MS_K[k][1] + '</th>'; }).join('') + '</tr>';
+  r.docs.forEach(function (d) {
+    var L = r.items.filter(function (x) { return x.doc === d.id; });
+    h += '<tr' + (S.missDoc === d.id ? ' class="on"' : '') + '><td><button onclick="missOpen(\'' + d.id + '\')">د. ' + esc(d.name) + '</button></td>' + ks.map(function (k) {
+      var a = L.filter(function (x) { return x.kind === k; }), n = function (s) { return a.filter(function (x) { return x.st === s; }).length; };
+      return n('late') ? '<td class="x">❌ ' + n('late') + '</td>' : n('today') ? '<td class="y">🟡</td>' : n('soon') ? '<td>⚪</td>' : a.length ? '<td>✅</td>' : '<td class="n">—</td>';
+    }).join('') + '</tr>';
+  });
+  h += '</table></div><div class="msn">❌ متأخر، والرقم كم وحدة · 🟡 موعدها اليوم · ⚪ ما وصل موعدها · ✅ خلّص · — ما عليه شي<br><span class="noprint">اضغط على اسم الطبيب وتطلع لك تفاصيله.</span></div>';
+  return h;
+}
+function missOpen(id) {
+  S.missDoc = id; var d = missDocOf(id), L = S.miss.items.filter(function (x) { return x.doc === id; }).reverse(), ic = { late: '❌', today: '🟡', soon: '⚪', ok: '✅' };
+  $('layer').innerHTML = '<div class="mask" onclick="if(event.target===this)missShut()"><div class="sheet"><h2>د. ' + esc(d.name) + '</h2><div class="sub">' + (d.push ? '' : '📵 ما فعّل الإشعارات، كلّمه بنفسك. ') + (d.lv ? '✈️ بإجازة دورية لين ' + esc(d.lv) : '') + '</div>' +
+    (L.length ? L.map(function (x) { return '<div class="msi g"><div class="mst"><b>' + ic[x.st] + ' ' + (x.kind === 'casual' ? 'مباشرة العرضي' : MS_K[x.kind][1]) + '</b><small>' + esc(x.label) + '<br>' + (x.st === 'late' ? 'متأخر ' + missDays(x.days) : x.up ? 'مرفوعة بالتطبيق' : x.man ? 'أكدت استلامها' : 'موعدها ' + esc(x.dueL)) + (x.rem ? '<br>🔔 آخر تذكير: ' + missWhen(x.rem) : '') + '</small></div><div class="msa">' + missBtns(x, 1) + '</div></div>'; }).join('') : '<div class="panel empty">ما عليه شي</div>') +
+    '<div class="actions"><button class="btn ghost" onclick="missShut()">إغلاق</button></div></div></div>';
+  repDraw();
+}
+function missShut() { S.missDoc = ''; closeLayer(); repDraw(); }
+function missAfter(msg) { toast(msg); return loadMiss().then(function () { if (S.missDoc) missOpen(S.missDoc); }); }
+function missDone(id, undo) {
+  call('missDone', { id: id, undo: !!undo }).then(function () { missAfter(undo ? 'رجعت للنواقص' : '✅ تسجّلت إنك استلمتها'); }).catch(function (e) { toast(e.message); });
+}
+function missAskAll() {
+  var L = missRemIds(S.miss.items.filter(function (x) { return !S.missF || missGroup(x.kind) === S.missF; })), by = {};
+  L.forEach(function (x) { by[x.doc] = 1; }); var ds = Object.keys(by).map(missDocOf), np = ds.filter(function (d) { return !d.push; });
+  $('layer').innerHTML = '<div class="mask" onclick="if(event.target===this)closeLayer()"><div class="sheet"><h2>🔔 تذكّر الكل؟</h2><div class="sub">' + ds.map(function (d) { return 'د. ' + esc(d.name); }).join('، ') + '</div>' +
+    (np.length ? '<div class="msn">📵 ' + np.map(function (d) { return 'د. ' + esc(d.name); }).join('، ') + ': التذكير بيطلع بجرس التطبيق بس، لأن إشعارات التلفون مو مفعّلة.</div>' : '') +
+    '<div class="actions"><button class="btn ghost" onclick="closeLayer()">إلغاء</button><button class="btn pri" id="msgo">🔔 أرسل</button></div></div></div>';
+  $('msgo').onclick = function () { closeLayer(); missRemind(L.map(function (x) { return x.id; })); };
+}
+function missRemind(ids) {
+  call('missRemind', { ids: ids }).then(function (r) {
+    missAfter(!r.docs ? 'انرسل له تذكير قبل شوي، انتظر 10 دقايق' : r.docs === 1 ? (r.sent ? '🔔 وصله التذكير' : 'انحط التذكير بجرس التطبيق، بس تلفونه ما وصله إشعار') : '🔔 انرسل التذكير: ' + r.docs + ' أطباء، ووصل تلفون ' + r.sent);
+  }).catch(function (e) { toast(e.message); });
+}
+function missCsv() {
+  var st = { late: 'متأخر', today: 'موعدها اليوم', soon: 'ما وصل موعدها', ok: 'خلّص' }, rows = [['الطبيب', 'الورقة', 'الإجازة', 'الموعد', 'الحالة', 'أيام التأخير', 'آخر تذكير']];
+  S.miss.items.forEach(function (x) { if (S.missAll || x.st !== 'ok') rows.push(['د. ' + missDocOf(x.doc).name, x.kind === 'casual' ? 'مباشرة العرضي' : MS_K[x.kind][1], x.label, x.due, st[x.st], x.days || '', x.rem]); });
+  csvSave(rows, 'نواقص-الأطباء-' + S.miss.today + '.csv');
+}
 function csv() {
   var r = S.report, rows = [['الطبيب', 'بداية', 'نهاية', 'الاستئذانات', 'مرضي الشهر', 'عرضي الشهر', 'مرضي السنة', 'عرضي السنة', 'أُلغيت تلقائياً']];
   r.rows.forEach(function (x) { rows.push(['د. ' + x.name, x.start, x.end, x.perm + '/' + x.permMax, x.sick, x.casual, x.sickYear + '/' + x.sickMax, x.casualYear + '/' + x.casualMax, x.autoCancelled]); });
+  csvSave(rows, 'تقرير-الاستئذانات-' + r.month + '.csv');
+}
+function csvSave(rows, name) {
   var text = '\ufeff' + rows.map(function (r) { return r.map(function (c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(','); }).join('\r\n');
   var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' }));
-  a.download = 'تقرير-الاستئذانات-' + r.month + '.csv'; document.body.appendChild(a); a.click(); a.remove();
+  a.download = name; document.body.appendChild(a); a.click(); a.remove();
 }
 
 /* ---------- admin: log ---------- */
