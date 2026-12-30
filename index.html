@@ -513,6 +513,10 @@ input,select{font-family:inherit;font-size:16px}
 .actions .btn{flex:1}
 .cur{background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px}
 .field{margin:10px 0}
+/* خانات التاريخ بالآيفون لها عرض ثابت وتطلع برا مكانها */
+.dates .field{min-width:0}
+input[type=date]{-webkit-appearance:none;appearance:none;min-width:0;max-width:100%;box-sizing:border-box;min-height:46px;text-align:right}
+input[type=date]::-webkit-date-and-time-value{text-align:right}
 .field label{display:block;font-size:13px;font-weight:700;color:var(--navy);margin-bottom:4px}
 .field select,.field input{width:100%;border:1px solid #c8d3e6;border-radius:12px;padding:12px;background:#fff}
 .pin{letter-spacing:12px;text-align:center;font-size:24px!important;font-weight:800;direction:ltr}
