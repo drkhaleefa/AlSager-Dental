@@ -391,6 +391,8 @@ input,select{font-family:inherit;font-size:16px}
 .tab{border:1px solid var(--line);background:#fff;color:var(--navy);border-radius:20px;padding:5px 12px;font-size:13px;font-weight:700;white-space:nowrap;position:relative}
 .tab.on{background:var(--navy);color:#fff;border-color:var(--navy)}
 .tab .badge{top:-6px;left:-6px}
+a.tab{text-decoration:none}.tab svg{vertical-align:-4px}
+.tabs.t4{gap:4px}.tabs.t4 .tab{padding:5px 8px;font-size:12px}
 .weeks{display:flex;gap:5px;overflow-x:auto;margin:4px 0 6px;padding-bottom:2px}
 .wk{border:1px solid var(--line);background:#fff;border-radius:12px;padding:5px 10px;font-size:12.5px;font-weight:700;color:var(--ink);white-space:nowrap;direction:ltr}
 .wk.on{background:var(--sky);border-color:#9db6e3;color:var(--navy)}
@@ -767,9 +769,11 @@ function render() {
   if (st.myLinks && st.myLinks.length) h += '<div class="mylinks" style="--lc:' + Math.min(st.myLinks.length, 4) + '">' + st.myLinks.map(function (l, i) {
     return '<a href="' + esc(linkHref(l)) + '" target="_blank" rel="noopener" onclick="return linkTip(' + i + ')"><i>' + linkIcon(l.name) + '</i><span>' + esc(l.name) + '</span></a>';
   }).join('') + '</div>';
-  var tabs = [['week', 'الجدول'], ['screen', '🦷 عيادة الفحص'], ['leaves', '✈️ الإجازات الدورية']];
+  var tabs = [['week', 'الجدول'], ['screen', '🦷 عيادة الفحص'], ['leaves', me.admin ? '✈️ الدورية' : '✈️ الإجازات الدورية']];
+  if (me.admin) tabs.splice(2, 0, ['med']); /* Medication: للمسؤول بس بالتجربة، والصفحة نفسها خاصة بحسابه */
   {
-    h += '<div class="tabs">' + tabs.map(function (t) {
+    h += '<div class="tabs' + (me.admin ? ' t4' : '') + '">' + tabs.map(function (t) {
+      if (t[0] === 'med') return '<a class="tab" href="' + MED_URL + '" target="_blank" rel="noopener">' + MED_ICO + ' Medication</a>';
       var bd = t[0] === 'pending' && st.pending && st.pending.length ? '<span class="badge">' + st.pending.length + '</span>' : '';
       return '<button class="tab' + (S.tab === t[0] ? ' on' : '') + '" onclick="setTab(\'' + t[0] + '\')">' + t[1] + bd + '</button>';
     }).join('') + '</div>';
@@ -850,6 +854,8 @@ function openMenu() {
     '<button onclick="closeLayer();openArchive()"><span>🗄️ الأرشيف</span></button></div></div>';
 }
 function setTab(t) { S.tab = t; render(); }
+var MED_URL = 'https://claude.ai/artifact/JAN2PHhLBW7VJ3m9e5X3gv';
+var MED_ICO = '<svg width="17" height="17" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="17" fill="#0f766e"/><path d="M18 14c5-3 9 1 13 1s8-4 13-1c7 4 5 14 2 20-2 5-2 17-7 17-4 0-3-12-8-12s-4 12-8 12c-5 0-5-12-7-17-3-6-5-16 2-20z" fill="#fff"/><g transform="rotate(-42 45 45)"><rect x="31" y="38" width="28" height="14" rx="7" fill="#fff" stroke="#0f766e" stroke-width="3"/><path d="M45 38h7a7 7 0 0 1 0 14h-7z" fill="#f97316" stroke="#0f766e" stroke-width="3"/></g></svg>';
 function nWeeks(n) { return n === 1 ? 'أسبوع واحد' : n === 2 ? 'أسبوعين' : n + ' أسابيع'; }
 function openArchive() {
   var arc = (S.st.months || []).filter(function (m) { return m.archived; }).reverse();
