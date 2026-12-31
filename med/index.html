@@ -31,6 +31,7 @@ textarea:focus{border-color:var(--blue);outline:none;box-shadow:0 0 0 3px #cfdef
 .chip.more{border-style:dashed;color:var(--blue)}
 .fu{background:#fff;border:1.5px solid var(--sky);border-radius:14px;padding:11px 13px;margin-top:9px}
 .fu b{display:block;font-size:15px;color:var(--navy);margin-bottom:7px}
+.glub{display:inline-flex;align-items:center;gap:7px;font-weight:700;color:var(--navy);direction:ltr}.glub input{width:88px;font:inherit;font-size:18px;font-weight:800;text-align:center;padding:7px 8px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}.glub input:focus{outline:2px solid var(--blue);border-color:var(--blue)}.glu{margin:8px 0 0;font-size:14px;font-weight:700}.glu:empty{display:none}.glu.no{color:#8f1d14}.glu.ok{color:#14603a}
 .fu .chip{font-size:14.5px;padding:6px 12px}
 .fu .chip[aria-pressed=true]{background:var(--teal);border-color:var(--teal)}
 #find,.find{width:100%;margin-top:10px;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:10px 13px;font-size:16.5px;min-height:48px}
@@ -51,6 +52,9 @@ details>div{padding:0 12px 13px}
 .tly{display:flex;gap:9px;white-space:nowrap}.tly i{font-style:normal;font-size:14px;font-weight:700;color:var(--soft)}
 .yn{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:700;color:var(--navy);margin-bottom:6px;font-size:15px}
 .yn strong{border-radius:12px;padding:3px 16px;font-size:18px;color:#fff;background:#8a4b00;white-space:nowrap}.yn strong.no{background:#14663a}.yn strong.unsure{background:#55617a}.top.avoid .yn strong{background:#a11d14}
+.lg{display:block;width:100%;text-align:start;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:11px 14px;margin-top:9px;color:var(--ink)}.lg b{display:block;color:var(--navy);font-size:16px}.lg span{display:block;font-size:14.5px;font-weight:600}.lg small{display:block;color:var(--soft);font-size:13.5px;margin-top:3px}
+#log{flex:none;border:0;border-radius:14px;background:rgba(255,255,255,.18);color:#fff;font-weight:800;font-size:15px;min-height:46px;padding:6px 11px}
+.upd{border:2px solid #1d4ed8;background:#eff5ff;border-radius:16px;padding:12px 14px;margin-top:10px}.upd>b{display:block;color:var(--navy);font-size:16.5px}.upd ul{margin:6px 0 0;padding-inline-start:18px}.upd li{margin-top:6px}.upd+.top{margin-top:10px}.chk{color:var(--soft);font-size:14px;margin:8px 2px 0}
 .em{background:#fff1f0;border:2px solid var(--no);border-radius:15px;padding:12px 14px;margin-top:10px}
 .em b{color:#8f1d14;font-size:16.5px}
 .em ol{margin:5px 0 0;padding-inline-start:21px}
@@ -119,6 +123,8 @@ dialog .by{direction:ltr;text-align:left;color:var(--soft);font-size:14px;margin
 dialog .tags span{display:inline-block;border-radius:9px;background:var(--sky);color:var(--navy);font-size:13.5px;font-weight:800;padding:3px 11px;margin-inline-end:6px}
 dialog a.btn{display:flex;align-items:center;justify-content:center;text-decoration:none}
 dialog .act{display:flex;gap:9px;margin-top:14px}
+@media(max-width:480px){header p{display:none}header h1{font-size:19px}header svg{width:40px;height:40px}header>div{gap:8px}#sos,#log{font-size:13.5px;padding:6px 9px;white-space:nowrap}}
+@media(max-width:374px){header svg{display:none}}
 
 main{padding-top:12px}.all{margin-top:4px!important}
 .top>b{margin-bottom:4px}.st{background:rgba(255,255,255,.78);border-radius:12px;padding:9px 12px;margin-top:8px}.st p{margin:0}.st.avoid{border-inline-start:5px solid var(--no)}.st.caution{border-inline-start:5px solid var(--mid)}.st.ok{border-inline-start:5px solid var(--ok)}.st.unknown{border-inline-start:5px solid #8b98b3}
@@ -197,7 +203,7 @@ const SRC = [
   {"id": "FDA-MEF", "kind": "Drug label", "str": "FDA", "year": "2026", "by": "DailyMed, Micro Labs", "title": "Mefenamic acid capsules (Ponstan), label", "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4b0788cd-bdca-4fa5-9eba-01a270613aab", "facts": "Ponstan. Acute pain: 500 mg first, then 250 mg every 6 hours as needed, not more than 7 days. Should not be given to patients with pre-existing renal disease. Contraindicated: asthma, urticaria or allergic reaction after aspirin or other NSAID; CABG surgery. Anticoagulants: synergistic bleeding and may prolong prothrombin time. Weakens ACE inhibitors, ARBs and beta-blockers; monitor blood pressure. Avoid in severe heart failure. Prior ulcer or GI bleeding: much higher risk. Pregnancy: limit 20-30 weeks, avoid from 30 weeks. Raises lithium; may increase methotrexate toxicity."},
   {"id": "HPRA-SOLP", "kind": "Drug label", "str": "Official body", "year": "2025", "by": "HPRA (Ireland), Chefaro", "title": "Solpadeine Soluble Tablets, SmPC", "url": "https://assets.hpra.ie/products/Human/25368/Licence_PA1186-011-001_30012025090155.pdf", "facts": "Solpadeine: paracetamol 500 mg, codeine 8 mg, caffeine 30 mg. Adults 1-2 tablets up to 4 times daily, max 8 in 24 hours, not more than 3 days. Contraindicated: acute asthma or respiratory depression, breastfeeding, CYP2D6 ultra-rapid metabolisers, chronic constipation, 0-18 years after tonsillectomy or adenoidectomy for sleep apnoea. Codeine products not under 12 years. No other paracetamol or codeine product with it. Soluble tablet has 427 mg sodium: caution with low-salt diet, hypertension, oedema or renal insufficiency. GFR 10-50: 500 mg every 6 h; below 10: every 8 h. Hepatic impairment: paracetamol max 2 g/day. Warfarin: prolonged regular use may raise bleeding risk, occasional doses no significant effect."},
   {"id": "FDA-DIC", "kind": "Drug label", "str": "FDA", "year": "2026", "by": "DailyMed, Zydus", "title": "Diclofenac potassium 50 mg tablets (Cataflam), label", "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1aa3d8d6-dd1c-46c7-96f9-2b5c9d72764a", "facts": "Cataflam. Pain: 50 mg three times daily (first dose may be 100 mg). Contraindicated: asthma, urticaria or allergic reaction after aspirin or other NSAID; CABG surgery. Anticoagulants: synergistic bleeding. Weakens ACE inhibitors, ARBs, beta-blockers and diuretics. Avoid in advanced renal disease and severe heart failure. Hepatic disease: reduced dose may be needed. Pregnancy: limit 20-30 weeks, avoid from 30 weeks. Raises lithium; may increase methotrexate toxicity; ciclosporin nephrotoxicity. Voriconazole raises its level."},
-  {"id": "ADA-DM", "kind": "Guideline", "str": "Official body", "year": "2022", "by": "American Dental Association", "title": "Diabetes, Oral Health Topics", "url": "https://www.ada.org/resources/ada-library/oral-health-topics/diabetes", "facts": "Hypoglycaemia \u003c=70 mg/dL: 15-20 g oral carbohydrate, recheck after 15 min, repeat until >70. Morning appointments; not at peak insulin; confirm patient ate and took medication. Elective care may need to wait if poorly controlled. >240 mg/dL: check ketones, consult physician. Uncontrolled diabetes: more infection and slow healing."},
+  {"id": "ADA-DM", "kind": "Guideline", "str": "Official body", "year": "2022", "by": "American Dental Association", "title": "Diabetes, Oral Health Topics", "url": "https://www.ada.org/resources/ada-library/oral-health-topics/diabetes", "facts": "Hypoglycaemia \u003c=70 mg/dL (3.9 mmol/L): 15-20 g oral carbohydrate, recheck after 15 min, repeat until >70 mg/dL (3.9 mmol/L). Morning appointments; not at peak insulin; confirm patient ate and took medication. Elective care may need to wait if poorly controlled. >240 mg/dL (13.3 mmol/L): check ketones, consult physician. Uncontrolled diabetes: more infection and slow healing."},
   {"id": "ADA-OST", "kind": "Guideline", "str": "Official body", "year": "2023", "by": "American Dental Association", "title": "Osteoporosis Medications and Medication-Related Osteonecrosis of the Jaw", "url": "https://www.ada.org/resources/ada-library/oral-health-topics/osteoporosis-medications", "facts": "Osteoporosis doses: MRONJ about 0.1% highest reliable estimate; do not modify routine dental treatment solely because of the drug. Prefer endodontics to extraction if salvageable. Extraction: conservative technique, primary closure if possible, chlorhexidine before and after until healed. Insufficient evidence for drug holiday; CTX test not useful."},
   {"id": "AAOMS", "kind": "Guideline", "str": "Official body", "year": "2022", "by": "Ruggiero et al., J Oral Maxillofac Surg (PubMed)", "title": "AAOMS Position Paper on Medication-Related Osteonecrosis of the Jaws, 2022 Update", "url": "https://doi.org/10.1016/j.joms.2022.02.008", "facts": "MRONJ after extraction: osteoporosis bisphosphonate 0-0.15%, denosumab 1%, cancer patients 1.6-14.8%. Osteoporosis: elective surgery not contraindicated. Cancer IV antiresorptives: avoid dentoalveolar surgery, implants contraindicated. No consensus on drug holiday. Denosumab: plan surgery 3-4 months after last dose."},
   {"id": "G6-YNG", "kind": "Systematic review", "str": "Moderate evidence", "year": "2010", "by": "Youngster et al., Drug Saf (PubMed)", "title": "Medications and glucose-6-phosphate dehydrogenase deficiency: an evidence-based review", "url": "https://doi.org/10.2165/11536520-000000000-00000", "facts": "Solid evidence to prohibit only seven drugs: dapsone, methylene blue, nitrofurantoin, phenazopyridine, primaquine, rasburicase, toluidine blue. No evidence against normal therapeutic doses of other medications. (A correction to this article was published in 2026.)"},
@@ -246,7 +252,7 @@ const CONDS = [
   ["stent","Coronary catheterisation / stent","Cardiac catheterisation",[["Was a stent placed?",["No, diagnostic only","Drug-eluting stent","Bare-metal stent","Stent, type unknown"]],["When was it placed?",["Less than 6 weeks","6 weeks to 6 months","6 months to 1 year","More than 1 year"],0,/stent(?!.*only)/i]]],
   ["valve","Prosthetic heart valve","Prosthetic heart valve",[["Which type?",["Mechanical","Tissue","Transcatheter (TAVI)","Not sure"]]]],
   ["htn","Hypertension","Hypertension",[["Blood pressure today?",["Below 160/100","160-180 / 100-109","Above 180 or 109","Not measured"]]]],
-  ["dm","Diabetes","Diabetes",[["Glucose now?",["70 or below (3.9 mmol)","71 to 240","Above 240 (13.3 mmol)","Not measured"]],["On insulin?",["Yes","No"]]]],
+  ["dm","Diabetes","Diabetes",[["Glucose now, in mmol/L?",["Not measured"],0,null,1],["On insulin?",["Yes","No"]]]],
   ["blood","Blood disorder","Blood disorder",[["Which one?",["Sickle cell","Thalassemia","Hemophilia","von Willebrand","Low platelets","Anemia"],1]]],
   ["osteo","Osteoporosis","Osteoporosis",[["Which treatment?",["Tablets (Fosamax or Actonel)","IV injection (Zoledronate)","Prolia (Denosumab)","None","Not sure"]],["When was the last injection?",["Less than 3 months ago","3 to 4 months ago","More than 4 months ago"],0,/Prolia/]]],
   ["g6pd","G6PD deficiency","G6PD deficiency",[]],
@@ -268,6 +274,7 @@ const CONDS = [
 ];
 /* All conditions (the dentist's list). Third field: Arabic search words. */
 const QS = {
+  gdm:[["Glucose now, in mmol/L?",["Not measured"],0,null,1],["On insulin?",["Yes","No"]],["Which month of pregnancy?",["1 to 3","4 to 6","7 to 9"]]],
   mi:[["When was the MI?",["Less than 6 weeks ago","6 weeks to 6 months ago","More than 6 months ago"]]],
   ang:[["Stable?",["Stable","Unstable","Not sure"]]],
   cabg:[["When was the surgery?",["Less than 6 weeks ago","6 weeks to 6 months ago","More than 6 months ago"]]],
@@ -330,7 +337,7 @@ Deep vein thrombosis||جلطة وريد dvt
 Pulmonary embolism||جلطة رئة pe
 Orthostatic hypotension||هبوط ضغط`],
 ["🍬 Endocrine & Metabolic","",`Diabetes mellitus (Type 1 & Type 2)|=dm|سكر سكري
-Gestational diabetes mellitus|=dm|سكر حمل
+Gestational diabetes mellitus|gdm|سكر حمل
 Diabetic ketoacidosis||حموضة سكر dka
 Hypoglycemia||نزول سكر
 Thyroid disease|=thyroid|غدة درقية
@@ -661,11 +668,11 @@ const T = {
   vte:t => { t.p("caution","Do not stop the blood thinner, above all within 3 months of the clot. Ask which one it is.",["SDCEP-FULL"]); t.ask("When was the clot, and which blood thinner does the patient take?"); t.q("When was the clot, and which blood thinner is the patient on until when?"); t.call("depends"); t.usual("riv","api","war","lmwh"); },
   ohyp:t => { t.unk("orthostatic hypotension"); t.n("caution","Sit up slowly","If the patient faints: lay flat, raise the legs, and sit up slowly.",["HEIW"]); t.i(["sol"],"caution","Codeine: caution in hypotension.",["HPRA-SOLP"]); },
   /* ---------- hormones ---------- */
-  dm:(t,a) => { const g = a[0] || "";
-    if (/^70/.test(g)) { t.p("avoid","Glucose 70 or below: stop, give 15 to 20 g of fast sugar, recheck after 15 minutes. Treat only when it is above 70.",["ADA-DM"]); t.em("hypo"); }
-    else if (/^Above/.test(g)) { t.p("avoid","Above 240: check ketones and consult the physician. Delay elective treatment.",["ADA-DM"]); t.call("yes"); }
-    else if (/^71/.test(g)) t.p("caution","Go ahead in the morning, after the patient ate and took the medicines. Poor control means more infection and slow healing.",["ADA-DM"]);
-    else { t.p("caution","Measure the glucose first. 70 or below: give sugar. Above 240: check ketones and consult the physician.",["ADA-DM"]); t.ask("Glucose now?"); }
+  dm:(t,a) => { const g = a[0] || "", v = /mmol/.test(g) ? parseFloat(g) : NaN;
+    if (v <= 3.9) { t.p("avoid","Glucose " + v + " mmol/L is low: stop, give 15 to 20 g of fast sugar, recheck after 15 minutes. Treat only when it is above 3.9.",["ADA-DM"]); t.em("hypo"); }
+    else if (v > 13.3) { t.p("avoid","Glucose " + v + " mmol/L is high (above 13.3): check ketones and consult the physician. Delay elective treatment.",["ADA-DM"]); t.call("yes"); }
+    else if (v) t.p("caution","Glucose " + v + " mmol/L: go ahead in the morning, after the patient ate and took the medicines. Poor control means more infection and slow healing.",["ADA-DM"]);
+    else { t.p("caution","Measure the glucose first. 3.9 mmol/L or below: give sugar. Above 13.3: check ketones and consult the physician.",["ADA-DM"]); t.ask("Glucose now, in mmol/L?"); }
     if (/^Yes/.test(a[1] || "")) t.p("caution","On insulin: do not treat at the time of peak insulin.",["ADA-DM"]);
     t.p("caution","Implant: agree with the physician on good control first, because healing is slower.",["ADA-DM"],"el");
     t.q("Is the diabetes well controlled? What is the latest HbA1c?"); t.i(["eto"],"caution","Diabetes adds to its cardiovascular risk.",["EMC-ETO"]); t.usual("met","ins","su","glp","acei","stat"); },
@@ -811,7 +818,7 @@ const T = {
     t.i(["par"],"ok","The painkiller of choice in pregnancy.",["SDCEP-RX"]); t.i(NS,"avoid",/^7/.test(m) ? "Never from 30 weeks: harms the baby's heart." : "Avoid all NSAIDs in pregnancy.",["SDCEP-RX","FDA-IBU","EMC-ETO"]); t.i(["sol"],"avoid","Codeine: avoid in pregnancy unless the physician advises it.",["HPRA-SOLP"]);
     t.i(["amx"],"ok","Listed as safe.",["ADA-PREG"]); t.i(["mtz"],"ok","Listed as safe.",["ADA-PREG"]); t.i(["cli"],/^[47]/.test(m) ? "ok" : "caution",/^[47]/.test(m) ? "Listed as safe." : "Listed as safe, but the label keeps it for a clear need in the first trimester.",["ADA-PREG","FDA-CLI"]); t.i(["aug"],"caution","Amoxicillin alone is preferred. Ask the obstetrician first.",["FDA-AUG","ADA-PREG"]); t.i(["azi"],"ok","No identified risk in pregnancy.",["FDA-AZI"]); t.usual("iron","folic"); },
   preec:t => { t.also("preg"); t.p("avoid","Preeclampsia: measure the pressure, delay elective treatment and call the obstetrician.",["ADA-HTN"]); t.i(EPI,"caution","Max 2 carpules (0.04 mg epinephrine).",["ADA-HTN"]); t.call("yes"); t.usual("mdopa","asa"); },
-  gdm:(t,a) => { t.also("preg"); t.also("dm"); },
+  gdm:(t,a) => { t.also("preg",[a[2]]); t.also("dm",a); },
   lact:t => { t.none(); t.i(LA,"ok","Used with normal caution while breastfeeding.",["FDA-LID","FDA-MEP","FDA-ART"]); t.i(["par"],"ok","Suitable.",["SDCEP-RX"]); t.i(["ibu"],"ok","The preferred NSAID while breastfeeding.",["SDCEP-RX"]); t.i(["cat"],"avoid","Do not prescribe while breastfeeding.",["SDCEP-RX"]); t.i(["eto"],"avoid","Contraindicated while breastfeeding.",["EMC-ETO"]); t.i(["sol"],"avoid","Codeine: contraindicated while breastfeeding.",["HPRA-SOLP"]); t.i(["cel"],"caution","Low levels in milk, little data. Ibuprofen is preferred.",["FDA-CEL","SDCEP-RX"]); t.i(["pon"],"caution","Passes into milk. Ibuprofen is preferred.",["FDA-MEF","SDCEP-RX"]);
     t.i(PCN,"ok","Passes into milk: watch the baby for diarrhoea or rash.",["FDA-AMX","FDA-AUG"]); t.i(["azi"],"ok","Watch the baby for diarrhoea, vomiting or rash.",["FDA-AZI"]); t.i(["cli"],"caution","Another antibiotic may be preferred.",["FDA-CLI"]); t.i(["mtz"],"caution","Reaches high levels in milk. Express and discard the milk during it and for 48 hours after.",["FDA-MTZ"]); },
   old:t => { t.i(LA,"caution","Older patient: use a smaller dose.",["FDA-LID","FDA-MEP","FDA-ART"]); t.i(["ibu"],"caution","Over 65: max 1,200 mg a day, with a stomach protector (PPI).",["SDCEP-RX"]); t.i(["cat"],"avoid","Over 65: do not prescribe diclofenac.",["SDCEP-RX"]); t.i(["cel","eto","pon"],"caution","Over 65: more stomach bleeding and kidney risk. Short course.",["FDA-CEL","FDA-MEF","EMC-ETO"]); t.i(["sol"],"caution","Older patient: caution with codeine.",["HPRA-SOLP"]); t.i(["azi"],"caution","Older patients are more prone to QT problems.",["FDA-AZI"]); t.i(["mtz"],"caution","Older patient: monitor for side effects.",["FDA-MTZ"]); },
@@ -1219,6 +1226,21 @@ const scrub = s => txt(s).replace(/[0-9٠-٩][0-9٠-٩\s-]{10,}[0-9٠-٩]/g, m =
 
 const chip = (label, on, fn) => { const b = el("button", {type:"button", class:"chip", onclick:fn}, label); b.setAttribute("aria-pressed", String(!!on)); return b; };
 const showErr = m => { $("err").textContent = m || ""; $("err").hidden = !m; if (m) scrollTo({top:0}); };
+/* Glucose is typed in mmol/L, e.g. 5.7. 3.9 mmol/L = 70 mg/dL, 13.3 mmol/L = 240 mg/dL. */
+const gluVal = a => { const m = /^([\d.]+) mmol\/L$/.exec(arr(a)[0] || ""); return m ? +m[1] : null; };
+const gluNote = v => v == null ? ["", ""] : v <= 3.9 ? ["no", "Low: 3.9 or below"] : v > 13.3 ? ["no", "High: above 13.3"] : ["ok", "Between 4 and 13.3"];
+function gluIn(cur, set) {
+  const note = el("p", {class:"glu", role:"status"}), inp = el("input", {type:"text", inputmode:"decimal", dir:"ltr", maxlength:"5", placeholder:"e.g. 7.8", "aria-label":"Glucose now in mmol/L"}), box = el("span", {class:"glub"}, inp, " mmol/L"), off = chip("Not measured", cur.includes("Not measured"), () => { inp.value = ""; const on = off.getAttribute("aria-pressed") !== "true"; off.setAttribute("aria-pressed", String(on)); set(on ? ["Not measured"] : []); say(null); });
+  const say = v => { const n = gluNote(v); note.className = "glu " + n[0]; note.textContent = n[1]; };
+  const read = () => {
+    const t = inp.value.replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[٫،,]/g, ".").trim(), v = /^\d{1,3}(\.\d?)?$/.test(t) ? parseFloat(t) : null;
+    off.setAttribute("aria-pressed", "false");
+    if (v >= 40) { const m = Math.round(v / 18 * 10) / 10; set([]); note.className = "glu no"; note.replaceChildren("This looks like mg/dL. ", chip("Use " + m + " mmol/L", false, () => { inp.value = String(m); read(); })); return; }
+    if (v) { set([v + " mmol/L"]); say(v); } else { set([]); note.className = "glu no"; note.textContent = t ? "Type a number, for example 7.8" : ""; }
+  };
+  inp.oninput = read; const v = gluVal(cur); if (v != null) inp.value = String(v); say(v);
+  return [el("div", {class:"chips"}, box, off), note];
+}
 const toggle = (list, v) => list.includes(v) ? list.filter(x => x !== v) : [...list, v];
 
 const due = (c, i) => !c[3][i][3] || arr(st.conds[c[0]][i - 1]).some(a => c[3][i][3].test(a));
@@ -1257,7 +1279,7 @@ function drawResM() {
 }
 const head = (b, t, on) => { b.replaceChildren(t, el("span", {}, on ? "Close ▲" : "Open ▼")); b.setAttribute("aria-expanded", String(on)); };
 const groups = (list, set, fn) => list.map((g, i) => { const d = el("details", {}, el("summary", {}, g[0] + " ", el("small", {}, String(g[1].length))), el("div", {class:"chips"}, g[1].map(fn))); d.open = set.has(i); d.ontoggle = () => d.open ? set.add(i) : set.delete(i); return d; });
-const fu = (name, q, cur, multi, set) => el("div", {class:"fu"}, el("b", {}, name + ": " + q[0]), el("div", {class:"chips"}, q[1].map(o => chip(o, cur.includes(o), () => { set(multi ? toggle(cur, o) : cur.includes(o) ? [] : [o]); drawIn(); }))));
+const fu = (name, q, cur, multi, set) => el("div", {class:"fu"}, el("b", {}, name + ": " + q[0]), ...(q[4] ? gluIn(cur, set) : [el("div", {class:"chips"}, q[1].map(o => chip(o, cur.includes(o), () => { set(multi ? toggle(cur, o) : cur.includes(o) ? [] : [o]); drawIn(); })))]));
 function drawIn() {
   const keep = scrollY;
   head($("all"), "📋 All conditions (" + LIST.reduce((n, g) => n + g[2].length, 0) + ")", st.more);
@@ -1464,6 +1486,14 @@ function drawPrn() {
     ...pages.map((p, i) => el("img", {src:p.u, class:"pg", alt:"Consultation report, page " + (i + 1) + " of " + pages.length})));
 }
 async function savePdf() { const t = await repOut(pdf, "Consultation_" + prn.rec.ref + ".pdf"); if (t && $("prS")) { $("prS").textContent = t; $("prS").scrollIntoView({block:"center"}); } }
+/* ===== Saved consultations. The page supplies repList: () => Promise of [{rec, at, by}], newest first ===== */
+async function openLog() { log = null; go("log"); try { log = {items:await repList()}; } catch (e) { log = {err:e && e.message || "Could not load."}; } if (st.view === "log") drawLog(); }
+function drawLog() {
+  const L = log && log.items;
+  $("vLog").replaceChildren(el("h2", {style:"margin-top:4px"}, "🗂️ Saved consultations"), el("p", {class:"hint"}, "No patient name is saved. Match the copy to the paper by its number."),
+    ...(!log ? [el("div", {class:"wait"}, el("div", {class:"spin"}), el("b", {}, "Loading…"))] : log.err ? [el("div", {class:"err", style:"margin-top:10px"}, log.err), el("button", {type:"button", class:"add", onclick:openLog}, "Try again")] : !L.length ? [el("div", {class:"wait"}, el("b", {}, "Nothing saved yet"), el("p", {}, "Each report you submit is kept here."))] :
+      L.map(x => el("button", {type:"button", class:"lg", onclick:() => show(x.rec, true, "log")}, el("b", {}, x.rec.ref), el("span", {}, x.at + (x.by ? " · " + x.by : "")), el("span", {}, x.rec.procs.join(", ")), el("small", {}, [x.rec.hist, x.rec.meds].filter(Boolean).join(" · ") || "No history recorded")))));
+}
 
 const SRCMAP = {anesthesia:"la", analgesics:"pk", antibiotics:"ab"};
 function repMark(k, re) { const i = st.ans && Object.values(st.ans.items).find(x => x.group === SRCMAP[k] && re.test(x.name)); return i && cls(i.lv); }
@@ -1472,16 +1502,9 @@ function repInfo() {
   const c = CONDS.filter(x => st.conds[x[0]]).map(x => { const q = x[3].map((k, i) => due(x, i) && arr(st.conds[x[0]][i]).length ? k[0].replace(/\?$/, "") + ": " + arr(st.conds[x[0]][i]).join(", ") : "").filter(Boolean); return x[2] + (q.length ? " (" + q.join("; ") + ")" : ""); });
   return {hist:[...c, ...lines(st.hist)].join("; "), meds:[...Object.keys(st.meds).map(id => MED[id].name + (st.meds[id] ? " (" + MED[id].q[0].replace(/\?$/, "") + ": " + st.meds[id] + ")" : "")), ...lines(st.mother)].join("; ")};
 }
+const repList = () => app.list().then(r => r.items);
 const repStore = rec => app.save(rec).then(r => { log = null; return r; });
 const repOut = (blob, name) => app.share(blob, name);
-/* ===== Saved consultations ===== */
-async function openLog() { log = null; go("log"); try { log = await app.list(); } catch (e) { log = {err:e && e.message || "Could not load."}; } if (st.view === "log") drawLog(); }
-function drawLog() {
-  const L = log && log.items;
-  $("vLog").replaceChildren(el("h2", {style:"margin-top:4px"}, "🗂️ Saved consultations"), el("p", {class:"hint"}, "No patient name is saved. Match the copy to the paper by its number."),
-    ...(!log ? [el("div", {class:"wait"}, el("div", {class:"spin"}), el("b", {}, "Loading…"))] : log.err ? [el("div", {class:"err", style:"margin-top:10px"}, log.err), el("button", {type:"button", class:"add", onclick:openLog}, "Try again")] : !L.length ? [el("div", {class:"wait"}, el("b", {}, "Nothing saved yet"), el("p", {}, "Each report you submit is kept here."))] :
-      L.map(x => el("button", {type:"button", class:"lg", onclick:() => show(x.rec, true, "log")}, el("b", {}, x.rec.ref), el("span", {}, x.at + (x.by ? " · " + x.by : "")), el("span", {}, x.rec.procs.join(", ")), el("small", {}, [x.rec.hist, x.rec.meds].filter(Boolean).join(" · ") || "No history recorded")))));
-}
 $("dlg").onclick = e => { if (e.target === $("dlg")) closeDlg(); };
 $("all").onclick = () => { st.more = !st.more; drawIn(); };
 $("allM").onclick = () => { st.moreM = !st.moreM; drawIn(); };
