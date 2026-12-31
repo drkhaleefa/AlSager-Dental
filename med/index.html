@@ -123,6 +123,7 @@ dialog .by{direction:ltr;text-align:left;color:var(--soft);font-size:14px;margin
 dialog .tags span{display:inline-block;border-radius:9px;background:var(--sky);color:var(--navy);font-size:13.5px;font-weight:800;padding:3px 11px;margin-inline-end:6px}
 dialog a.btn{display:flex;align-items:center;justify-content:center;text-decoration:none}
 dialog .act{display:flex;gap:9px;margin-top:14px}
+dialog .act .btn{flex:1;white-space:nowrap;padding-inline:8px}
 @media(max-width:480px){header p{display:none}header h1{font-size:19px}header svg{width:40px;height:40px}header>div{gap:8px}#sos,#log{font-size:13.5px;padding:6px 9px;white-space:nowrap}}
 @media(max-width:374px){header svg{display:none}}
 
@@ -1265,6 +1266,7 @@ const emBox = k => { const e = EMERG[k]; return el("div", {class:"em"}, el("b", 
 function sos() {
   $("dlgB").replaceChildren(el("p", {class:"tags", style:"margin:0"}, el("b", {}, "🚨 Clinic emergencies. Ambulance: 112")), ...Object.keys(EMERG).filter(k => k !== "gen").map(k => el("details", {}, el("summary", {}, EMERG[k][0]), el("div", {}, emBox(k)))), el("div", {class:"act"}, el("button", {type:"button", class:"btn gh", onclick:closeDlg}, "Close")));
   if (!$("dlg").open) $("dlg").showModal();
+  $("dlg").scrollTop = 0;
 }
 
 const isT = (id, k) => MED[id] && (plain(MED[id].name + " " + MED[id].w).includes(k));
@@ -1382,6 +1384,7 @@ function openSrc(s) {
   $("dlgB").replaceChildren(el("h3", {}, s.title), el("p", {class:"by"}, s.by + (/^\d{4}$/.test(s.year) ? ", " + s.year : "")), el("p", {class:"tags"}, el("span", {}, s.kind), s.str !== s.kind && el("span", {}, s.str)), el("p", {}, el("b", {}, "What it says: "), s.facts),
     el("div", {class:"act"}, el("button", {type:"button", class:"btn gh", onclick:closeDlg}, "Close"), /^https:\/\//.test(s.url) && el("a", {class:"btn", href:s.url, target:"_blank", rel:"noopener noreferrer"}, "🔗 Open source")));
   if (!$("dlg").open) $("dlg").showModal();
+  $("dlg").scrollTop = 0;
 }
 
 /* ===== Consultation report, shared by both versions. The page supplies: repMark, repInfo, repPhysQs, repStore, repOut ===== */
