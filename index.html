@@ -72,6 +72,7 @@ input,select{font-family:inherit;font-size:16px}
 .khv{position:fixed;inset:0;z-index:55;background:var(--bg);display:flex;flex-direction:column}
 .khbar{background:linear-gradient(135deg,#1f3a6e,#2f5fb3);color:#fff;padding:10px 12px;padding-top:calc(10px + env(safe-area-inset-top));display:flex;align-items:center;gap:10px;box-shadow:0 4px 14px rgba(31,58,110,.18)}
 .khbar b{font-size:17px;font-weight:800}
+.medv iframe{flex:1;width:100%;border:0;display:block;background:#f4f7fc}.medv{padding-bottom:env(safe-area-inset-bottom);background:#fff}.medv .khbar b{flex:1}.medb{border:0;border-radius:12px;background:rgba(255,255,255,.18);color:#fff;font:inherit;font-weight:800;font-size:13.5px;min-height:42px;padding:5px 10px;white-space:nowrap}.medb.sos{background:#fff;color:#b42318}@media(max-width:385px){.medv .khbar b{font-size:15px}.medb{font-size:12px;padding:5px 7px}}
 .khtabs{display:flex;margin:10px 12px 0;background:#e3e9f3;border-radius:14px;padding:4px;gap:4px}
 .khtabs button{flex:1;border:0;background:none;padding:9px 2px;border-radius:11px;font-size:13px;font-weight:800;color:#475569;white-space:nowrap;font-family:inherit}
 .khtabs button.on{background:#fff;color:var(--navy);box-shadow:0 1px 4px rgba(0,0,0,.12)}
@@ -393,6 +394,7 @@ input,select{font-family:inherit;font-size:16px}
 .tab .badge{top:-6px;left:-6px}
 a.tab{text-decoration:none}.tab svg{vertical-align:-4px}
 .tabs.t4{gap:4px}.tabs.t4 .tab{padding:5px 8px;font-size:12px}
+@media(max-width:370px){.tabs.t4{gap:3px}.tabs.t4 .tab{font-size:11px;padding:5px 6px}}
 .weeks{display:flex;gap:5px;overflow-x:auto;margin:4px 0 6px;padding-bottom:2px}
 .wk{border:1px solid var(--line);background:#fff;border-radius:12px;padding:5px 10px;font-size:12.5px;font-weight:700;color:var(--ink);white-space:nowrap;direction:ltr}
 .wk.on{background:var(--sky);border-color:#9db6e3;color:var(--navy)}
@@ -769,10 +771,11 @@ function render() {
   if (st.myLinks && st.myLinks.length) h += '<div class="mylinks" style="--lc:' + Math.min(st.myLinks.length, 4) + '">' + st.myLinks.map(function (l, i) {
     return '<a href="' + esc(linkHref(l)) + '" target="_blank" rel="noopener" onclick="return linkTip(' + i + ')"><i>' + linkIcon(l.name) + '</i><span>' + esc(l.name) + '</span></a>';
   }).join('') + '</div>';
-  var tabs = [['week', 'الجدول'], ['screen', '🦷 عيادة الفحص'], ['leaves', me.admin ? '✈️ الدورية' : '✈️ الإجازات الدورية']];
-  if (me.admin) tabs.splice(2, 0, ['med']); /* Medication: للمسؤول بس بالتجربة، والصفحة نفسها خاصة بحسابه */
+  var tabs = [['week', 'الجدول'], ['screen', '🦷 عيادة الفحص'], ['leaves', me.admin || st.med ? '✈️ الدورية' : '✈️ الإجازات الدورية']];
+  if (me.admin || st.med) tabs.splice(2, 0, ['med']); /* Medication: المسؤول يفتح صفحته على Claude، والأطباء الأجوبة المخزنة داخل التطبيق */
   {
-    h += '<div class="tabs' + (me.admin ? ' t4' : '') + '">' + tabs.map(function (t) {
+    h += '<div class="tabs' + (me.admin || st.med ? ' t4' : '') + '">' + tabs.map(function (t) {
+      if (t[0] === 'med' && !me.admin) return '<button class="tab" onclick="openMed()">' + MED_ICO + ' Medication</button>';
       if (t[0] === 'med') return '<a class="tab" href="' + MED_URL + '" target="_blank" rel="noopener">' + MED_ICO + ' Medication</a>';
       var bd = t[0] === 'pending' && st.pending && st.pending.length ? '<span class="badge">' + st.pending.length + '</span>' : '';
       return '<button class="tab' + (S.tab === t[0] ? ' on' : '') + '" onclick="setTab(\'' + t[0] + '\')">' + t[1] + bd + '</button>';
@@ -847,7 +850,7 @@ function openMenu() {
   var n = (S.st.pending || []).length;
   var ad = S.st.me.admin, hh = S.st.health;
   $('layer').innerHTML = '<div class="mask clear" onclick="if(event.target===this)closeLayer()"><div class="menu">' +
-    (ad ? '<button onclick="openStats()"><span>🎉 إنجازاتنا</span></button><button onclick="closeLayer();openGroupPdf()"><span>📤 جدول القروب (PDF)</span></button><button onclick="closeLayer();openUrgent()"><span>📦 Urgent</span>' + (S.st.urgent && S.st.urgent.n ? '<span class="mbadge">' + S.st.urgent.n + '</span>' : '') + '</button>' : S.st.urgent ? '<button onclick="closeLayer();openUrgent()"><span>📦 Urgent</span></button>' : '') + (ad ? MENU_ITEMS : []).map(function (m) {
+    (ad ? '<button onclick="closeLayer();openMed()"><span>' + MED_ICO + ' Medication: نسخة الأطباء</span></button><button onclick="openStats()"><span>🎉 إنجازاتنا</span></button><button onclick="closeLayer();openGroupPdf()"><span>📤 جدول القروب (PDF)</span></button><button onclick="closeLayer();openUrgent()"><span>📦 Urgent</span>' + (S.st.urgent && S.st.urgent.n ? '<span class="mbadge">' + S.st.urgent.n + '</span>' : '') + '</button>' : S.st.urgent ? '<button onclick="closeLayer();openUrgent()"><span>📦 Urgent</span></button>' : '') + (ad ? MENU_ITEMS : []).map(function (m) {
     return '<button class="' + (S.tab === m[0] ? 'on' : '') + '" onclick="closeLayer();setTab(\'' + m[0] + '\')"><span>' + m[1] + '</span>' + (m[0] === 'pending' && n ? '<span class="mbadge">' + n + '</span>' : '') + '</button>';
   }).join('') + (ad ? '<button onclick="openHealth()"><span>🩺 صحة النظام</span>' + (hh ? (hh.ok ? '<span class="hok">✅</span>' : '<span class="mbadge">' + hh.bad + '</span>') : '') + '</button>' : '') +
     '<button onclick="closeLayer();openKhafara()"><span>🚨 خفارات الأطباء</span>' + (S.st.khConf ? '<span class="mbadge or">⚠️</span>' : '') + '</button>' +
@@ -856,6 +859,23 @@ function openMenu() {
 function setTab(t) { S.tab = t; render(); }
 var MED_URL = 'https://claude.ai/artifact/JAN2PHhLBW7VJ3m9e5X3gv';
 var MED_ICO = '<svg width="17" height="17" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="17" fill="#0f766e"/><path d="M18 14c5-3 9 1 13 1s8-4 13-1c7 4 5 14 2 20-2 5-2 17-7 17-4 0-3-12-8-12s-4 12-8 12c-5 0-5-12-7-17-3-6-5-16 2-20z" fill="#fff"/><g transform="rotate(-42 45 45)"><rect x="31" y="38" width="28" height="14" rx="7" fill="#fff" stroke="#0f766e" stroke-width="3"/><path d="M45 38h7a7 7 0 0 1 0 14h-7z" fill="#f97316" stroke="#0f766e" stroke-width="3"/></g></svg>';
+/* 💊 نسخة الأطباء: أجوبة مخزنة بصفحة med/ تنفتح داخل التطبيق، وبدون أي صفحة ثانية */
+function openMed() {
+  $('layer').innerHTML = '<div class="khv medv"><div class="khbar" dir="ltr"><button class="iconbtn" onclick="medBack()" aria-label="Back">←</button><b>Medication</b>' +
+    '<button class="medb" onclick="medGo(\'log\')">🗂️ Saved</button><button class="medb sos" onclick="medGo(\'sos\')">🚨 Emergency</button></div><iframe id="medf" title="Medication" src="med/index.html"></iframe></div>';
+}
+function medGo(k) { var f = $('medf'), w = f && f.contentWindow; return !!(w && w.medNav && w.medNav(k)); }
+function medBack() { if (!medGo('back')) closeLayer(); }
+window.medApi = {
+  save: function (rec) { return callRaw('consultSave', { rec: rec }); },
+  list: function () { return callRaw('consults'); },
+  share: function (b, name) {
+    var f = null; try { f = new File([b], name, { type: 'application/pdf' }); } catch (e) {}
+    function dl() { var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); a.remove(); return '✓ Downloaded. Open the file and print it.'; }
+    if (f && navigator.canShare && navigator.canShare({ files: [f] })) return navigator.share({ files: [f] }).then(function () { return ''; }, function (e) { return e && e.name === 'AbortError' ? '' : dl(); });
+    return Promise.resolve(dl());
+  }
+};
 function nWeeks(n) { return n === 1 ? 'أسبوع واحد' : n === 2 ? 'أسبوعين' : n + ' أسابيع'; }
 function openArchive() {
   var arc = (S.st.months || []).filter(function (m) { return m.archived; }).reverse();
